@@ -8,7 +8,8 @@
 %  範圍：x, y in [-1000, 1000] um（= [-1, 1] mm，與參考圖相同）。定案採 LMODE = 'unit'（等長箭頭）。
 %  原點畫一圓點並標示點電荷 q_e（圖 2.3(b) 為點電荷之電場，作為類比對象）；箭頭藍色。比例尺（每 um 之英吋數）與參考圖相同，故兩圖並排時箭頭與字級一致。
 %  版面依 FEM_sim/.../Flux/Maxwell/plot/long2016_hexapole_halfcut/current/arrow_cst.m。
-%  輸出：thesis/figures/ch2/ch2-1/fig2-1-3_charge_point<OUTSUFFIX>.{pdf,png}（圖 2.3(b)）
+%  另加：以點電荷為圓心、半徑 RC 之黑色虛線圓及半徑箭頭標示 r（使用者指定 2026-12-15；與圖 2.3(a) fig2_1_3_pole_fem.m 相同半徑與畫法）。
+%  輸出：thesis/figures/ch3/ch3-1/fig2-1-3_charge_point<OUTSUFFIX>.{pdf,png}（圖 2.3(b)；2026-12-11 figures 夾重整後之路徑）
 clc;  clearvars -except LMODE OUTSUFFIX;  close all;
 
 %% 參數
@@ -22,6 +23,7 @@ LUNIT = 33;                          % 'unit' 模式箭頭長度 [um]（= LEN）
 RDOT = 22;                           % 圓點半徑 [um]；其內不畫箭頭
 FS = 60;  LWBOX = 5.0;  LWA = 1.6;  W = 14.5;
 XTK = [-500 0 500];  YTK = [-500 0 500];
+RC = 250;  ANG = 225;  LWC = 4.0;  FSR = 70;   % 圓半徑 [um]、半徑箭頭方向 [deg]、線寬、r 字級（同圖 2.3(a)）
 
 % 版面：參考圖 axes 寬 0.84*W 對應 2000 um；此處 x 只有 1000 um → axes 寬減半，figure 寬隨之縮小
 s_in = 0.84*W / 2000;                          % [in/um]
@@ -30,7 +32,7 @@ mL = 0.11*W;  mB = 0.11*W;  mR = 0.05*W;  mT = 0.05*W;
 FW = mL + axW + mR;  FH = mB + axH + mT;
 
 here = fileparts(mfilename('fullpath'));
-OUTD = fullfile(fileparts(fileparts(fileparts(here))), 'figures', 'ch2', 'ch2-1');   % here = thesis/plot_scripts/Matlab/ch2-1
+OUTD = fullfile(fileparts(fileparts(fileparts(here))), 'figures', 'ch3', 'ch3-1');   % here = thesis/plot_scripts/Matlab/ch2-1
 if ~exist(OUTD, 'dir'), mkdir(OUTD); end
 if ~exist('OUTSUFFIX','var'), OUTSUFFIX = ''; end
 OUT  = fullfile(OUTD, ['fig2-1-3_charge_point' OUTSUFFIX]);
@@ -46,8 +48,9 @@ Ys = YLIM(1) + (gy(:) + 0.5 + JIT*(rand(numel(gy),1) - 0.5)) * hy;
 %% 解析場（式 (2.3)）
 rx = Xs - pc(1);  ry = Ys - pc(2);
 rn = hypot(rx, ry);
-LBL  = [-50 60];  FSQ = 85;           % q_e 標籤位置（相對圓點）[um] 與字級（加大，縮至半欄寬仍清楚）
+LBL  = [-185 185];  FSQ = 85;           % q_e 標籤位置（相對圓點）[um] 與字級（加大，縮至半欄寬仍清楚）
 keep = rn > 1.5*RDOT & ~(Xs > pc(1)+LBL(1)-180 & Xs < pc(1)+LBL(1)+15 & Ys > pc(2)+LBL(2)-15 & Ys < pc(2)+LBL(2)+190);  % 圓點與 q_e 標籤處不畫
+[kc, LP] = circle_clear(Xs, Ys, pc, RC, ANG);  keep = keep & kc;          % 圓、半徑線與 r 標籤處不畫
 Xs = Xs(keep);  Ys = Ys(keep);  rx = rx(keep);  ry = ry(keep);  rn = rn(keep);
 Ex = ke * qe * rx ./ rn.^3;
 Ey = ke * qe * ry ./ rn.^3;
@@ -69,6 +72,7 @@ try, ax.Toolbar = []; end                                            %#ok<TRYNC>
 try, ax.Interactions = []; end                                       %#ok<TRYNC>
 hold(ax, 'on');
 quiver(ax, Xs, Ys, Uq, Vq, 0, 'Color',[0 0.32 0.70], 'LineWidth',LWA, 'MaxHeadSize',0.35);
+draw_circle_r(ax, pc, RC, ANG, LWC, LP, FSR);
 % 原點之磁荷：完整圓點（不被軸框裁切）+ 標示 q
 tt = linspace(0, 2*pi, 100);
 patch(ax, pc(1) + RDOT*cos(tt), pc(2) + RDOT*sin(tt), [0.85 0.15 0.15], 'EdgeColor','k', 'LineWidth',2, 'Clipping','off');
@@ -85,3 +89,29 @@ print(fig, [OUT '.png'], '-dpng', '-r150');
 exportgraphics(fig, [OUT '.pdf'], 'ContentType','vector');
 close(fig);
 fprintf('saved %s  [%s]  (arrows %d, max/min |E| = %.3g)\n', OUT, LMODE, numel(Xs), max(Em)/min(Em));
+
+%% ---- 共用：圓／半徑線／r 標籤附近之箭頭剔除，與繪製（與 fig2_1_3_charge_point.m 相同） ----
+function [keep, LP] = circle_clear(X, Y, pc, RC, ANG)
+    d   = [cosd(ANG) sind(ANG)];                  % 半徑方向
+    nrm = [-d(2) d(1)];                           % 法向（標籤偏移方向）
+    LP  = pc + 0.5*RC*d - 60*nrm;                 % r 標籤位置
+    rx = X - pc(1);  ry = Y - pc(2);  rr = hypot(rx, ry);
+    t  = rx*d(1) + ry*d(2);  s = rx*nrm(1) + ry*nrm(2);
+    onCirc = abs(rr - RC) < 25;                                  % 圓周
+    onRad  = t > 0 & t < RC + 10 & abs(s) < 25;                  % 半徑線
+    onLab  = abs(X - LP(1)) < 60 & abs(Y - LP(2)) < 75;          % r 標籤
+    keep = true(size(X));                        % 使用者指定 2026-12-15：圓與 r 周圍不留白，不剔除箭頭
+    keep = keep | onCirc | onRad | onLab;        %#ok<NASGU> 保留判斷式供日後切換
+end
+
+function draw_circle_r(ax, pc, RC, ANG, LWC, LP, FSR)
+    tt = linspace(0, 2*pi, 400);
+    plot(ax, pc(1) + RC*cos(tt), pc(2) + RC*sin(tt), '--', 'Color','k', 'LineWidth',LWC);
+    d = [cosd(ANG) sind(ANG)];  nrm = [-d(2) d(1)];
+    HL = 50;  HW = 18;                                           % 箭頭頭長、半寬 [um]
+    tip = pc + RC*d;  base = tip - HL*d;
+    plot(ax, [pc(1) base(1)], [pc(2) base(2)], '-', 'Color','k', 'LineWidth',LWC);
+    patch(ax, [tip(1) base(1)+HW*nrm(1) base(1)-HW*nrm(1)], [tip(2) base(2)+HW*nrm(2) base(2)-HW*nrm(2)], 'k', 'EdgeColor','none');
+    text(ax, LP(1), LP(2), '{\itr}', 'Interpreter','tex', 'FontName','Times New Roman', 'FontSize',FSR, ...
+         'HorizontalAlignment','center', 'VerticalAlignment','middle');
+end

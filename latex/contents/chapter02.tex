@@ -136,84 +136,129 @@ $\rvec_i = \pvec - \vect{p}_{c_i}$ 為由第 $i$ 個點電荷指向測試電荷�
 \label{sec:flux-single-charge}
 
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節比較磁極尖端之磁場與點電荷之電場，將單一磁極尖端之磁場以一磁荷描述，並建立磁荷與線圈電流之關係，得單磁荷模型；第 2.2.3 小節即依疊加原理，將此模型推廣至六個磁極，以多個磁荷之疊加描述多極電磁致動器之磁場，建立基於電流之多磁荷模型。
-前一小節以點電荷說明電場之性質，本小節將此概念延伸至磁極尖端所產生之磁場。
-圖~\ref{fig:pole-vs-charge}(a) 為單一圓柱錐狀磁極之有限元素模擬結果，
-圖中箭頭表示通過磁極軸線之截面上磁場 $\bvec$ 之方向。
-由圖可見，磁通量於磁極內部沿軸線方向朝尖端傳遞，抵達尖端後即由尖端及其鄰近錐面向周圍空間發散。
-圖~\ref{fig:pole-vs-charge}(b) 則為位於原點之點電荷 $\qe$ 依式~\eqref{eq:efield-point} 所產生之電場方向，
-其自點電荷沿徑向向外發散。
-% [2026-12-12 使用者確認] 「近／遠」改為「尖端前方／錐面側邊」，與第三章 R-sweep 之說明前後呼應
-比較兩圖可知，於磁極尖端前方之區域，圖~\ref{fig:pole-vs-charge}(a) 之箭頭由尖端附近向外發散，與圖~\ref{fig:pole-vs-charge}(b) 中由點電荷沿徑向發散之分布相似；
-於錐面側邊之區域，圖~\ref{fig:pole-vs-charge}(a) 之箭頭則近似垂直於錐面，而非由尖端附近沿徑向發散。
-此係因磁通量並非僅自尖端流出，錐面亦有磁通量流出，故錐面側邊之磁場主要由錐面流出之磁通量決定。
+% [2026-12-15 使用者指定] 論述架構依預口試投影片 slide 9 改寫：無旋場 → 純量位 → 點源類比 → b = μ_o H → 磁單極近似；圖 2.3 改用於高斯定律（(a) 點電荷、(b) 磁極對調，虛線圓半徑 r）
+前一小節以點電荷說明電場之性質，本小節將此概念延伸至磁極尖端所產生之磁場，並說明兩者得以類比之依據。
+於靜電學中，靜止電荷所產生之電場為無旋場（curl-free field），即
+\begin{equation}
+  \nabla \times \Ee = \vect{0}
+  \label{eq:efield-curl}
+\end{equation}
+故電場可表示為一純量位之負梯度：
+\begin{equation}
+  \Ee = -\nabla V_e
+  \label{eq:efield-potential}
+\end{equation}
+其中，$V_e$ 為電位（electric potential）。
+於靜磁學中，依安培定律（Ampère's law），磁場強度（magnetic field intensity）$\vect{H}$ 之旋度等於該處之電流密度~\cite{griffiths2017electrodynamics}。
+磁極外之空氣中並無電流通過，故 $\vect{H}$ 於此區域亦為無旋場：
+\begin{equation}
+  \nabla \times \vect{H} = \vect{0}
+  \label{eq:hfield-curl}
+\end{equation}
+同理，$\vect{H}$ 可表示為一純量位之負梯度：
+\begin{equation}
+  \vect{H} = -\nabla \psi
+  \label{eq:hfield-potential}
+\end{equation}
+其中，$\psi$ 為磁純量位（magnetic scalar potential）。
+由此可見，於磁極外之空氣中，$\vect{H}$ 與 $\Ee$ 滿足相同形式之方程式。
+因此，靜電學中以點電荷描述電場之方式，可對應用於描述磁極外之磁場。
 
-% (a) fig2-1-3_pole_fem：FEM_sim/.../Flux/Maxwell/plot/long2016_hexapole_halfcut/current/arrow_cst.m（ARROW_MODE = 'unit'）
-% (b) fig2-1-3_charge_point：plot_scripts/Matlab/ch2-1/fig2_1_3_charge_point.m
+依此類比，將式~\eqref{eq:efield-point} 中之點電荷 $\qe$ 對應至點磁荷 $q$、電場 $\Ee$ 對應至磁場強度 $\vect{H}$，
+並將庫侖常數 $\ke = 1/(4\pi\epso)$ 對應至 $1/4\pi$，
+則位於 $\pc$ 之磁荷於空間中任一點 $\pvec$ 所產生之磁場強度可表示為
+\begin{equation}
+  \vect{H}(\pvec) = \left( \frac{1}{4\pi} \right) q \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:hfield-point}
+\end{equation}
+其中，$\rvec = \pvec - \pc$ 為由磁荷指向該點之位置向量。
+於空氣中，磁場 $\bvec$ 與磁場強度 $\vect{H}$ 之關係為 $\bvec = \muo \vect{H}$，故磁荷所產生之磁場為
+\begin{equation}
+  \bvec(\pvec) = \muo \vect{H}(\pvec) = \left( \frac{\muo}{4\pi} \right) q \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:bfield-point}
+\end{equation}
+其中，$\muo$ 為真空磁導率（vacuum permeability）。
+以一位於磁極尖端附近之磁荷，依式~\eqref{eq:bfield-point} 描述磁極尖端前方之磁場，
+此即磁單極近似（magnetic monopole approximation）~\cite{chikazumi1964magnetism}。
+
+磁荷之大小可藉由高斯定律（Gauss's law）加以定義。
+於靜電學中，穿出包圍點電荷之任一封閉曲面之總電通量為 $\qe/\epso$，與曲面之形狀及大小無關~\cite{griffiths2017electrodynamics}，
+如圖~\ref{fig:pole-vs-charge}(a) 所示。
+
+與電場不同，磁場為無源場（source-free field），自然界中並不存在獨立之磁單極，故穿出任一封閉曲面之總磁通量恆為零。
+如圖~\ref{fig:pole-vs-charge}(b) 所示，考慮以磁極尖端為球心、半徑為 $r$ 之球面 $\mathcal{S}$。
+此球面可分為兩部分：一為位於磁極內部之磁極截面 $\mathcal{S}_p$，二為位於空氣中之其餘球面 $\mathcal{S}_a$。因此，
+\begin{equation}
+  \oiint_{\mathcal{S}} \bvec \cdot d\vect{a}
+  = \iint_{\mathcal{S}_p} \bvec \cdot d\vect{a} + \iint_{\mathcal{S}_a} \bvec \cdot d\vect{a} = 0
+  \label{eq:gauss-pole}
+\end{equation}
+其中，$d\vect{a}$ 為球面之面積元素向量，方向為球面之外法向。
+磁通量於磁極內部沿軸線朝尖端傳遞，經磁極截面 $\mathcal{S}_p$ 流入球面，其方向與 $d\vect{a}$ 相反，故
+\begin{equation}
+  \iint_{\mathcal{S}_p} \bvec \cdot d\vect{a} = -\Phi
+  \label{eq:flux-pole-in}
+\end{equation}
+其中，$\Phi$ 為經磁極截面流入球面之磁通量。
+將式~\eqref{eq:flux-pole-in} 代入式~\eqref{eq:gauss-pole}，可得
+\begin{equation}
+  \iint_{\mathcal{S}_a} \bvec \cdot d\vect{a} = \Phi
+  \label{eq:flux-pole-out}
+\end{equation}
+式~\eqref{eq:flux-pole-out} 顯示，經磁極截面流入球面之磁通量 $\Phi$，全數自位於空氣中之球面 $\mathcal{S}_a$ 向外穿出；
+換言之，對磁極外之空氣而言，磁極尖端之作用如同一向外發出磁通量 $\Phi$ 之源。
+
+% (a) fig2-1-3_charge_point：plot_scripts/Matlab/ch2-1/fig2_1_3_charge_point.m
+% (b) fig2-1-3_pole_fem：plot_scripts/Matlab/ch2-1/fig2_1_3_pole_fem.m（讀 FEM_sim arrow_cst.mat；ARROW_MODE = 'unit'）
+% [2026-12-15 使用者指定] (a)(b) 對調；兩圖加半徑 r = 250 µm 之虛線圓與半徑箭頭
 \begin{figure}[H]
   \centering
-  % 子圖寬 0.4\textwidth（使用者指定 2026-12-02 縮小，原 0.48；與圖 2.5、2.6 子圖相近）
 % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
-  \begin{subfigure}[b]{203.60pt}
-    \centering
-    \includegraphics[width=\linewidth, trim=1.8pt 0 2.2pt 0, clip]{ch3/ch3-1/fig2-1-3_pole_fem.pdf}
-    \caption{}
-    \label{fig:pole-vs-charge-fem}
-  \end{subfigure}%
-  \hspace{3.3mm}%
   \begin{subfigure}[b]{203.60pt}
     \centering
     \includegraphics[width=\linewidth, trim=1.8pt 0 2.0pt 0, clip]{ch3/ch3-1/fig2-1-3_charge_point.pdf}
     \caption{}
     \label{fig:pole-vs-charge-point}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{203.60pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=1.8pt 0 2.2pt 0, clip]{ch3/ch3-1/fig2-1-3_pole_fem.pdf}
+    \caption{}
+    \label{fig:pole-vs-charge-fem}
   \end{subfigure}
-  \caption{單一磁極之磁場與點電荷之電場方向比較：(a) 圓柱錐狀磁極之有限元素模擬結果；(b) 位於原點之點電荷。圖中箭頭僅表示方向。}
+  \caption{點電荷之電場與單一磁極之磁場方向比較：(a) 位於原點之點電荷，虛線為以點電荷為圓心、半徑為 $r$ 之圓；(b) 圓柱錐狀磁極之有限元素模擬結果，虛線為以磁極尖端為圓心、半徑為 $r$ 之圓。圖中箭頭僅表示方向。}
   \label{fig:pole-vs-charge}
 \end{figure}
 
-由圖~\ref{fig:pole-vs-charge} 可知，於磁極尖端前方之空間中，磁極尖端之作用近似於位於尖端附近之點源，
-其所產生之磁場可比照點電荷之電場，以一等效磁荷描述，
-此即磁單極近似（magnetic monopole approximation）~\cite{chikazumi1964magnetism}。
-值得注意的是，電場線始於正電荷而止於負電荷，電荷即為電場之源；
-然而自然界中並不存在獨立之磁單極，磁力線恆為封閉曲線，於磁極內部流向尖端之磁通量，自尖端發散後終將形成封閉迴路。
-因此，本文所稱之磁荷皆為等效磁荷，並非實際存在之物理量，而是一種等效之描述方式，
-僅適用於描述磁極尖端前方之磁場。
-
-依此類比，將式~\eqref{eq:efield-point} 中之點電荷 $\qe$ 對應至點磁荷 $q$、電場 $\Ee$ 對應至磁場 $\bvec$，
-並將庫侖常數 $\ke = 1/(4\pi\epso)$ 對應至 $\muo/4\pi$，
-則位於 $\pc$ 之磁荷於空間中任一點 $\pvec$ 所產生之磁場可表示為
+另一方面，比照靜電學之高斯定律，磁荷 $q$ 穿出包圍該磁荷之任一封閉曲面之總磁通量皆相同，與曲面之形狀、大小及磁荷於曲面內之位置無關。
+為便於計算，取以磁荷為球心、半徑為 $\|\rvec\|$ 之球面。以球座標表示，由式~\eqref{eq:bfield-point}，球面上
 \begin{equation}
-  \bvec(\pvec) = \left( \frac{\muo}{4\pi} \right) q \, \frac{\rvec}{\|\rvec\|^{3}}
-  \label{eq:bfield-point}
-\end{equation}
-其中，$\muo$ 為真空磁導率（vacuum permeability），$\rvec = \pvec - \pc$ 為由磁荷指向該點之位置向量。
-
-磁荷之大小可進一步藉由通量之概念加以定義。
-於靜電學中，依高斯定律（Gauss's law），穿出包圍點電荷之任一封閉曲面之總電通量為 $\qe/\epso$，
-與曲面之形狀及大小無關~\cite{griffiths2017electrodynamics}。
-同理，考慮以磁荷為球心、半徑為 $\|\rvec\|$ 之球面，由式~\eqref{eq:bfield-point} 可知，
-球面上各點之磁場皆沿徑向朝外，且大小相同，為
-\begin{equation}
-  \|\bvec\| = \left( \frac{\muo}{4\pi} \right) \frac{q}{\|\rvec\|^{2}}
+  \bvec \cdot d\vect{a} = \left( \frac{\muo}{4\pi} \right) \frac{q}{\|\rvec\|^{2}} \, \|\rvec\|^{2} \sin\theta \, d\theta \, d\phi
   \label{eq:bfield-sphere}
 \end{equation}
-磁荷向外發出之總磁通量，即為磁場於整個球面上之面積分。
-以球座標表示，球面之面積元素為 $\|\rvec\|^{2} \sin\theta \, d\theta \, d\phi$，其中，$\theta$ 與 $\phi$ 分別為極角與方位角。
-由於磁場處處垂直於球面，總磁通量可表示為
+其中，$\theta$ 與 $\phi$ 分別為極角與方位角。
+將式~\eqref{eq:bfield-sphere} 對整個球面積分，$\|\rvec\|^{2}$ 相互抵消，可得磁荷向外發出之總磁通量：
 \begin{equation}
-  \int_{0}^{2\pi} \!\! \int_{0}^{\pi} \left( \frac{\muo}{4\pi} \right) \frac{q}{\|\rvec\|^{2}} \, \|\rvec\|^{2} \sin\theta \, d\theta \, d\phi
+  \oiint \bvec \cdot d\vect{a}
   = \left( \frac{\muo}{4\pi} \right) q \int_{0}^{2\pi} \!\! \int_{0}^{\pi} \sin\theta \, d\theta \, d\phi
   = \muo q
   \label{eq:flux-sphere}
 \end{equation}
-式~\eqref{eq:flux-sphere} 中，$\|\rvec\|^{2}$ 相互抵消，顯示磁荷向外發出之總磁通量為 $\muo q$，與球面之大小無關，
-此即高斯定律於磁荷模型中之對應。
-另一方面，如圖~\ref{fig:pole-vs-charge}(a) 所示，磁通量 $\Phi$ 沿磁極傳遞至尖端後，即由尖端及其鄰近錐面向周圍空間發散。
-若將此磁通量視為由一磁荷發出，則其向外發出之總磁通量 $\muo q$ 即應等於沿磁極傳遞至尖端之磁通量 $\Phi$，據此可得磁荷之定義~\cite{saslow2002electricity}：
+式~\eqref{eq:flux-sphere} 顯示，磁荷向外發出之總磁通量為 $\muo q$，與球面之大小無關。
+以磁荷描述磁極尖端所發出之磁場，則磁荷向外發出之總磁通量應等於自 $\mathcal{S}_a$ 穿出之磁通量，
+即令式~\eqref{eq:flux-sphere} 等於式~\eqref{eq:flux-pole-out}：
+\begin{equation}
+  \muo q = \Phi
+  \label{eq:flux-equal}
+\end{equation}
+故磁荷可定義為~\cite{saslow2002electricity}
 \begin{equation}
   q = \frac{\Phi}{\muo}
   \label{eq:magnetic-charge}
 \end{equation}
 換言之，磁荷 $q$ 正比於沿磁極流至尖端、並發散至周圍空間之磁通量。
+因此，本文所稱之磁荷皆為等效磁荷，並非實際存在之物理量，而是一種等效之描述方式。
 
 磁通量係由線圈所產生之磁動勢（magnetomotive force）所驅動，而磁動勢正比於線圈電流 $I$ 與線圈匝數 $\NT$。
 依磁路分析中之霍普金森定律（Hopkinson's law），磁動勢等於磁通量與磁路磁阻之乘積，即
@@ -245,7 +290,7 @@ $\rvec_i = \pvec - \vect{p}_{c_i}$ 為由第 $i$ 個點電荷指向測試電荷�
 \end{equation}
 其為一 $3 \times 1$ 之無因次向量，描述磁荷所產生之磁場於空間中之分布。
 由於 $\rvec = \ell\,(\pbar - \pcbar)$，可得 $\rvec/\|\rvec\|^{3} = \scvec(\pbar)/\ell^{2}$，
-將其代入式~\eqref{eq:bfield-current}，即得單一磁極之單磁荷模型（single-charge model）：
+將其代入式~\eqref{eq:bfield-current}，即得以電流為輸入之單磁荷模型（single-charge model）：
 \begin{equation}
   \bvec(\pvec, I; \ell)
   = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \scvec(\pbar)\, I
