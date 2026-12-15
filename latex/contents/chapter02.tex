@@ -1,5 +1,807 @@
 % !TeX root = ../main.tex
-\chapter{集總參數磁通模型之建模與校正}
+% [2026-12-10 使用者] 依 doc/Thesis structure.docx 重新編排章節；內文僅搬移、未改寫（「本章／本節／第 x 小節」等字句待逐段檢查）
+\chapter{集總參數模型之建立}
 \label{ch:flux}
 
-% 待撰寫
+\section{引言}
+\label{sec:flux-intro}
+
+% 2.1 引言（使用者確認 2026-12-10，依新架構以「漏斗」寫法改寫：背景 → 問題 → 方法 → 本章內容與銜接）
+多極電磁致動器係以多組線圈激發導磁之磁極，使磁通量自磁極尖端離開，於工作空間內產生磁場，並藉此對置於其中之磁珠施加磁力，以達成非接觸之操控。
+由於磁場與磁力皆由各線圈之輸入共同決定，致動器之設計比較與控制，皆有賴於能描述輸入與磁場、磁力之關係之模型。
+
+有限元素法雖能準確求得致動器內之磁場分布，然其結果為特定輸入下分布於大量節點之場值，
+既無法直接呈現輸入與磁場之整體關係，亦難以用於需即時運算之控制。
+因此，須建立一以少數具物理意義之參數，將輸入與磁場、磁力之關係表示為解析式之集總參數模型（lumped-parameter model）。
+
+為此，本章以靜電學為出發點：點電荷之電場與其電荷量成正比、與距離平方成反比，且滿足疊加原理。
+據此類比，將自磁極尖端離開之磁通量以磁荷描述，進而建立多極電磁致動器之集總參數模型，
+其輸入分為線圈電流與霍爾感測器（Hall sensor）電壓兩種。
+
+本章之內容安排如下。
+第~\ref{sec:flux-model}~節建立磁場模型：先由庫侖定律說明點電荷之電場，再將單一磁極尖端之磁場以一磁荷描述，建立單磁荷模型；
+接著以多個磁荷之疊加描述工作空間內之磁場，並將磁荷表示為線圈電流之函數，同時納入磁荷相對其理想位置之偏移，建立基於電流之多磁荷模型；
+最後以霍爾感測器量測各磁極之磁通量，建立基於霍爾電壓之多磁荷模型。
+第~\ref{sec:force-model}~節則以磁珠於外加磁場中之磁化特性為基礎，將上述兩種磁場模型代入磁珠所受之磁力，
+分別建立基於電流與基於霍爾電壓之磁力模型。
+本章所建立之模型參數，將於第三章以有限元素模擬結果加以校正。
+
+\section{磁場模型之建立}
+\label{sec:flux-model}
+
+% 待撰寫（2.2 導言段）
+
+\subsection{庫侖定律與電場}
+\label{sec:flux-coulomb}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節以靜電學之庫侖定律為出發點，說明點電荷所產生之電場及多個點電荷之疊加原理，作為後續建立磁荷模型之類比基礎；第 2.2.2 小節即以此類比，將單一磁極尖端之磁場以一磁荷描述，建立單磁荷模型。
+為建立描述磁極尖端磁場之磁荷模型，本小節先由靜電學之庫侖定律出發，作為後續類比之基礎。
+於靜電學中，兩靜止點電荷間之交互作用力由庫侖定律（Coulomb's law）描述~\cite{griffiths2017electrodynamics}。
+考慮位於 $\pc$ 之點電荷 $\qe$，以及位於 $\pvec$ 之測試電荷 $\qt$，後者所受之靜電力可表示為
+\begin{equation}
+  \fe = \ke \, \qe \qt \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:coulomb}
+\end{equation}
+其中，$\fe$ 為測試電荷所受之靜電力；
+$\ke$ 為庫侖常數（Coulomb constant），$\ke = 1/(4\pi\epso) \approx \SI{8.99e9}{\newton\meter\squared\per\coulomb\squared}$，
+$\epso$ 為真空電容率（vacuum permittivity）；
+$\qe$ 與 $\qt$ 分別為點電荷與測試電荷之電荷量；
+$\rvec = \pvec - \pc$ 為由點電荷指向測試電荷之位置向量。
+此力之作用方向沿兩電荷之連線，大小與兩電荷量之乘積成正比，並與兩者間距離之平方成反比，
+即所謂平方反比定律（inverse-square law）。
+依牛頓第三運動定律，點電荷同時受到大小相等、方向相反之反作用力 $-\fe$。
+如圖~\ref{fig:coulomb}(a) 所示，當兩電荷同號時，$\qe\qt > 0$，$\fe$ 與 $\rvec$ 同向，兩電荷相互排斥；
+反之，如圖~\ref{fig:coulomb}(b) 所示，當兩電荷異號時，$\qe\qt < 0$，$\fe$ 與 $\rvec$ 反向，兩電荷相互吸引。
+
+\begin{figure}[H]
+  \centering
+% [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
+  %   兩圖同比例（1.1199）：repel 墨跡 13.2–224.0 pt、attract 42.2–195.0 pt
+  \begin{subfigure}[b]{234.60pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=13.2pt 0 13.2pt 0, clip]{ch3/ch3-1/fig2-1-1_coulomb_repel.pdf}
+    \caption{}
+    \label{fig:coulomb-repel}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{170.05pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=42.2pt 0 42.2pt 0, clip]{ch3/ch3-1/fig2-1-1_coulomb_attract.pdf}
+    \caption{}
+    \label{fig:coulomb-attract}
+  \end{subfigure}
+  \caption{兩點電荷間之靜電力：(a) 同號電荷相互排斥；(b) 異號電荷相互吸引。}
+  \label{fig:coulomb}
+\end{figure}
+
+由式~\eqref{eq:coulomb} 可知，庫侖力之大小同時取決於兩電荷之電荷量，
+因此其所描述者為兩電荷間之交互作用，而非單一電荷本身對周圍空間之影響。
+為單獨描述點電荷 $\qe$ 於其周圍空間所建立之作用，引入電場（electric field）之概念。
+電場為電荷於其周圍空間所建立之向量場，任何置於此場中之電荷皆會受到靜電力之作用；
+空間中某一點之電場，定義為每單位電荷於該點所受之靜電力，即
+\begin{equation}
+  \Ee(\pvec) = \frac{\fe}{\qt}
+  \label{eq:efield-def}
+\end{equation}
+其中，$\Ee$ 為電場，單位為 \si{\newton\per\coulomb}。
+由此定義可知，電場之方向即為正電荷於該點之受力方向。
+將式~\eqref{eq:coulomb} 代入式~\eqref{eq:efield-def}，即可得點電荷 $\qe$ 於空間中任一點 $\pvec$ 所產生之電場：
+\begin{equation}
+  \Ee(\pvec) = \ke \, \qe \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:efield-point}
+\end{equation}
+式~\eqref{eq:efield-point} 中已不含測試電荷，顯示電場僅由點電荷之電荷量 $\qe$ 與位置向量 $\rvec$ 決定。
+點電荷之電場呈球對稱分布：其方向沿 $\rvec$ 之徑向，$\qe > 0$ 時向外發散，$\qe < 0$ 時向內匯聚；
+其大小則與距離之平方成反比，而與方位無關。
+
+上述所討論者皆為單一點電荷所產生之作用。
+然而於一般情況下，空間中往往同時存在多個電荷。
+靜電力遵循疊加原理（superposition principle）~\cite{griffiths2017electrodynamics}：
+當多個點電荷同時作用於一測試電荷時，測試電荷所受之合力，即等於各點電荷單獨存在時對其施力之向量和。
+
+考慮空間中 $\Ne$ 個點電荷 $q_{e_1}, q_{e_2}, \ldots, q_{e_{\Ne}}$，分別位於 $\vect{p}_{c_1}, \vect{p}_{c_2}, \ldots, \vect{p}_{c_{\Ne}}$，
+並於位置 $\pvec$ 放置測試電荷 $\qt$，如圖~\ref{fig:superposition} 所示。
+由式~\eqref{eq:coulomb} 與疊加原理，測試電荷所受之靜電力為
+\begin{equation}
+  \fe = \sum_{i=1}^{\Ne} \vect{f}_{e_i}
+      = \sum_{i=1}^{\Ne} \ke \, q_{e_i} \, \qt \, \frac{\rvec_i}{\|\rvec_i\|^{3}}
+  \label{eq:coulomb-super}
+\end{equation}
+其中，$\vect{f}_{e_i}$ 為第 $i$ 個點電荷單獨作用時測試電荷所受之靜電力，
+$\rvec_i = \pvec - \vect{p}_{c_i}$ 為由第 $i$ 個點電荷指向測試電荷之位置向量。
+將上式兩側同除以 $\qt$，依式~\eqref{eq:efield-def} 之定義，可得 $\Ne$ 個點電荷於位置 $\pvec$ 所共同產生之電場：
+\begin{equation}
+  \Ee(\pvec) = \sum_{i=1}^{\Ne} \ke \, q_{e_i} \, \frac{\rvec_i}{\|\rvec_i\|^{3}}
+  \label{eq:efield-super}
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.55
+  \includegraphics[width=0.6\textwidth]{ch3/ch3-1/fig2-1-2_superposition.pdf}
+  \caption{疊加原理示意：各點電荷單獨作用於測試電荷之靜電力 $\vect{f}_{e_i}$，其向量和即為合力 $\fe$。}
+  \label{fig:superposition}
+\end{figure}
+
+式~\eqref{eq:efield-super} 說明，多個點電荷所產生之電場，即為各點電荷依式~\eqref{eq:efield-point} 所產生電場之向量和。
+由此可見，即使電荷之配置相當複雜，只要能將其拆解為若干點電荷，
+空間中任一點之電場便可藉由逐一計算再加總之方式求得。
+值得注意的是，式~\eqref{eq:efield-super} 中每一項皆可拆分為兩部分：
+其一為僅與電荷位置及空間位置有關之空間分布項 $\rvec_i/\|\rvec_i\|^{3}$，描述第 $i$ 個點電荷之電場於空間中之分布；
+其二為強度項，即電荷量 $q_{e_i}$，決定該項貢獻之強弱。
+換言之，電場與各電荷量之間呈線性關係，而其空間分布則完全由電荷之位置決定。
+此一空間分布項與強度項可分離之特性，即為後續以多個磁荷描述多極電磁致動器磁場時所沿用之核心概念。
+
+\subsection{單磁荷模型之建立}
+\label{sec:flux-single-charge}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節比較磁極尖端之磁場與點電荷之電場，將單一磁極尖端之磁場以一磁荷描述，並建立磁荷與線圈電流之關係，得單磁荷模型；第 2.2.3 小節即依疊加原理，將此模型推廣至六個磁極，以多個磁荷之疊加描述多極電磁致動器之磁場，建立基於電流之多磁荷模型。
+前一小節以點電荷說明電場之性質，本小節將此概念延伸至磁極尖端所產生之磁場。
+圖~\ref{fig:pole-vs-charge}(a) 為單一圓柱錐狀磁極之有限元素模擬結果，
+圖中箭頭表示通過磁極軸線之截面上磁場 $\bvec$ 之方向。
+由圖可見，磁通量於磁極內部沿軸線方向朝尖端傳遞，抵達尖端後即由尖端及其鄰近錐面向周圍空間發散。
+圖~\ref{fig:pole-vs-charge}(b) 則為位於原點之點電荷 $\qe$ 依式~\eqref{eq:efield-point} 所產生之電場方向，
+其自點電荷沿徑向向外發散。
+% [2026-12-12 使用者確認] 「近／遠」改為「尖端前方／錐面側邊」，與第三章 R-sweep 之說明前後呼應
+比較兩圖可知，於磁極尖端前方之區域，圖~\ref{fig:pole-vs-charge}(a) 之箭頭由尖端附近向外發散，與圖~\ref{fig:pole-vs-charge}(b) 中由點電荷沿徑向發散之分布相似；
+於錐面側邊之區域，圖~\ref{fig:pole-vs-charge}(a) 之箭頭則近似垂直於錐面，而非由尖端附近沿徑向發散。
+此係因磁通量並非僅自尖端流出，錐面亦有磁通量流出，故錐面側邊之磁場主要由錐面流出之磁通量決定。
+
+% (a) fig2-1-3_pole_fem：FEM_sim/.../Flux/Maxwell/plot/long2016_hexapole_halfcut/current/arrow_cst.m（ARROW_MODE = 'unit'）
+% (b) fig2-1-3_charge_point：plot_scripts/Matlab/ch2-1/fig2_1_3_charge_point.m
+\begin{figure}[H]
+  \centering
+  % 子圖寬 0.4\textwidth（使用者指定 2026-12-02 縮小，原 0.48；與圖 2.5、2.6 子圖相近）
+% [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
+  \begin{subfigure}[b]{203.60pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=1.8pt 0 2.2pt 0, clip]{ch3/ch3-1/fig2-1-3_pole_fem.pdf}
+    \caption{}
+    \label{fig:pole-vs-charge-fem}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{203.60pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=1.8pt 0 2.0pt 0, clip]{ch3/ch3-1/fig2-1-3_charge_point.pdf}
+    \caption{}
+    \label{fig:pole-vs-charge-point}
+  \end{subfigure}
+  \caption{單一磁極之磁場與點電荷之電場方向比較：(a) 圓柱錐狀磁極之有限元素模擬結果；(b) 位於原點之點電荷。圖中箭頭僅表示方向。}
+  \label{fig:pole-vs-charge}
+\end{figure}
+
+由圖~\ref{fig:pole-vs-charge} 可知，於磁極尖端前方之空間中，磁極尖端之作用近似於位於尖端附近之點源，
+其所產生之磁場可比照點電荷之電場，以一等效磁荷描述，
+此即磁單極近似（magnetic monopole approximation）~\cite{chikazumi1964magnetism}。
+值得注意的是，電場線始於正電荷而止於負電荷，電荷即為電場之源；
+然而自然界中並不存在獨立之磁單極，磁力線恆為封閉曲線，於磁極內部流向尖端之磁通量，自尖端發散後終將形成封閉迴路。
+因此，本文所稱之磁荷皆為等效磁荷，並非實際存在之物理量，而是一種等效之描述方式，
+僅適用於描述磁極尖端前方之磁場。
+
+依此類比，將式~\eqref{eq:efield-point} 中之點電荷 $\qe$ 對應至點磁荷 $q$、電場 $\Ee$ 對應至磁場 $\bvec$，
+並將庫侖常數 $\ke = 1/(4\pi\epso)$ 對應至 $\muo/4\pi$，
+則位於 $\pc$ 之磁荷於空間中任一點 $\pvec$ 所產生之磁場可表示為
+\begin{equation}
+  \bvec(\pvec) = \left( \frac{\muo}{4\pi} \right) q \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:bfield-point}
+\end{equation}
+其中，$\muo$ 為真空磁導率（vacuum permeability），$\rvec = \pvec - \pc$ 為由磁荷指向該點之位置向量。
+
+磁荷之大小可進一步藉由通量之概念加以定義。
+於靜電學中，依高斯定律（Gauss's law），穿出包圍點電荷之任一封閉曲面之總電通量為 $\qe/\epso$，
+與曲面之形狀及大小無關~\cite{griffiths2017electrodynamics}。
+同理，考慮以磁荷為球心、半徑為 $\|\rvec\|$ 之球面，由式~\eqref{eq:bfield-point} 可知，
+球面上各點之磁場皆沿徑向朝外，且大小相同，為
+\begin{equation}
+  \|\bvec\| = \left( \frac{\muo}{4\pi} \right) \frac{q}{\|\rvec\|^{2}}
+  \label{eq:bfield-sphere}
+\end{equation}
+磁荷向外發出之總磁通量，即為磁場於整個球面上之面積分。
+以球座標表示，球面之面積元素為 $\|\rvec\|^{2} \sin\theta \, d\theta \, d\phi$，其中，$\theta$ 與 $\phi$ 分別為極角與方位角。
+由於磁場處處垂直於球面，總磁通量可表示為
+\begin{equation}
+  \int_{0}^{2\pi} \!\! \int_{0}^{\pi} \left( \frac{\muo}{4\pi} \right) \frac{q}{\|\rvec\|^{2}} \, \|\rvec\|^{2} \sin\theta \, d\theta \, d\phi
+  = \left( \frac{\muo}{4\pi} \right) q \int_{0}^{2\pi} \!\! \int_{0}^{\pi} \sin\theta \, d\theta \, d\phi
+  = \muo q
+  \label{eq:flux-sphere}
+\end{equation}
+式~\eqref{eq:flux-sphere} 中，$\|\rvec\|^{2}$ 相互抵消，顯示磁荷向外發出之總磁通量為 $\muo q$，與球面之大小無關，
+此即高斯定律於磁荷模型中之對應。
+另一方面，如圖~\ref{fig:pole-vs-charge}(a) 所示，磁通量 $\Phi$ 沿磁極傳遞至尖端後，即由尖端及其鄰近錐面向周圍空間發散。
+若將此磁通量視為由一磁荷發出，則其向外發出之總磁通量 $\muo q$ 即應等於沿磁極傳遞至尖端之磁通量 $\Phi$，據此可得磁荷之定義~\cite{saslow2002electricity}：
+\begin{equation}
+  q = \frac{\Phi}{\muo}
+  \label{eq:magnetic-charge}
+\end{equation}
+換言之，磁荷 $q$ 正比於沿磁極流至尖端、並發散至周圍空間之磁通量。
+
+磁通量係由線圈所產生之磁動勢（magnetomotive force）所驅動，而磁動勢正比於線圈電流 $I$ 與線圈匝數 $\NT$。
+依磁路分析中之霍普金森定律（Hopkinson's law），磁動勢等於磁通量與磁路磁阻之乘積，即
+\begin{equation}
+  \NT I = \Phi \, \Ra
+  \label{eq:hopkinson}
+\end{equation}
+其中，$\Ra$ 為磁路之集總磁阻（lumped magnetic reluctance）。
+由式~\eqref{eq:hopkinson} 可得磁通量與線圈電流之關係 $\Phi = (\NT/\Ra)\, I$，
+將其代入式~\eqref{eq:magnetic-charge}，可得磁荷與線圈電流之關係：
+\begin{equation}
+  q = \left( \frac{1}{\muo} \right) \left( \frac{\NT}{\Ra} \right) I
+  \label{eq:charge-current}
+\end{equation}
+再將式~\eqref{eq:charge-current} 代入式~\eqref{eq:bfield-point}，真空磁導率 $\muo$ 隨之相互抵消，
+可得以線圈電流表示之磁荷磁場：
+\begin{equation}
+  \bvec(\pvec, I) = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) I \, \frac{\rvec}{\|\rvec\|^{3}}
+  \label{eq:bfield-current}
+\end{equation}
+
+為描述磁荷之位置，引入特徵長度（characteristic length）$\ell$，定義為磁極尖端至磁荷之距離。
+磁荷位於尖端後方之磁極內部，故 $\ell$ 即反映磁荷相對於尖端之深度。
+以磁極尖端為原點，並以 $\ell$ 將位置正規化為無因次量，即 $\pbar = \pvec/\ell$、$\pcbar = \pc/\ell$，
+此時 $\pcbar$ 為由尖端指向磁荷之單位向量，並據此定義空間分布向量（spatial distribution vector）
+\begin{equation}
+  \scvec(\pbar) = \frac{\pbar - \pcbar}{\|\pbar - \pcbar\|^{3}}
+  \label{eq:sc}
+\end{equation}
+其為一 $3 \times 1$ 之無因次向量，描述磁荷所產生之磁場於空間中之分布。
+由於 $\rvec = \ell\,(\pbar - \pcbar)$，可得 $\rvec/\|\rvec\|^{3} = \scvec(\pbar)/\ell^{2}$，
+將其代入式~\eqref{eq:bfield-current}，即得單一磁極之單磁荷模型（single-charge model）：
+\begin{equation}
+  \bvec(\pvec, I; \ell)
+  = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \scvec(\pbar)\, I
+  = \gc \, \scvec(\pbar)\, I
+  \label{eq:single-charge}
+\end{equation}
+其中，$\gc = (\NT/\Ra)(1/4\pi)(1/\ell^{2})$ 為將線圈電流轉換為磁場之增益。
+式~\eqref{eq:single-charge} 延續第~\ref{sec:flux-coulomb}~小節所述空間分布項與強度項可分離之特性：
+$\scvec(\pbar)$ 為僅與磁荷位置及空間位置有關之空間分布項；$\gc$ 則為強度項，決定磁場之大小。
+由於磁荷位於磁極軸線上，其位置僅需以沿軸線之深度 $\ell$ 描述，
+故單一磁極之輸入電流與其尖端前方磁場間之關係，可由特徵長度 $\ell$ 與增益 $\gc$ 完整描述，
+而此二者皆可藉由有限元素模擬所得之磁場資料加以校正求得。
+下一小節即依疊加原理，將此模型推廣至六個磁極。
+
+\subsection{基於電流之多磁荷模型之建立}
+\label{sec:flux-multicharge}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節依疊加原理，以六個磁極尖端之磁荷描述工作空間內之磁場，並由磁通量與線圈電流之關係，將磁荷表示為線圈電流之函數，同時納入磁荷相對其理想位置之偏移，建立基於電流之多磁荷模型；第 2.2.4 小節則改以霍爾感測器電壓為輸入，建立基於霍爾電壓之多磁荷模型。
+% [2026-12-10] 以下第一部分為舊 §2.3「多極電磁致動器之磁場建模與校正」之開頭段（原 label 保留）
+\phantomsection\label{sec:flux-actuator}
+於多數多極電磁致動器或磁鑷（magnetic tweezers）中，磁極係以成對之方式配置，其原因在於單一磁極對磁性物體之作用力具有方向性之限制。
+置於磁場中之磁性物體（如超順磁珠或磁性微探針）所受之磁力，正比於磁場強度平方之梯度，恆指向磁場較強之區域；
+而單一磁極之磁場於尖端處最強，並隨距離遞減，故無論線圈電流之方向為何，磁性物體皆僅受朝向該磁極尖端之吸引力，而無法被推離。
+換言之，單一磁極僅能產生拉力，而無法產生推力。
+為使磁性物體於某一方向上能雙向運動，須於該方向之兩側各配置一磁極，構成一對相對之磁極，
+藉由調整兩磁極之激發大小，使合力指向所需之方向。
+據此，欲於 $n$ 維工作空間中產生任意方向之磁力，至少須配置 $n$ 對磁極，即磁極數 $\np$ 須滿足 $\np \ge 2n$。
+實務上，成對之尖錐狀電磁磁極（共 $\np$ 個）以對稱方式配置，並將磁通量集中於磁極尖端所圍成之 $n$ 維工作空間內。
+本研究以六極電磁致動器為對象，即 $\np = 6$，六個磁極兩兩成對，分別對應三個正交方向，使工作空間為三維空間，即 $n = 3$。
+% 2026-12-07 使用者指定：刪除 2.3 開頭之導言段（「本節首先以有限元素模擬探討…故適合作為評估模型準確度之參考基準」），全章概述已移至 2.1 前言
+
+% [2026-12-10] 以下為舊 §2.3.2「多磁荷模型之建立」
+% 2.2.2 內文（使用者確認 2026-12-04）；常數沿用 \muo/4\pi（未新增 k_m）；正規化前之幾何矩陣不命名，正規化後方稱 \Smat
+% 2026-12-06 使用者指定：與 2.1.1 重複之空間分布項／強度項說明縮短
+由第~\ref{sec:flux-coulomb}~小節可知，靜電場遵循疊加原理，且電場與各電荷量之間呈線性關係，如式~\eqref{eq:efield-super} 所示。
+第~\ref{sec:flux-single-charge}~小節之磁荷磁場式~\eqref{eq:bfield-point} 係由點電荷電場式~\eqref{eq:efield-point} 類比而來，兩者具有相同之形式，
+故疊加原理亦可延伸至磁荷模型：空間中多個磁荷所共同產生之磁場，
+等於各磁荷單獨存在時所產生磁場之向量和，且磁場與各磁荷量之間同樣呈線性關係。
+
+考慮本研究之六極電磁致動器，即 $\np = 6$，將六個磁極尖端分別視為位於 $\vect{p}_{c_1}, \vect{p}_{c_2}, \ldots, \vect{p}_{c_6}$
+之磁荷 $q_1, q_2, \ldots, q_6$，依式~\eqref{eq:bfield-point} 與疊加原理，其於工作空間內任一點 $\pvec$ 所共同產生之磁場為
+\begin{equation}
+  \bvec(\pvec) = \sum_{i=1}^{6} \left( \frac{\muo}{4\pi} \right) q_i \, \frac{\rvec_i}{\|\rvec_i\|^{3}}
+  \label{eq:bfield-super}
+\end{equation}
+其中，$\rvec_i = \pvec - \vect{p}_{c_i}$ 為由第 $i$ 個磁荷指向該點之位置向量。
+式~\eqref{eq:bfield-super} 中之每一項皆為空間分布項 $\rvec_i/\|\rvec_i\|^{3}$ 與磁荷量 $q_i$ 之乘積，且磁荷量僅以一次方出現，
+故可將其改寫為矩陣形式：
+\begin{equation}
+  \bvec(\pvec) = \left( \frac{\muo}{4\pi} \right)
+  \begin{bmatrix}
+    \dfrac{\rvec_1}{\|\rvec_1\|^{3}} & \dfrac{\rvec_2}{\|\rvec_2\|^{3}} & \cdots & \dfrac{\rvec_6}{\|\rvec_6\|^{3}}
+  \end{bmatrix} \Qvec
+  \label{eq:bfield-matrix}
+\end{equation}
+其中，$\Qvec = [\, q_1 \;\; q_2 \;\; \cdots \;\; q_6 \,]^{\mathrm{T}}$ 為 $6 \times 1$ 之磁荷向量（magnetic-charge vector），
+由各磁荷之磁荷量組成，決定各磁荷貢獻之強弱；
+等號右側之 $3 \times 6$ 矩陣則由各磁荷之空間分布項依序排列而成，其第 $i$ 行描述第 $i$ 個磁荷所產生之磁場於空間中之分布。
+
+為使空間分布項成為無因次量，比照第~\ref{sec:flux-single-charge}~小節之作法，以特徵長度 $\ell$ 將位置正規化。
+與第~\ref{sec:flux-single-charge}~小節以磁極尖端為原點不同，此處以工作空間中心為原點，
+$\ell$ 定義為工作空間中心至磁荷之距離，並令 $\pbar = \pvec/\ell$、$\bar{\vect{p}}_{c_i} = \vect{p}_{c_i}/\ell$。
+依式~\eqref{eq:sc}，第 $i$ 個磁荷之空間分布向量為
+\begin{equation}
+  \vect{s}_{c_i}(\pbar) = \frac{\pbar - \bar{\vect{p}}_{c_i}}{\|\pbar - \bar{\vect{p}}_{c_i}\|^{3}}
+  \label{eq:sci}
+\end{equation}
+由於 $\rvec_i = \ell\,(\pbar - \bar{\vect{p}}_{c_i})$，可得 $\rvec_i/\|\rvec_i\|^{3} = \vect{s}_{c_i}(\pbar)/\ell^{2}$，
+將其代入式~\eqref{eq:bfield-matrix}，即得六極電磁致動器之多磁荷模型（multi-charge model）：
+\begin{equation}
+  \bvec(\pvec, \Qvec; \ell) = \left( \frac{\muo}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \Smat(\pbar) \, \Qvec
+  \label{eq:multi-charge}
+\end{equation}
+其中，$\Smat(\pbar)$ 為 $3 \times 6$ 之空間分布矩陣（spatial-distribution matrix），由各磁荷之空間分布向量依序排列而成：
+\begin{equation}
+  \Smat(\pbar) = \bigl[\, \vect{s}_{c_1}(\pbar) \;\; \vect{s}_{c_2}(\pbar) \;\; \cdots \;\; \vect{s}_{c_6}(\pbar) \,\bigr]
+  \label{eq:Smat}
+\end{equation}
+式~\eqref{eq:multi-charge} 中，$\Smat(\pbar)$ 僅與磁荷位置及空間位置有關，描述各磁荷所產生之磁場於工作空間內之分布；
+$\Qvec$ 則為強度項，磁場之大小隨 $\Qvec$ 線性變化。
+
+% 等效磁荷與線圈電流之關係（使用者確認 2026-12-04）：Q = Φ/μo → Φ = (N_T/R_a) K_I I → 電流輸入之多個等效磁荷模型；
+%   K_I 理論值保留一般式 (n_p-1)/n_p、-1/n_p；Φ_i 為新增符號
+由式~\eqref{eq:magnetic-charge} 可知，單一磁極之磁荷 $q$ 正比於傳遞至其尖端之磁通量 $\Phi$。
+推廣至六個磁極，第 $i$ 個磁極之磁荷為 $q_i = \Phi_i/\muo$，以向量表示為
+\begin{equation}
+  \Qvec = \left( \frac{1}{\muo} \right) \Phivec
+  \label{eq:Q-Phi}
+\end{equation}
+其中，$\Phivec = [\, \Phi_1 \;\; \Phi_2 \;\; \cdots \;\; \Phi_6 \,]^{\mathrm{T}}$ 為 $6 \times 1$ 之磁極尖端磁通量向量（pole-tip flux vector），
+$\Phi_i$ 為通過第 $i$ 個磁極之磁通量。
+
+對於單一磁極，依霍普金森定律式~\eqref{eq:hopkinson}，磁通量與線圈電流之關係為 $\Phi = (\NT/\Ra)\, I$。
+於多極電磁致動器中，各磁極經由軛鐵相互連接，任一線圈所產生之磁動勢皆驅動磁通量流經所有磁極，如圖~\ref{fig:fem-top} 所示。
+因此，$\Phivec$ 與線圈電流之關係為
+\begin{equation}
+  \Phivec = \left( \frac{\NT}{\Ra} \right) \Kmat \, \Ivec
+  \label{eq:Phi-I}
+\end{equation}
+其中，$\Ivec$ 為 $6 \times 1$ 之線圈電流向量（input current vector），其第 $j$ 個元素為第 $j$ 個線圈之電流；
+$\Kmat$ 為 $6 \times 6$ 之磁通分配矩陣（flux-distribution matrix），其第 $(i, j)$ 個元素為第 $j$ 個線圈之電流於第 $i$ 個磁極所產生之磁通量比例。
+若各磁極完全相同且對稱配置，受激發磁極之磁通量將均分至其餘五個磁極，且因磁路封閉，各磁極磁通量之總和為零，
+故 $\Kmat$ 之對角元素理論值為 $5/6$，非對角元素為 $-1/6$。
+實際上，漏磁與各磁極幾何之差異將使 $\Kmat$ 偏離此理論值。
+
+將式~\eqref{eq:Phi-I} 代入式~\eqref{eq:Q-Phi}，再代入式~\eqref{eq:multi-charge}，$\muo$ 相互抵消，即得以線圈電流為輸入之多磁荷模型：
+\begin{equation}
+  \bvec(\pvec, \Ivec; \ell) = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \Smat(\pbar) \, \Kmat \, \Ivec
+  \label{eq:multi-charge-current}
+\end{equation}
+
+% 模型假設與結構（使用者確認 2026-12-06）
+式~\eqref{eq:multi-charge-current} 之推導建立於兩項假設之上。
+其一，系統處於準靜態（quasi-static），即致動器之磁化反應相對於線圈電流之變化足夠快速，
+鐵芯中之渦電流（eddy current）與磁化動態（magnetization dynamics）皆可忽略，任一時刻之磁通量僅由當下之線圈電流決定。
+其二，磁性材料具線性之磁化特性，即不考慮磁滯（hysteresis）及其造成之剩磁（remanence），
+且磁性材料操作於未達磁飽和（magnetic saturation）之區域；故磁通量與線圈電流成正比，$\Ra$ 與 $\Kmat$ 皆為常數。
+
+於上述假設下，式~\eqref{eq:multi-charge-current} 對線圈電流 $\Ivec$ 為線性：
+多個線圈同時激發時所產生之磁場，等於各線圈單獨激發時所產生磁場之疊加，且磁場大小隨電流等比例變化。
+反之，式~\eqref{eq:multi-charge-current} 對位置 $\pvec$ 為非線性；
+此非線性完全包含於空間分布矩陣 $\Smat(\pbar)$ 中，由磁荷位置 $\bar{\vect{p}}_{c_i}$ 與特徵長度 $\ell$ 決定。
+因此，式~\eqref{eq:multi-charge-current} 將磁場拆分為與位置有關之空間分布項 $\Smat(\pbar)$，
+以及與位置無關之強度項 $(\NT/\Ra)(1/4\pi)(1/\ell^{2})\,\Kmat\,\Ivec$。
+藉此，磁場遍及整個空間、六輸入之分布參數（distributed-parameter）非線性致動器，
+得以表示為由六個磁荷構成之集總參數（lumped-parameter）系統；
+其工作空間內之磁場，僅需以 $\NT/\Ra$、$\Kmat$、$\ell$ 與各磁荷位置等少數參數描述。
+
+% [2026-12-10] 以下為舊 §2.3.3「磁荷之偏移」（併入本小節；原 label 保留）
+\phantomsection\label{sec:flux-offset}
+% 2.2.3 開頭（使用者確認 2026-12-06）：以表 tab:tip-gamma 之 γ_y、γ_z 說明等效磁荷偏離磁極軸線（使用者指定用確定性口吻）
+% [2026-12-10 使用者確認] 改以物理理由說明偏移（不再向後引用表 tab:tip-gamma 與第 3.2.2 小節）；偏移是否存在交由第三章校正結果檢驗
+式~\eqref{eq:multi-charge-current} 中，空間分布矩陣 $\Smat(\pbar)$ 由六個磁荷之位置 $\bar{\vect{p}}_{c_1}, \ldots, \bar{\vect{p}}_{c_6}$ 決定。
+若六個磁極完全相同且對稱配置於致動器座標系之三軸上，則各磁荷應位於其對應座標軸上距工作空間中心 $\ell$ 處，此即磁荷之理想位置。
+然而，實際磁極之幾何形狀及其配置方式未必滿足此條件，使磁荷可能偏離其理想位置。
+因此，各磁荷之位置可視為其理想位置再加上一偏移量，並另以參數加以描述；磁荷之偏移情形，則於第三章以校正結果加以檢驗。
+
+% 2.2.3 偏移之參數化（使用者確認 2026-12-07）：新符號 u_i、e_i 經使用者同意；P1..P6 對應 +x_a,-x_a,+y_a,-y_a,+z_a,-z_a（與圖 2.10(a) 一致）
+依此，第 $i$ 個磁荷之正規化位置可表示為其理想位置與偏移量之和：
+\begin{equation}
+  \bar{\vect{p}}_{c_i} = \vect{u}_i + \vect{e}_i, \quad i = 1, 2, \ldots, 6
+  \label{eq:pc-offset}
+\end{equation}
+其中，$\vect{u}_i$ 為第 $i$ 個磁荷之正規化理想位置，即其對應座標軸方向之單位向量：
+$\vect{u}_1 = \hat{\vect{i}}$、$\vect{u}_2 = -\hat{\vect{i}}$、$\vect{u}_3 = \hat{\vect{j}}$、$\vect{u}_4 = -\hat{\vect{j}}$、$\vect{u}_5 = \hat{\vect{k}}$、$\vect{u}_6 = -\hat{\vect{k}}$，
+$\hat{\vect{i}}$、$\hat{\vect{j}}$、$\hat{\vect{k}}$ 分別為 $x_a$、$y_a$、$z_a$ 軸方向之單位向量；
+$\vect{e}_i = [\, e_{ix} \;\; e_{iy} \;\; e_{iz} \,]^{\mathrm{T}}$ 為第 $i$ 個磁荷之正規化偏移向量，其實際偏移量為 $\ell\,\vect{e}_i$。
+將六個磁荷之正規化位置依序排列，即可寫為矩陣形式：
+\begin{equation}
+  \bigl[\, \bar{\vect{p}}_{c_1} \;\; \bar{\vect{p}}_{c_2} \;\; \cdots \;\; \bar{\vect{p}}_{c_6} \,\bigr] = \Umat + \Emat
+  \label{eq:UE}
+\end{equation}
+其中，$\Umat = [\, \vect{u}_1 \;\; \vect{u}_2 \;\; \cdots \;\; \vect{u}_6 \,] = [\, \hat{\vect{i}} \;\; -\hat{\vect{i}} \;\; \hat{\vect{j}} \;\; -\hat{\vect{j}} \;\; \hat{\vect{k}} \;\; -\hat{\vect{k}} \,]$
+為由標準基底單位向量構成之 $3 \times 6$ 矩陣；
+$\Emat = [\, \vect{e}_1 \;\; \vect{e}_2 \;\; \cdots \;\; \vect{e}_6 \,]$ 為 $3 \times 6$ 之無因次偏移矩陣（offset matrix）。
+
+% 2.2.3 參數冗餘與限制式（使用者確認 2026-12-07）：(2.34) ℓ̂ = 六個等效磁荷沿各自座標軸距離之平均（論文自行推導，paper 無）
+考慮磁荷之偏移後，於三維空間中，每個磁荷之位置皆須以三個參數描述，故六個磁荷之位置共具 18 個自由度。
+然而，由式~\eqref{eq:UE} 可知，磁荷之實際位置為 $\vect{p}_{c_i} = \ell\,(\vect{u}_i + \vect{e}_i)$，
+其所含之參數為特徵長度 $\ell$ 與偏移矩陣 $\Emat$ 之 18 個元素，共 19 個參數。
+由於參數之數目多於位置之自由度，即使六個磁荷之位置皆已確定，$\ell$ 與 $\Emat$ 仍無法唯一決定，而存在無限多組解。
+例如，對任一 $\ell$，皆可由 $\vect{e}_i = \vect{p}_{c_i}/\ell - \vect{u}_i$ 求得一組對應之偏移向量，使六個磁荷位於相同之位置。
+因此，須對 $\Emat$ 之元素加上一限制條件，使 $\ell$ 與 $\Emat$ 得以唯一決定。
+
+本研究令第六個偏移向量之 $z$ 分量由其餘五個偏移量決定：
+\begin{equation}
+  e_{6z} = e_{1x} - e_{2x} + e_{3y} - e_{4y} + e_{5z}
+  \label{eq:e6z}
+\end{equation}
+式~\eqref{eq:e6z} 可改寫為 $\vect{u}_1^{\mathrm{T}}\vect{e}_1 + \vect{u}_2^{\mathrm{T}}\vect{e}_2 + \cdots + \vect{u}_6^{\mathrm{T}}\vect{e}_6 = 0$，
+其中 $\vect{u}_i^{\mathrm{T}}\vect{e}_i$ 為第 $i$ 個磁荷沿其對應座標軸、背離工作空間中心方向之正規化偏移量，
+例如 $\vect{u}_2^{\mathrm{T}}\vect{e}_2 = -e_{2x}$；故式~\eqref{eq:e6z} 表示六個磁荷沿其對應座標軸之偏移量總和為零。
+將式~\eqref{eq:pc-offset} 兩側同乘 $\ell$ 並與 $\vect{u}_i$ 作內積，再對六個磁荷加總，可得
+\begin{equation}
+  \ell = \frac{1}{6} \sum_{i=1}^{6} \vect{u}_i^{\mathrm{T}} \vect{p}_{c_i}
+  \label{eq:ell-mean}
+\end{equation}
+其中，$\vect{u}_i^{\mathrm{T}}\vect{p}_{c_i}$ 為第 $i$ 個磁荷沿其對應座標軸至工作空間中心之距離。
+由式~\eqref{eq:ell-mean} 可知，於此限制條件下，$\ell$ 為六個磁荷沿其對應座標軸至工作空間中心距離之平均值。
+故當六個磁荷之位置確定時，$\ell$ 可由式~\eqref{eq:ell-mean} 唯一求得，
+各偏移向量再由 $\vect{e}_i = \vect{p}_{c_i}/\ell - \vect{u}_i$ 唯一求得，$\ell$ 與 $\Emat$ 即不再有無限多組解。
+
+扣除 $e_{6z}$ 後，$\Emat$ 中其餘 17 個獨立之偏移參數依序堆疊為 $17 \times 1$ 之偏移參數向量 $\evec$，
+連同 $\ell$ 共 18 個幾何參數，恰與六個磁荷位置之 18 個自由度相等，空間分布矩陣即可表示為 $\Smat(\pbar, \evec)$。
+
+% K̄_I 正規化與 ᴮg_I（使用者確認 2026-12-07）；ᴮg_I 單位依 FEM_sim unit-reference.md 為 mT/A；
+%   「等效磁荷球面」= paper 之 charge sphere（中譯為論文自訂）
+另一方面，式~\eqref{eq:multi-charge-current} 之強度項中，$\NT/\Ra$、$1/4\pi$ 與 $1/\ell^{2}$ 皆為純量，
+並與 $6 \times 6$ 之磁通分配矩陣 $\Kmat$ 以乘積之形式出現。
+與前述 $\ell$ 與 $\Emat$ 之情形相同，此一乘積亦存在冗餘：
+若將 $\Kmat$ 之所有元素放大若干倍，並將純量部分縮小相同倍數，則式~\eqref{eq:multi-charge-current} 所描述之磁場維持不變。
+因此，由工作空間內之磁場僅能決定純量部分與 $\Kmat$ 之乘積，而無法分別決定兩者之大小；
+欲使模型參數得以唯一決定，須將 $\Kmat$ 之大小加以固定。
+
+如第~\ref{sec:flux-multicharge}~小節所述，$\Kmat$ 之對角元素理論值為 $5/6$。
+據此，本研究以 $\Kmat$ 之第一個對角元素 $k_{11}$ 為基準，將其正規化，使正規化後之第一個對角元素之大小等於理論值 $5/6$，
+定義正規化磁通分配矩陣（normalized flux-distribution matrix）：
+\begin{equation}
+  \Kbar = \left( \frac{5}{6\,|k_{11}|} \right) \Kmat
+  \label{eq:Kbar}
+\end{equation}
+其中，$k_{11}$ 為 $\Kmat$ 之第一個對角元素，即 P1 之線圈電流於 P1 本身所產生之磁通量比例；
+取其絕對值係為使正規化僅改變 $\Kmat$ 之大小，而不改變其各元素之正負號。
+正規化後，$\Kbar$ 之大小已固定，僅描述各線圈電流之磁通量於六個磁極間之分配比例，而 $\Kmat$ 原有之大小則歸入純量部分。
+
+由式~\eqref{eq:Kbar} 可知，$\Kmat = (6|k_{11}|/5)\,\Kbar$。
+將其與考慮偏移後之空間分布矩陣 $\Smat(\pbar, \evec)$ 代入式~\eqref{eq:multi-charge-current}，即得考慮磁荷偏移之多磁荷模型：
+\begin{equation}
+  \bvec(\pvec, \Ivec; \ell, \evec)
+  = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \left( \frac{6\,|k_{11}|}{5} \right) \Smat(\pbar, \evec) \, \Kbar \, \Ivec
+  = \BgI \, \Smat(\pbar, \evec) \, \Kbar \, \Ivec
+  \label{eq:multi-charge-offset}
+\end{equation}
+其中，$\BgI = (\NT/\Ra)(1/4\pi)(1/\ell^{2})(6|k_{11}|/5)$ 為致動增益（actuation gain），單位為 \si[per-mode=symbol]{\milli\tesla\per\ampere}；
+左上標 $B$ 表示以磁場 $\bvec$ 為輸出，下標 $I$ 表示以線圈電流為輸入。
+$\BgI$ 將線圈匝數、集總磁阻、特徵長度及 $\Kmat$ 原有之大小等純量合併為單一之純量，與位置及線圈電流無關。
+
+式~\eqref{eq:multi-charge-offset} 將工作空間內之磁場拆分為三個部分：
+致動增益 $\BgI$ 決定磁場之整體大小；正規化磁通分配矩陣 $\Kbar$ 描述各線圈電流之磁通量於六個磁極間之分配；
+空間分布矩陣 $\Smat(\pbar, \evec)$ 則由 $\ell$ 與 $\evec$ 共 18 個幾何參數決定，描述六個磁荷所產生之磁場於工作空間內之分布。
+其中，$\BgI$ 與 $\Kbar$ 與位置無關，$\Smat(\pbar, \evec)$ 則僅與位置及磁荷之位置有關，
+故式~\eqref{eq:multi-charge-offset} 仍保有第~\ref{sec:flux-multicharge}~小節所述空間分布項與強度項可分離之特性。
+此外，若令 $\evec = \vect{0}$，則六個磁荷皆位於座標軸上距工作空間中心 $\ell$ 處，
+即位於以工作空間中心為球心、半徑 $\ell$ 之球面上，此球面稱為磁荷球面（charge sphere），
+式~\eqref{eq:multi-charge-offset} 之空間分布即簡化為僅由單一幾何參數 $\ell$ 決定。
+
+\subsection{基於霍爾電壓之多磁荷模型之建立}
+\label{sec:flux-voltage}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節以設置於各磁極之霍爾感測器量測磁通量，建立磁荷與感測器電壓之關係，並沿用第 2.2.3 小節之空間分布與磁荷偏移，建立基於霍爾電壓之多磁荷模型；第 2.3 節即以本節所建立之兩種磁場模型為基礎，分別建立基於電流與基於霍爾電壓之磁力模型。
+% 2.2.4 開頭（使用者確認 2026-12-10）：為何需要以霍爾電壓為輸入 —— 遲滯（參考論文 Sec. III 開頭）
+% TODO 引用：遲滯造成電流驅動之模型誤差、耦合遲滯補償複雜（參考論文 CalibrationPerformanceMeasure_rewrite.pdf 之 [24]–[28]），待補 \cite
+第~\ref{sec:flux-multicharge}~小節之多磁荷模型係以線圈電流為輸入，其磁荷與線圈電流之關係，係建立於各磁極之磁通量與線圈電流成正比之假設，即式~\eqref{eq:Phi-I}。
+然而，致動器之磁極與軛鐵係以鐵磁材料製成，其磁化具有遲滯（hysteresis）現象，即同一線圈電流於電流遞增與遞減時，所產生之磁通量並不相同。
+因此，以線圈電流為輸入時，模型所預測之磁通量與實際之磁通量間存在不確定性，進而造成磁場之預測誤差。
+
+若欲於以電流為輸入之模型中補償遲滯，由於六個磁極經由軛鐵相互連接，各磁極之遲滯彼此耦合，補償模型之建立相當複雜。
+另一方面，工作空間內之磁場實際上係由六個磁極尖端之磁通量所決定；若能直接量測各磁極之磁通量，並以之作為模型之輸入，即可避開線圈電流與磁通量間之遲滯關係。
+
+然而，磁極尖端之磁通量無法直接量測。
+為此，本研究於各磁極尖端附近之表面配置霍爾感測器，量測通過該處之局部磁場，並以其輸出電壓求得各磁極之磁通量，據此建立以霍爾感測器電壓為輸入之多磁荷模型。
+本研究著重於此模型之建立及其校正方法，其對遲滯之改善效果，則有待後續以實驗加以驗證。
+
+% 2.2.4 推導（使用者確認 2026-12-10）：v_k = s_H ⟨n̂_k·b⟩_k（感測面平均，同 FEM_sim build_V_matrix：中心面法向磁場平均 × S_hall）；
+%   M 之非對角來自感測器串擾（參考論文 Sec. III-A），校正完整 6x6；M̄ 正規化加絕對值 |m_11|（比照 K̄_I）；ᴮg_V 單位 mT/mV
+霍爾感測器之輸出電壓，與其感測面上之法向磁場分量之平均值成正比。
+設第 $k$ 個感測器配置於第 $k$ 個磁極尖端附近，則其輸出電壓可表示為
+\begin{equation}
+  v_k = \sH \, \bigl\langle \nhat_k \cdot \bvec \bigr\rangle_k
+  \label{eq:hall-voltage}
+\end{equation}
+其中，$\sH$ 為霍爾感測器之靈敏度；$\nhat_k$ 為第 $k$ 個感測器感測面之單位法向量；
+$\langle \cdot \rangle_k$ 表示於第 $k$ 個感測器之感測面上取平均。
+
+各感測器緊鄰其所屬之磁極尖端，其輸出電壓主要反映該磁極之磁通量；
+然而，只要其餘磁極之尖端有磁通量，其所產生之磁場亦會延伸至該感測器所在之處，
+使其輸出電壓包含其餘磁極之貢獻，此即感測器間之串擾（crosstalk）。
+因此，各感測器之電壓為六個磁極磁通量之線性組合，
+即六個感測器之輸出電壓 $\vvec = [\, v_1 \;\; v_2 \;\; \cdots \;\; v_6 \,]^{\mathrm{T}}$ 為磁極磁通量向量 $\Phivec$ 之線性轉換；
+反之，各磁極之磁通量可由感測器電壓表示為
+\begin{equation}
+  \Phivec = \Mmat \, \vvec
+  \label{eq:Phi-v}
+\end{equation}
+其中，$\Mmat$ 為 $6 \times 6$ 之量測矩陣（sensor-network measurement matrix）。
+由於串擾，$\Mmat$ 並非對角矩陣，本研究將其視為完整之 $6 \times 6$ 矩陣加以校正。
+
+式~\eqref{eq:Phi-v} 之線性關係不受遲滯之影響。
+感測器位於磁極外部之空氣中，其感測面上之磁場由六個磁極尖端之磁通量決定，
+此關係僅涉及磁通量自尖端射出後於空氣中之分布，與磁通量如何由線圈電流產生無關；
+而感測器電壓為感測面上磁場之平均，故亦與磁極磁通量呈線性關係，且不受遲滯之影響。
+
+將式~\eqref{eq:Phi-v} 代入式~\eqref{eq:Q-Phi}，再代入考慮磁荷偏移之多磁荷模型，即得以感測器電壓表示之磁場：
+\begin{equation}
+  \bvec(\pvec, \vvec; \ell, \evec) = \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \Smat(\pbar, \evec) \, \Mmat \, \vvec
+  \label{eq:multi-charge-voltage-raw}
+\end{equation}
+比照式~\eqref{eq:Kbar} 對 $\Kmat$ 之正規化，以 $\Mmat$ 之第一個對角元素 $m_{11}$ 為基準，定義正規化量測矩陣
+\begin{equation}
+  \Mbar = \left( \frac{5}{6\,|m_{11}|} \right) \Mmat
+  \label{eq:Mbar}
+\end{equation}
+則式~\eqref{eq:multi-charge-voltage-raw} 可改寫為
+\begin{equation}
+  \bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec
+  \label{eq:multi-charge-voltage}
+\end{equation}
+其中，$\BgV = (1/4\pi)(1/\ell^{2})(6|m_{11}|/5)$ 為基於霍爾電壓之致動增益，單位為 \si[per-mode=symbol]{\milli\tesla\per\milli\volt}；
+$\Mbar$ 描述各磁極之磁通量與六個感測器電壓之關係。
+
+比較式~\eqref{eq:multi-charge-voltage} 與式~\eqref{eq:multi-charge-offset} 可知，
+兩模型之空間分布矩陣 $\Smat(\pbar, \evec)$ 相同，皆由特徵長度與磁荷偏移決定，且皆沿用磁荷與磁場之線性關係；
+二者之差異僅在於磁通量之來源：前者假設磁通量與線圈電流成正比，經 $\Kbar$ 由線圈電流求得，
+後者則以量測取代此假設，經 $\Mbar$ 由感測器電壓求得。
+第~\ref{sec:force-model}~節即以本節所建立之兩種磁場模型為基礎，建立磁力模型。
+
+\section{磁力模型之建立}
+\label{sec:force-model}
+
+% [2026-12-10] 以下為舊第三章 §3.2「磁力模型之建立」原文（磁珠之磁化，作為 2.3 導言）
+% 3.2 開頭：磁矩之物理意義（使用者確認 2026-12-08）；新符號 m（總磁矩，3x1，A·m²）、m_α、m_{orbital_α}、m_{spin_α}、N_a（原子編號用 α，避開校正點 i）經使用者同意；
+%   後續：磁化與磁珠（超順磁性）→ m = ᴹg_B b（式 (3.3)）→ f = (1/2)∇(m·b)（參考 reference/Modeling_Calibration - Magnetic Force_CHM.pdf）
+磁矩（magnetic moment）為描述物體磁性強弱與方向之向量物理量。
+以一通有電流之微小封閉迴路為例，其磁矩之大小等於電流與迴路所圍面積之乘積，方向則依右手定則垂直於迴路平面；
+當其置於外加磁場中時，將受力矩作用而趨向與磁場同向排列。
+就微觀而言，物質之磁性源自原子內之電子，其磁矩來源有二，如圖~\ref{fig:moment-source} 所示：
+其一，電子繞原子核之軌道運動相當於一微小之電流迴路，產生軌道磁矩（orbital magnetic moment）；
+其二，電子本身之自旋（spin）產生自旋磁矩（spin magnetic moment）。
+由於電子帶負電，其等效電流之方向與電子之運動方向相反，故兩者之磁矩方向皆與依電子運動方向以右手定則所得者相反。
+將原子內所有電子之軌道磁矩與自旋磁矩分別加總，第 $\alpha$ 個原子之磁矩可表示為
+\begin{equation}
+  \vect{m}_{\alpha} = \vect{m}_{\mathrm{orbital}_{\alpha}} + \vect{m}_{\mathrm{spin}_{\alpha}}
+  \label{eq:moment-atom}
+\end{equation}
+其中，$\vect{m}_{\mathrm{orbital}_{\alpha}}$ 與 $\vect{m}_{\mathrm{spin}_{\alpha}}$ 分別為第 $\alpha$ 個原子內所有電子之軌道磁矩與自旋磁矩之向量和。
+對於一磁性材料，將其內部所有原子之磁矩以向量方式相加，即得該材料之總磁矩：
+\begin{equation}
+  \vect{m} = \sum_{\alpha=1}^{N_a} \vect{m}_{\alpha}
+  \label{eq:moment-total}
+\end{equation}
+其中，$N_a$ 為材料內之原子數，$\vect{m}$ 之單位為 \si{\ampere\micro\meter\squared}。
+總磁矩 $\vect{m}$ 之大小反映材料整體磁性之強弱，其方向則為材料整體之磁化方向。
+
+% 圖 3.1：plot_scripts/Python/ch3-2/fig3_2_1_moment.py；兩子圖共用同一畫框（旋轉軸置中、磁矩箭頭等長且頂端等高）；
+%   [2026-12-08] 左右對稱裁切（取左右留白之較小者，使旋轉軸維持置中），上下共用裁切；同比例 × 1.4273，總寬 = \textwidth，間距 3.3 mm；
+%   使用者指定 2026-12-08：圖落於次頁所致之前頁留白為 [H] 預設行為，不縮圖
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{157.02pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=46bp 6bp 46bp 10bp, clip]{ch2/ch2-3/fig3-2-1_spin.pdf}
+    \caption{}
+    \label{fig:moment-spin}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{250.14pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=13.5bp 6bp 13.5bp 10bp, clip]{ch2/ch2-3/fig3-2-1_orbital.pdf}
+    \caption{}
+    \label{fig:moment-orbital}
+  \end{subfigure}
+  \caption{原子磁矩之來源：(a) 電子自旋產生之自旋磁矩；(b) 電子繞原子核運動產生之軌道磁矩。}
+  \label{fig:moment-source}
+\end{figure}
+
+% M-450 磁珠與超順磁性（使用者確認 2026-12-08）；磁珠規格（直徑 4.5 µm、聚苯乙烯 + 奈米氧化鐵、環氧基表面）依原廠公開資料，待使用者對照並決定是否引用
+本研究所使用之磁性材料為磁珠（magnetic bead），其型號為 Dynabeads M-450 Epoxy（以下簡稱 M-450 磁珠）。
+M-450 磁珠為直徑 \SI{4.5}{\micro\meter} 之球形顆粒，係由聚苯乙烯（polystyrene）基材與均勻分散於其中之奈米級氧化鐵顆粒所構成，
+外層包覆具環氧基（epoxy group）之高分子層，可與蛋白質等生物分子形成共價鍵結，故廣泛應用於細胞分離與生物分子之操控。
+M-450 磁珠具有超順磁性（superparamagnetism）。
+
+超順磁性為奈米尺度之鐵磁性或亞鐵磁性顆粒所具有之磁性特性。
+當磁性顆粒之尺寸小於一臨界值時，顆粒內部不足以形成多個磁域，整個顆粒即為單一磁域，其內所有原子磁矩同向排列，使顆粒具有一固定大小之磁矩。
+由於顆粒之體積甚小，使其磁矩維持於特定方向之能障相當低，室溫下之熱擾動即足以使磁矩方向隨機翻轉。
+因此，於無外加磁場時，磁珠內各奈米顆粒之磁矩方向雜亂且隨時間快速變化，彼此相互抵消，磁珠之總磁矩 $\vect{m}$ 為零；
+當施加外加磁場時，各顆粒之磁矩趨向磁場方向排列，使磁珠產生沿磁場方向之總磁矩，且其大小隨磁場增加而增加；
+移除外加磁場後，熱擾動使各顆粒之磁矩方向再度隨機分布，總磁矩回復為零，不殘留磁性，亦無磁滯（hysteresis）現象。
+
+此一特性使 M-450 磁珠於無外加磁場時不具磁性，不致因彼此吸引而聚集，僅於施加磁場時方受磁力作用，有利於以外加磁場對其進行操控。
+此外，於外加磁場較弱時，磁珠之總磁矩與磁場成正比；隨著磁場增加，各顆粒之磁矩逐漸完全沿磁場方向排列，總磁矩趨於飽和。
+
+% 球體磁矩式（使用者確認 2026-12-08）：引用 Jackson 1999（推導見 Sec. 5.11；使用者指定內文只標編號）；新符號 V（磁珠體積）、μ（磁珠等效磁導率）經使用者同意；
+%   係數 (μ−μo)/(μ+2μo) 之物理說明依使用者指定不寫
+本研究假設 M-450 磁珠操作於未達磁飽和之線性區，即其總磁矩與磁場成正比，並將磁珠視為等效磁導率為 $\mu$ 之均質球體。
+此外，由於磁珠之直徑僅 \SI{4.5}{\micro\meter}，遠小於工作空間內磁場之變化尺度，故磁場於磁珠範圍內可視為均勻。
+於上述條件下，置於均勻外加磁場中之線性磁性球體，其內部將被均勻磁化，而總磁矩可表示為~\cite{jackson1999classical}
+\begin{equation}
+  \vect{m}(\pvec) = \left( \frac{3V}{\muo} \right) \left( \frac{\mu - \muo}{\mu + 2\muo} \right) \bvec(\pvec)
+  \label{eq:moment-sphere}
+\end{equation}
+其中，$\pvec$ 為磁珠於工作空間中之位置，以其球心表示；$\bvec(\pvec)$ 為該處之外加磁場；$V$ 為磁珠之體積；
+$\mu$ 為磁珠之等效磁導率；$\muo$ 為真空磁導率。
+
+% 合併係數為 ᴹg_B（使用者確認 2026-12-08）；單位依 FEM_sim unit-reference.md：A·µm²/mT；
+%   圖 3.2：plot_scripts/Python/ch3-2/fig3_2_2_bead_moment.py（m 與 b 疊於同一線上；單張 0.6\textwidth）
+式~\eqref{eq:moment-sphere} 中，$V$、$\mu$ 與 $\muo$ 皆為僅與磁珠之尺寸及材料有關之常數，與磁珠之位置及外加磁場無關，故將其合併為
+\begin{equation}
+  \MgB = \left( \frac{3V}{\muo} \right) \left( \frac{\mu - \muo}{\mu + 2\muo} \right)
+  \label{eq:MgB}
+\end{equation}
+則式~\eqref{eq:moment-sphere} 可改寫為
+\begin{equation}
+  \vect{m}(\pvec) = \MgB \, \bvec(\pvec)
+  \label{eq:moment-linear}
+\end{equation}
+其中，$\MgB$ 為磁珠之磁化常數（magnetization constant），單位為 \si[per-mode=symbol]{\ampere\micro\meter\squared\per\milli\tesla}；
+左上標 $M$ 表示以磁矩 $\vect{m}$ 為輸出，下標 $B$ 表示以磁場 $\bvec$ 為輸入。
+由於 M-450 磁珠之等效磁導率大於真空磁導率，即 $\mu > \muo$，故 $\MgB$ 為正值。
+因此，於磁珠操作於線性區、視為等向之均質球體，且磁場於磁珠範圍內均勻之假設下，
+由式~\eqref{eq:moment-linear} 可知，磁珠之總磁矩與其所在位置之磁場方向相同，且大小與磁場成正比，比例常數即為 $\MgB$，如圖~\ref{fig:bead-moment} 所示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{ch2/ch2-3/fig3-2-2_bead_moment.pdf}
+  \caption{磁珠之總磁矩與外加磁場之關係。}
+  \label{fig:bead-moment}
+\end{figure}
+
+% 磁力之能量推導（使用者確認 2026-12-10）：dU = −m·db′ → U = −(1/2)ᴹg_B b·b → f = −∇U = (1/2)ᴹg_B ∇(b·b)；
+%   新符號 U（位能）、b′（積分變數）、f（磁珠所受磁力）；TODO 引用（感應磁偶極之位能、f = −∇U），擬引 Jackson 1999
+式~\eqref{eq:moment-linear} 描述磁珠受外加磁場磁化後之磁矩，據此即可求得磁珠於磁場中所受之磁力。
+由於磁珠之磁矩係隨磁場而產生，本研究由能量之觀點推導此磁力：
+當磁珠所在位置之磁場由零增加至 $\bvec$ 時，其磁矩亦依式~\eqref{eq:moment-linear} 隨之由零增加；
+於此過程中，磁場每增加 $\mathrm{d}\bvec'$，磁珠之位能變化為
+\begin{equation}
+  \mathrm{d}U = -\vect{m} \cdot \mathrm{d}\bvec'
+  \label{eq:dU}
+\end{equation}
+其中，$\bvec'$ 為磁場由零增加至 $\bvec$ 之過程中之磁場；負號表示磁矩與磁場同向時，磁珠之位能降低。
+將式~\eqref{eq:moment-linear} 代入式~\eqref{eq:dU}，並由零積分至 $\bvec$，即得磁珠於磁場 $\bvec$ 中之位能：
+\begin{equation}
+  U(\pvec) = -\int_{\vect{0}}^{\bvec(\pvec)} \MgB \, \bvec' \cdot \mathrm{d}\bvec'
+           = -\frac{1}{2} \, \MgB \, \bvec(\pvec) \cdot \bvec(\pvec)
+  \label{eq:U-bead}
+\end{equation}
+其中，以磁場為零時之位能為零；磁場愈強，磁珠之位能愈低。
+由於磁珠所受之磁力為其位能之負梯度，故
+\begin{equation}
+  \vect{f}(\pvec) = -\nabla_{\pvec} U(\pvec) = \frac{1}{2} \, \MgB \, \nabla_{\pvec} \bigl[ \bvec(\pvec) \cdot \bvec(\pvec) \bigr]
+  \label{eq:force-bead}
+\end{equation}
+其中，$\vect{f}$ 為磁珠所受之磁力；$\nabla_{\pvec}$ 為對位置 $\pvec$ 之梯度運算子。
+由式~\eqref{eq:force-bead} 可知，磁力正比於磁場大小平方之梯度，恆指向磁場較強之區域，而與磁場之方向無關。
+式中之係數 $1/2$，則源自磁珠之磁矩係由外加磁場所感應，於磁化過程中隨磁場由零逐漸增加。
+
+\subsection{基於電流之磁力模型}
+\label{sec:force-current}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節以磁珠於外加磁場中之磁化特性，將第 2.2.3 小節之基於電流之多磁荷模型代入磁珠所受之磁力，使磁力表示為線圈電流之函數，建立基於電流之磁力模型；第 2.3.2 小節則改以第 2.2.4 小節之基於霍爾電壓之多磁荷模型代入，建立基於霍爾電壓之磁力模型。
+% 2.3.1 開頭（使用者確認 2026-12-10）
+由式~\eqref{eq:force-bead} 可知，磁珠所受之磁力由其所在位置之磁場決定；欲求得磁力，須先得知磁場於工作空間內之分布。
+第~\ref{sec:flux-multicharge}~小節之多磁荷模型，即式~\eqref{eq:multi-charge-offset} 之 $\bvec(\pvec, \Ivec; \ell, \evec) = \BgI \, \Smat(\pbar, \evec) \, \Kbar \, \Ivec$，已將工作空間內任一位置之磁場表示為線圈電流之函數。
+本小節將式~\eqref{eq:multi-charge-offset} 代入式~\eqref{eq:force-bead}，使磁珠所受之磁力直接表示為線圈電流之函數，據此建立基於電流之磁力模型。
+
+% 2.3.1 磁場大小平方（使用者確認 2026-12-10）
+將式~\eqref{eq:multi-charge-offset} 代入磁場大小之平方，可得
+\begin{equation}
+  \bvec \cdot \bvec
+  = \bigl( \BgI \bigr)^{2} \bigl( \Smat \, \Kbar \, \Ivec \bigr)^{\mathrm{T}} \bigl( \Smat \, \Kbar \, \Ivec \bigr)
+  = \bigl( \BgI \bigr)^{2} \, \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \Smat^{\mathrm{T}}(\pbar, \evec) \, \Smat(\pbar, \evec) \, \Kbar \, \Ivec
+  \label{eq:bb-current}
+\end{equation}
+其中，$\Smat^{\mathrm{T}}\Smat$ 為 $6 \times 6$ 之對稱矩陣。
+將式~\eqref{eq:bb-current} 代入式~\eqref{eq:force-bead}，磁珠所受之磁力可表示為
+\begin{equation}
+  \vect{f}(\pvec, \Ivec; \ell, \evec)
+  = \frac{1}{2} \, \MgB \bigl( \BgI \bigr)^{2} \, \nabla_{\pvec} \Bigl[ \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \Smat^{\mathrm{T}}(\pbar, \evec) \, \Smat(\pbar, \evec) \, \Kbar \, \Ivec \Bigr]
+  \label{eq:force-current-grad}
+\end{equation}
+式~\eqref{eq:force-current-grad} 中，線圈電流 $\Ivec$ 與正規化磁通分配矩陣 $\Kbar$ 皆與位置無關，故可提出於梯度運算之外，梯度僅作用於 $\Smat^{\mathrm{T}}\Smat$：
+\begin{equation}
+  \vect{f}(\pvec, \Ivec; \ell, \evec)
+  = \frac{1}{2} \, \MgB \bigl( \BgI \bigr)^{2} \, \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \nabla_{\pvec} \Bigl[ \Smat^{\mathrm{T}}(\pbar, \evec) \, \Smat(\pbar, \evec) \Bigr] \, \Kbar \, \Ivec
+  \label{eq:force-current-grad-in}
+\end{equation}
+
+% 2.3.1 S^T S 之元素（使用者確認 2026-12-10；2026-12-11 改為 m、n 皆寫出）：磁荷索引用 m、n（使用者指定）；新符號 r̄_m、r̄_n（正規化位置向量）
+% [2026-12-11 使用者指定] s_cm、s_cn 不另列式（原式與式 (2.17) 重複），改寫於文字中
+依式~\eqref{eq:Smat}，$\Smat$ 由六個磁荷之空間分布向量依序排列而成，即 $\Smat = [\, \vect{s}_{c_1} \;\; \vect{s}_{c_2} \;\; \cdots \;\; \vect{s}_{c_6} \,]$，
+其中第 $m$ 個與第 $n$ 個磁荷之空間分布向量依式~\eqref{eq:sci} 分別為 $\vect{s}_{c_m}(\pbar) = \bar{\rvec}_m/\|\bar{\rvec}_m\|^{3}$ 與 $\vect{s}_{c_n}(\pbar) = \bar{\rvec}_n/\|\bar{\rvec}_n\|^{3}$，$m, n = 1, 2, \ldots, 6$；
+此處，$\bar{\rvec}_m = \pbar - \bar{\vect{p}}_{c_m}$ 與 $\bar{\rvec}_n = \pbar - \bar{\vect{p}}_{c_n}$ 分別為由第 $m$ 個與第 $n$ 個磁荷指向該點之正規化位置向量。
+據此，$\Smat^{\mathrm{T}}\Smat$ 之第 $(m, n)$ 個元素為第 $m$ 個與第 $n$ 個磁荷之空間分布向量之內積：
+\begin{equation}
+  \bigl[ \Smat^{\mathrm{T}}\Smat \bigr]_{mn} = \vect{s}_{c_m} \cdot \vect{s}_{c_n}
+  = \frac{\bar{\rvec}_m \cdot \bar{\rvec}_n}{\|\bar{\rvec}_m\|^{3} \, \|\bar{\rvec}_n\|^{3}}
+  \label{eq:StS-element}
+\end{equation}
+
+% 2.3.1 對 p 與對 p̄ 之梯度（使用者確認 2026-12-11）：梯度右下角標示微分對象 ∇_p、∇_p̄（使用者指定；(2.41)(2.43)(2.44) 之 ∇ 一併改為 ∇_p）
+式~\eqref{eq:force-current-grad-in} 之梯度係對位置 $\pvec$ 取之，而 $\Smat$ 以正規化位置 $\pbar$ 為引數。
+由於 $\pbar = \pvec/\ell$，依連鎖律可得
+\begin{equation}
+  \nabla_{\pvec} \Bigl[ \Smat^{\mathrm{T}}(\pbar, \evec) \, \Smat(\pbar, \evec) \Bigr]
+  = \frac{1}{\ell} \, \nabla_{\pbar} \Bigl[ \Smat^{\mathrm{T}}(\pbar, \evec) \, \Smat(\pbar, \evec) \Bigr]
+  \label{eq:grad-p-pbar}
+\end{equation}
+其中，$\nabla_{\pvec}$ 與 $\nabla_{\pbar}$ 分別為對位置 $\pvec$ 與對正規化位置 $\pbar$ 之梯度運算子。
+
+% 2.3.1 L_x, L_y, L_z 與其元素（使用者確認 2026-12-11）：新符號 x̄, ȳ, z̄（p̄ 之分量）、L_k（k = x, y, z）、x̄_m 等（r̄_m 之分量）；元素寫 [L_k]_{mn}
+將正規化位置記為 $\pbar = [\, \bar{x} \;\; \bar{y} \;\; \bar{z} \,]^{\mathrm{T}}$，並將 $\Smat^{\mathrm{T}}\Smat$ 分別對其三個分量取偏微分，定義
+\begin{equation}
+  \vect{L}_x(\pbar, \evec) = \frac{\partial \bigl( \Smat^{\mathrm{T}}\Smat \bigr)}{\partial \bar{x}}, \quad
+  \vect{L}_y(\pbar, \evec) = \frac{\partial \bigl( \Smat^{\mathrm{T}}\Smat \bigr)}{\partial \bar{y}}, \quad
+  \vect{L}_z(\pbar, \evec) = \frac{\partial \bigl( \Smat^{\mathrm{T}}\Smat \bigr)}{\partial \bar{z}}
+  \label{eq:Lk}
+\end{equation}
+其中，$\vect{L}_x$、$\vect{L}_y$ 與 $\vect{L}_z$ 皆為 $6 \times 6$ 之對稱矩陣。
+由式~\eqref{eq:StS-element}，$\vect{L}_k$ 之第 $(m, n)$ 個元素為
+\begin{equation}
+\begin{aligned}
+  \bigl[ \vect{L}_k \bigr]_{mn}
+  &= \frac{\partial}{\partial \bar{k}} \left( \frac{\bar{\rvec}_m \cdot \bar{\rvec}_n}{\|\bar{\rvec}_m\|^{3} \, \|\bar{\rvec}_n\|^{3}} \right) \\
+  &= \frac{1}{\|\bar{\rvec}_m\|^{3} \, \|\bar{\rvec}_n\|^{3}}
+     \left[ \left( 1 - \frac{3 \, \bar{\rvec}_m \cdot \bar{\rvec}_n}{\|\bar{\rvec}_m\|^{2}} \right) \bar{k}_m
+          + \left( 1 - \frac{3 \, \bar{\rvec}_m \cdot \bar{\rvec}_n}{\|\bar{\rvec}_n\|^{2}} \right) \bar{k}_n \right],
+  \quad k = x, y, z
+\end{aligned}
+  \label{eq:Lk-element}
+\end{equation}
+其中，$\bar{k}_m = \bar{k} - \bar{k}_{c_m}$ 與 $\bar{k}_n = \bar{k} - \bar{k}_{c_n}$ 分別為 $\bar{\rvec}_m$ 與 $\bar{\rvec}_n$ 之 $k$ 分量，
+$\bar{k}_{c_m}$ 與 $\bar{k}_{c_n}$ 分別為 $\bar{\vect{p}}_{c_m}$ 與 $\bar{\vect{p}}_{c_n}$ 之 $k$ 分量。
+
+% 2.3.1 代回磁力模型與小結（使用者確認 2026-12-11）：新符號 ᶠg_I（基於電流之磁力增益，pN/A²，依 FEM_sim unit-reference.md）、f_x, f_y, f_z；
+%   使用者指定：不寫「不需另行校正磁力模型」（原規劃有磁力校正）
+依式~\eqref{eq:Lk}，$\nabla_{\pbar}(\Smat^{\mathrm{T}}\Smat)$ 沿 $\bar{x}$、$\bar{y}$、$\bar{z}$ 三個方向之分量分別為 $\vect{L}_x$、$\vect{L}_y$ 與 $\vect{L}_z$。
+將式~\eqref{eq:grad-p-pbar} 代入式~\eqref{eq:force-current-grad-in}，磁珠所受磁力之 $k$ 分量可表示為
+\begin{equation}
+\begin{aligned}
+  f_k(\pvec, \Ivec; \ell, \evec)
+  &= \left( \frac{\MgB}{2\ell} \right) \bigl( \BgI \bigr)^{2} \, \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \evec) \, \Kbar \, \Ivec \\
+  &= \FgI \, \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \evec) \, \Kbar \, \Ivec,
+  \quad k = x, y, z
+\end{aligned}
+  \label{eq:force-current}
+\end{equation}
+其中，$f_x$、$f_y$ 與 $f_z$ 為磁力 $\vect{f}$ 之三個分量，即 $\vect{f} = [\, f_x \;\; f_y \;\; f_z \,]^{\mathrm{T}}$；
+$\FgI = (\MgB/2\ell)(\BgI)^{2}$ 為基於電流之磁力增益（force actuation gain），單位為 \si[per-mode=symbol]{\pico\newton\per\ampere\squared}；
+左上標 $F$ 表示以磁力為輸出，下標 $I$ 表示以線圈電流為輸入。
+式~\eqref{eq:force-current} 即為基於電流之磁力模型。
+
+式~\eqref{eq:force-current} 中，磁力之各分量皆為線圈電流 $\Ivec$ 之二次型，且 $\vect{L}_k$ 為對稱矩陣。
+模型中，$\FgI$ 為與位置及線圈電流無關之純量，決定磁力之大小；
+$\Kbar$ 描述各線圈電流之磁通量於六個磁極間之分配；
+$\vect{L}_k(\pbar, \evec)$ 則僅與位置及磁荷之位置有關，描述磁力於工作空間內之分布。
+此外，若將 $\Ivec$ 之正負號全部反轉，$f_k$ 維持不變，即磁力之方向與大小不隨線圈電流之整體正負號改變。
+
+式~\eqref{eq:force-current} 中，$\ell$、$\evec$ 及 $\Kbar$ 皆與第~\ref{sec:flux-multicharge}~小節基於電流之多磁荷模型相同；
+$\FgI$ 則由磁珠之磁化常數 $\MgB$、特徵長度 $\ell$ 與致動增益 $\BgI$ 組成。
+% [2026-12-11 使用者指定] 2.3.2 自新頁開始
+\clearpage
+\subsection{基於霍爾電壓之磁力模型}
+\label{sec:force-voltage}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節將第 2.2.4 小節之基於霍爾電壓之多磁荷模型代入磁珠所受之磁力，使磁力表示為霍爾感測器電壓之函數，建立基於霍爾電壓之磁力模型；本章所建立之磁場與磁力模型中，特徵長度、磁荷偏移與增益等參數皆待校正，第三章即以有限元素模擬結果校正磁場模型之參數。
+% 2.3.2（使用者確認 2026-12-11）：理論代入寫法（M̄、ᶠg_V = (ᴹg_B/2ℓ)(ᴮg_V)²），未採參考 Force_CHM.pdf 之獨立 D̄；新符號 ᶠg_V（pN/mV²）
+將第~\ref{sec:flux-voltage}~小節之基於霍爾電壓之多磁荷模型，即式~\eqref{eq:multi-charge-voltage} 之 $\bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec$，
+代入式~\eqref{eq:force-bead}，即可建立以霍爾感測器電壓為輸入之磁力模型。
+式~\eqref{eq:multi-charge-voltage} 與式~\eqref{eq:multi-charge-offset} 之空間分布矩陣 $\Smat(\pbar, \evec)$ 相同，且 $\BgV$、$\Mbar$ 與 $\vvec$ 皆與位置無關。
+依式~\eqref{eq:bb-current} 至式~\eqref{eq:force-current} 之相同步驟，磁珠所受磁力之 $k$ 分量可表示為
+\begin{equation}
+\begin{aligned}
+  f_k(\pvec, \vvec; \ell, \evec)
+  &= \left( \frac{\MgB}{2\ell} \right) \bigl( \BgV \bigr)^{2} \, \vvec^{\mathrm{T}} \Mbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \evec) \, \Mbar \, \vvec \\
+  &= \FgV \, \vvec^{\mathrm{T}} \Mbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \evec) \, \Mbar \, \vvec,
+  \quad k = x, y, z
+\end{aligned}
+  \label{eq:force-voltage}
+\end{equation}
+其中，$\vect{L}_k(\pbar, \evec)$ 與式~\eqref{eq:Lk} 相同；
+$\FgV = (\MgB/2\ell)(\BgV)^{2}$ 為基於霍爾電壓之磁力增益，單位為 \si[per-mode=symbol]{\pico\newton\per\milli\volt\squared}；
+左上標 $F$ 表示以磁力為輸出，下標 $V$ 表示以霍爾感測器電壓為輸入。
+式~\eqref{eq:force-voltage} 即為基於霍爾電壓之磁力模型。
+
+式~\eqref{eq:force-voltage} 與式~\eqref{eq:force-current} 之空間分布 $\vect{L}_k(\pbar, \evec)$ 相同，兩者之差異在於：
+前者以 $\Mbar$ 由感測器電壓求得各磁極之磁通量，後者則以 $\Kbar$ 由線圈電流求得。
+
+本章所建立之磁場模型與磁力模型中，特徵長度 $\ell$、磁荷偏移 $\evec$、致動增益 $\BgI$ 與 $\BgV$，以及 $\Kbar$ 與 $\Mbar$ 等參數皆待校正；
+第三章即以有限元素模擬結果校正磁場模型之參數。
+

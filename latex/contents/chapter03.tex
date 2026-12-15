@@ -1,5 +1,1776 @@
 % !TeX root = ../main.tex
-\chapter{集總參數磁力模型之建模與校正}
-\label{ch:force}
+% [2026-12-10 使用者] 依 doc/Thesis structure.docx 重新編排章節；內文僅搬移、未改寫（「本章／本節／第 x 小節」等字句待逐段檢查）
+\chapter{基於有限元素模擬之模型校正與評估}
+\label{ch:calib}
 
-% 待撰寫
+\section{引言}
+\label{sec:calib-intro}
+
+% 3.1 引言（使用者確認 2026-12-11，漏斗寫法：為何校正 → 資料來源（工作空間內無法以實驗量測）→ 本章目的 → 內容安排與銜接）
+集總參數模型以少數具物理意義之參數，描述致動器之輸入與磁場、磁力之關係。
+然而，模型能否準確描述致動器，取決於其參數之值。
+特徵長度、磁荷之位置及增益等參數，與磁極之幾何形狀、材料及配置方式有關，無法由設計尺寸直接求得，須以工作空間內之磁場資料加以校正。
+
+然而，本研究之工作空間中心至磁極尖端之距離僅 \SI{500}{\micro\meter}，磁場感測器無法置入工作空間內逐點量測磁場，故工作空間內之磁場資料無法以實驗直接取得。
+有限元素模擬則可於指定之線圈電流下，求得工作空間內任一位置之磁場，所得資料不含量測雜訊，校正點之位置亦為精確已知；
+且於致動器製作之前，即可比較不同設計所產生之磁場。
+因此，本研究以有限元素模擬結果作為校正模型之磁場資料。
+
+據此，本章以 ANSYS Mechanical APDL 進行三維靜磁場之有限元素模擬，以其結果校正第二章所建立之磁場模型，並以校正所得之模型評估六極致動器產生磁場之性能。
+
+本章之內容安排如下。
+第~\ref{sec:flux-calibration}~節校正磁場模型：先建立四種單一磁極之有限元素模型，以單磁荷模型分別校正，比較其特徵長度與增益，評估各磁極形狀匯聚磁場之能力；
+再依據此評估結果，說明本研究所採用之六極致動器設計；
+接著以六極致動器之有限元素模擬結果，校正基於電流之多磁荷模型，並比較不考慮與考慮磁荷偏移之兩種模型；
+然後依相同之方法，校正基於霍爾電壓之多磁荷模型；
+最後於校正資料中加入量測雜訊，分析校正結果對雜訊之靈敏度。
+第~\ref{sec:flux-metrics}~節則以校正所得之模型，求得工作空間中隨位置變化之致動增益矩陣，並據以定義效率指標與等向性指標，評估六極致動器產生磁場之性能。
+第四章即以本章校正所得之模型為基礎，將評估之對象由磁場延伸至磁力。
+
+\section{磁場模型之校正}
+\label{sec:flux-calibration}
+
+% 待撰寫（3.2 導言段）
+
+\subsection{磁極幾何形狀之評估}
+\label{sec:flux-tip-shape}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節以有限元素模擬求得四種磁極幾何形狀於尖端前方之磁場，並以第 2.2.2 小節之單磁荷模型分別校正，比較其特徵長度與增益，以評估各磁極形狀匯聚磁場之能力；第 3.2.2 小節即依據此評估結果，選定六極致動器上、下層磁極之形狀。
+% 資料：D:\Maxwell_sim\Single_pole\export\<model><suffix>\（四種磁極：(a)(b)(c) _cyl_L1、(d) Flat_pole_block _cyl L0 中平面）；
+%   模擬為 Maxwell，內文「ANSYS Mechanical APDL」使用者指定 2026-12-03 暫不改
+
+為探討磁極之幾何形狀對單磁荷模型之影響，本小節建立四種單一磁極之有限元素模型，如圖~\ref{fig:tip-cad} 所示。
+四種模型具有相同之導磁塊（Block）、導磁柱（Core）與線圈（Coil），其中線圈繞於導磁柱上，
+各模型僅磁極（Pole）之幾何形狀不同，且其尖端皆為半徑 \SI{40}{\micro\meter} 之圓弧。
+圖~\ref{fig:tip-cad}(a)、(b) 為圓柱錐狀磁極：
+(a) 圓柱尖錐磁極；
+(b) 半圓柱尖錐磁極，係將 (a) 沿軸線剖半而得。
+圖~\ref{fig:tip-cad}(c)、(d) 為平板狀磁極：
+(c) 斜刃平板磁極，係以厚度為 \SI{3}{\milli\meter}、垂直於厚度方向之輪廓與 (a) 相同之平板為基礎，
+將其尖端前緣自板之上表面起以 \SI{45}{\degree} 向磁極內部傾斜，形成斜刃狀之尖端，
+且各水平截面之尖端皆保留半徑 \SI{40}{\micro\meter} 之圓弧；
+(d) 平板磁極，即上述斜刃平板未經斜切之原始平板，其尖端前緣垂直於板面，且各水平截面之尖端皆保留半徑 \SI{40}{\micro\meter} 之圓弧。
+
+% 組合圖：plot_scripts/Python/ch2-1/fig2_1_4_pole_cad.py（僅 (a) 標註 Coil/Core/Block/Pole；子圖下方有 (a)–(d) 標號；2×2，寬 0.665\textwidth 使子圖與標號字級同原 2×3 滿版）
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.665
+  \includegraphics[width=1.000\textwidth]{ch3/ch3-1/fig2-1-4_pole_cad.pdf}
+  \caption{四種單一磁極之 CAD 模型：(a) 圓柱尖錐磁極；(b) 半圓柱尖錐磁極；(c) 斜刃平板磁極；(d) 平板磁極。}
+  \label{fig:tip-cad}
+\end{figure}
+
+各模型之磁極、導磁塊與導磁柱皆採用 1018 鋼，線圈匝數 $\NT = 70$，並通以 $I = \SI{1}{\ampere}$ 之電流，
+以 ANSYS Mechanical APDL 進行三維靜磁場之有限元素模擬。
+模擬完成後，萃取磁極軸線上之磁場資料，並據以校正一維之單磁荷模型，其主要基於以下兩點：
+% 其一、其二改寫（使用者確認 2026-12-06）：其一為假設口吻，由式 (eq:tip-gamma) 與表 tab:tip-gamma 印證
+其一，為使四種磁極於相同條件下比較，皆假設其磁荷位於磁極軸線上，此時模型於軸線上之磁場方向沿軸線，
+故軸線上之磁場僅需以其軸向分量 $b_x$ 表示；
+其二，單磁荷模型僅含強度 $\gc$ 與深度 $\ell$ 兩參數，其於軸線上之磁場 $b_x$ 與該點至磁荷之正規化距離 $1 + x/\ell$ 之平方成反比
+（詳見式~\eqref{eq:tip-1d}），其中 $x$ 為軸線上之點至磁極尖端之距離；
+$\gc$ 決定 $b_x$ 之大小，$\ell$ 則決定 $b_x$ 隨 $x$ 衰減之快慢，故兩參數可由軸線上 $b_x$ 之衰減曲線加以校正求得。
+
+校正得 $\ellhat$ 與 $\gchat$ 後，由單磁荷模型之準確度與磁極前方之磁場強度兩方面比較不同幾何形狀之差異：
+前者為模型對尖端附近磁場之描述能力；
+後者則以增益 $\gchat$ 配合尖端前方之磁場大小 $\|\bvec\|$ 加以評估，
+反映相同線圈電流下磁極將磁通量集中至空間中之能力。
+
+將式~\eqref{eq:single-charge} 簡化為一維之形式。
+原點定義於磁極尖端，並以磁極軸線為 $x$ 軸，磁極本體沿 $-x$ 方向延伸。
+磁荷之正規化位置為 $\pcbar = [\, -1 \;\; 0 \;\; 0 \,]^{\mathrm{T}}$，
+即磁荷位於原點後方 $\ell$ 處，$\pc = [\, -\ell \;\; 0 \;\; 0 \,]^{\mathrm{T}}$。
+對於原點前方軸線上之任一點 $\pvec = [\, x \;\; 0 \;\; 0 \,]^{\mathrm{T}}$（$x > 0$），
+其正規化位置為 $\pbar = [\, \bar{x} \;\; 0 \;\; 0 \,]^{\mathrm{T}}$，其中 $\bar{x} = x/\ell$。
+將其代入式~\eqref{eq:sc}，可得
+\begin{equation}
+  \scvec(\pbar) = \frac{[\, 1 + \bar{x} \;\; 0 \;\; 0 \,]^{\mathrm{T}}}{(1 + \bar{x})^{3}}
+               = \Big[\, \frac{1}{(1 + \bar{x})^{2}} \;\; 0 \;\; 0 \,\Big]^{\mathrm{T}}
+  \label{eq:sc-1d}
+\end{equation}
+由式~\eqref{eq:sc-1d} 可知，軸線上之空間分布向量僅具 $x$ 分量，亦即模型所描述之磁場方向恆沿磁極軸線。
+將式~\eqref{eq:sc-1d} 代入式~\eqref{eq:single-charge}，單磁荷模型即簡化為一維模型：
+\begin{equation}
+  b_x(\bar{x}, I, \ell) = \frac{\gc\, I}{(1 + \bar{x})^{2}}
+  \label{eq:tip-1d}
+\end{equation}
+
+校正所用之磁場資料取自磁極前方之校正點（calibration points），其配置如圖~\ref{fig:tip-calib} 所示。
+圖~\ref{fig:tip-calib} 為四種磁極於 $y = 0$ 平面之剖面，原點定義於磁極尖端，磁極本體沿 $-x$ 方向延伸；
+其中，斜刃平板磁極之校正點位於板之上表面，即通過尖端最前端之點；平板磁極之校正點則位於板厚之中平面上。
+依式~\eqref{eq:tip-1d}，校正點僅沿 $x$ 軸配置，於原點前方 \SI{0.01}{\milli\meter} 至 \SI{0.5}{\milli\meter} 之範圍內等間距排列，其 $x$ 座標為
+\begin{equation}
+  x_i = 0.01 + (i - 1)\,\Delta x, \quad i = 1, \ldots, N_c, \qquad N_c = \frac{0.49}{\Delta x} + 1
+  \label{eq:tip-calib-points}
+\end{equation}
+其中，$x_i$ 為第 $i$ 個校正點之 $x$ 座標（\si{\milli\meter}），$\Delta x$ 為校正點間距，$N_c$ 為校正點數。
+由於單磁荷模型所描述者為磁極外部空氣中之磁場，而原點位於磁極尖端之鋼件表面，
+故校正點自原點前方 \SI{0.01}{\milli\meter} 處起取，使所有校正點皆位於空氣中。
+本小節取 $\Delta x = \SI{0.01}{\milli\meter}$，即 $N_c = 50$。
+
+% 校正點剖面圖：plot_scripts/Matlab/ch2-1/fig2_1_5_calib_points.m（式 (2.15) 之 50 點全畫；輪廓依 CAD 實際尺寸；2×2，寬 0.665\textwidth 同圖 2.4）
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.87
+  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-5_calib_points.png}
+  \caption{四種磁極於 $y = 0$ 平面之剖面及校正點配置：(a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。
+    校正點沿 $x$ 軸自 \SI{0.01}{\milli\meter} 至 \SI{0.5}{\milli\meter} 等間距排列，間距 $\Delta x = \SI{0.01}{\milli\meter}$，共 $N_c = 50$ 點。}
+  \label{fig:tip-calib}
+\end{figure}
+
+% 磁場分量比例 γ_k（使用者確認 2026-12-06；符號 γ_k 經使用者同意）：
+%   資料 D:\Maxwell_sim\Single_pole\export\（(a)(b)(c) _cyl_L1、(d) Flat_pole_block_cyl 中平面 L0），B.fld 前 50 點
+%   四位小數：a 99.9459/0.0431/0.0110  b 98.0420/0.0076/1.9505  c 96.4422/0.0188/3.5391  d 99.9738/0.0236/0.0026
+前述磁荷位於磁極軸線上之假設，使模型於軸線上之磁場方向沿軸線。
+為檢驗有限元素模擬所得校正點上之磁場是否符合此一特性，以各校正點磁場之 $k$ 分量平方和與磁場大小平方和之比，定義磁場分量比例：
+\begin{equation}
+  \gamma_k = \frac{\sum_{i=1}^{N_c} b_k^{2}(x_i)}{\sum_{i=1}^{N_c} \left[ b_x^{2}(x_i) + b_y^{2}(x_i) + b_z^{2}(x_i) \right]} \times 100\%,
+  \quad k = x, y, z
+  \label{eq:tip-gamma}
+\end{equation}
+其中，$b_k(x_i)$ 為有限元素模擬所得第 $i$ 個校正點之磁場 $k$ 分量。
+四種磁極之 $\gamma_k$ 列於表~\ref{tab:tip-gamma}。
+由表~\ref{tab:tip-gamma} 可知，四種磁極之 $\gamma_x$ 皆達 \SI{96.44}{\percent} 以上；
+半圓柱尖錐與斜刃平板磁極其餘之比例主要來自 $z$ 分量，$\gamma_z$ 分別為 \SI{1.95}{\percent} 與 \SI{3.54}{\percent}，
+而四種磁極之 $\gamma_y$ 皆低於 \SI{0.05}{\percent}。
+
+\begin{table}[H]
+  \centering
+  \caption{四種單磁極校正點上磁場各分量之比例}
+  \label{tab:tip-gamma}
+  \begin{tabular}{|c|c|c|c|}
+    \hline
+    \diagbox[width=\dimexpr 10.6em+2\tabcolsep\relax, height=2.4em]{}{}
+      & $\gamma_x$ (\%) & $\gamma_y$ (\%) & $\gamma_z$ (\%) \\
+    \hline
+    (a) 圓柱尖錐磁極     & 99.95 & 0.04 & 0.01  \\ \hline
+    (b) 半圓柱尖錐磁極   & 98.04 & 0.01 & 1.95  \\ \hline
+    (c) 斜刃平板磁極     & 96.44 & 0.02 & 3.54  \\ \hline
+    (d) 平板磁極         & 99.97 & 0.02 & 0.003 \\ \hline
+  \end{tabular}
+\end{table}
+
+由表~\ref{tab:tip-gamma} 之結果，校正點上之磁場以軸向分量 $b_x$ 為主，與前述假設下模型之磁場方向相符，
+故以式~\eqref{eq:tip-1d} 之單磁荷模型為對象，以各校正點之 $b_x$ 進行校正。
+$\ellhat$ 與 $\gchat$ 係以最小平方法求得，即令模型於各校正點之磁場與有限元素模擬結果之差值平方和為最小，
+其成本函數（cost function）定義為
+\begin{equation}
+  J(\gchat, \ellhat) = \sum_{i=1}^{N_c} \left[ b_{\mathrm{FEM},x_i} - \frac{\gchat\, I}{(1 + x_i/\ellhat)^{2}} \right]^{2}
+  \label{eq:tip-cost}
+\end{equation}
+其中，$b_{\mathrm{FEM},x_i}$ 為有限元素模擬所得第 $i$ 個校正點之磁場 $x$ 分量。
+由於式~\eqref{eq:tip-1d} 之模型對 $\gchat$ 為線性，成本函數 $J$ 為 $\gchat$ 之二次函數，
+故對於給定之 $\ellhat$，令 $\partial J/\partial \gchat = 0$，即可得 $\gchat$ 之唯一閉式解：
+\begin{equation}
+  \gchat(\ellhat) = \frac{1}{I}\,
+    \frac{\sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}/(1 + x_i/\ellhat)^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
+  \label{eq:tip-gc}
+\end{equation}
+將式~\eqref{eq:tip-gc} 代回式~\eqref{eq:tip-cost}，$\gchat$ 與 $I$ 隨之消去，成本函數即化簡為僅含 $\ellhat$ 之函數：
+\begin{equation}
+  J(\ellhat) = \sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}^{2}
+    - \frac{\big[\sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}/(1 + x_i/\ellhat)^{2}\big]^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
+  \label{eq:tip-cost-l}
+\end{equation}
+式~\eqref{eq:tip-cost-l} 之第一項與 $\ellhat$ 無關，故使 $J$ 最小即等同於使第二項最大。
+由於 $\ellhat$ 以非線性之形式出現於第二項中，無法求得閉式解，
+故以一維搜尋求得使 $J(\ellhat)$ 最小之 $\ellhat$，再將其代入式~\eqref{eq:tip-gc}，即得對應之 $\gchat$。
+四種磁極經校正所得之 $\ellhat$ 與 $\gchat$ 列於表~\ref{tab:tip-fit}。
+
+為評估單磁荷模型對有限元素模擬結果之描述能力，以正規化均方根誤差（normalized root-mean-square error, NRMSE）作為指標，定義為
+\begin{equation}
+  \mathrm{NRMSE} = \frac{\sqrt{J(\gchat, \ellhat)/N_c}}{\max b_{\mathrm{FEM},x_i} - \min b_{\mathrm{FEM},x_i}} \times 100\%
+  \label{eq:tip-nrmse}
+\end{equation}
+其中，$J(\gchat, \ellhat)$ 為將校正所得之 $\gchat$ 與 $\ellhat$ 代入式~\eqref{eq:tip-cost} 之成本函數值，即各校正點殘差之平方和，
+故分子為殘差之均方根誤差（root-mean-square error, RMSE）；分母為各校正點有限元素磁場之最大值與最小值之差，即磁場於校正範圍內之變化量。
+由於各磁極之磁場大小不同，故以各自之磁場變化量加以正規化，使不同磁極之模型誤差得以相互比較。
+各磁極之有限元素模擬結果與校正所得模型之比較如圖~\ref{fig:tip-bx} 所示。
+
+% b_x 擬合曲線圖：plot_scripts/Matlab/ch2-1/fig2_1_6_bx_axis.m（2×2，寬 0.665\textwidth 同圖 2.4/2.5）；
+%   (a)(b)(c) 為 L1（_cyl_L1），(d) 平板中平面為 L0（_cyl，收斂於 pass 3；使用者指定 2026-12-03 平板之圖與表皆用 L0）
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.87
+  \includegraphics[width=0.841\textwidth]{ch3/ch3-1/fig2-1-6_bx_axis.png}
+  \caption{四種磁極軸線上之磁場 $b_x$：有限元素模擬結果（FEM）與單磁荷模型（Model）之比較，
+    (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
+  \label{fig:tip-bx}
+\end{figure}
+
+% 數值：50 點（0.01–0.5 mm）擬合，原點在磁極尖端（x_i 自尖端量起，同式 (2.15)–(2.18)；使用者指定 2026-12-02，
+%       原為以第一個校正點為原點：ℓ̂ 大 10 µm、ĝ_c 為第一個校正點之模型磁場，曲線與 NRMSE 相同）；
+%       以下 ℓ̂/ĝ_c 舊值皆為第一校正點原點；
+%       L1 網格（使用者指定 2026-12-01）：D:\Maxwell_sim\Single_pole\export\<model>_cyl_L1\B.fld
+%       (a)(b) pole_tip 1 mm、(c) pole_tip 0.3 mm，MaxLength 0.01 mm；(a)(b) 解至 pass 2、(c) pass 1（其後記憶體不足）
+%       NRMSE = RMSE / (max − min of b_FEM,x_i)（使用者指定 2026-12-02，由除以平均改為除以範圍）；
+%       RMSE [mT]：a 1.156 b 0.922 c 1.261 d 0.470
+%       (c) 2026-12-02 改為斜刀刃平板 Slant_pole_block（45° 刀刃，取點軸線 z = 0 過最前端點，pole_tip 0.3 mm；2026-12-02 重解後為 pass 1，舊 pass 2 值 62.71/36.48/NRMSE 3.82）；
+%       原 (c) 平板 Flat_pole_block L1：318.86 / 8.56 / RMSE 0.467 / NRMSE 4.49
+%       舊 L0（0.02 mm）值：(a) 79.23/31.23 (b) 65.37/29.50 (c) 344.40/7.92 (d) 139.48/15.82
+%       (d) 2026-12-03 改為平板 Flat_pole_block（取點軸線位於板厚中平面 z = -1.5，L0 網格 _cyl 0.02 mm，收斂於 pass 3；
+%       使用者指定平板之表與圖皆用 L0）；RMSE 0.470 mT，b_FEM(0.01) 9.83 mT，b(0.5)/b_max 0.197；
+%       其他平板版本（未採用）：上緣 z0 L0 117.50/19.11/5.27（b_FEM 19.65）；中平面 L1 308.86/9.13/5.51（遠端起伏）；
+%       舊 (d) 階梯平板 L1：117.80/19.52/5.20
+\begin{table}[H]
+  \centering
+  \caption{四種單磁極之單磁荷模型校正參數}
+  \label{tab:tip-fit}
+  \begin{tabular}{|c|c|c|c|}
+    \hline
+    \diagbox[width=\dimexpr 10.6em+2\tabcolsep\relax, height=2.4em]{}{}
+      & $\ellhat$ (\si{\micro\meter}) & $\gchat$ (\si[per-mode=symbol]{\milli\tesla\per\ampere})
+      & $\mathrm{NRMSE}$ (\%) \\
+    \hline
+    (a) 圓柱尖錐磁極     & 59.77  & 50.93 & 2.98 \\ \hline
+    (b) 半圓柱尖錐磁極   & 63.87  & 34.19 & 3.42 \\ \hline
+    (c) 斜刃平板磁極     & 62.21  & 37.98 & 4.16 \\ \hline
+    (d) 平板磁極         & 334.40 & 8.40  & 5.95 \\ \hline
+  \end{tabular}
+\end{table}
+
+由表~\ref{tab:tip-fit} 可知，四種磁極之增益 $\gchat$ 與特徵長度 $\ellhat$ 呈反向之關係：
+$\gchat$ 由大至小依序為圓柱尖錐磁極（\SI[per-mode=symbol]{50.93}{\milli\tesla\per\ampere}）、
+斜刃平板磁極（\SI[per-mode=symbol]{37.98}{\milli\tesla\per\ampere}）、
+半圓柱尖錐磁極（\SI[per-mode=symbol]{34.19}{\milli\tesla\per\ampere}）與
+平板磁極（\SI[per-mode=symbol]{8.40}{\milli\tesla\per\ampere}），
+而其 $\ellhat$ 則依序為 59.77、62.21、63.87 與 \SI{334.40}{\micro\meter}，由小至大排列。
+由於 $\gchat$ 為模型於磁極尖端之磁場，可視為相同線圈電流下磁極尖端之磁場強度，
+而 $\ellhat$ 為磁極尖端至磁荷之距離，故 $\ellhat$ 愈小，表示磁荷愈接近磁極尖端，
+亦即磁通量愈集中於尖端處離開磁極，使尖端附近之磁場愈強，磁極於尖端匯聚磁場之能力愈佳；
+反之，$\ellhat$ 愈大，表示磁通量分散於距尖端較遠之磁極表面離開，尖端附近之磁場隨之減弱，匯聚磁場之能力亦較差。
+此外，單磁荷模型之 NRMSE 由圓柱尖錐磁極之 \SI{2.98}{\percent} 增至平板磁極之 \SI{5.95}{\percent}，
+依序為圓柱尖錐、半圓柱尖錐、斜刃平板與平板磁極。
+
+為探討磁極幾何形狀影響磁場匯聚之原因，圖~\ref{fig:tip-arrows} 為四種磁極於 $y = 0$ 平面之磁通路徑，
+其中箭頭表示磁場 $\bvec$ 之方向，顏色表示其大小 $\|\bvec\|$，粉紅色圓點則為校正所得之磁荷位置 $\pc$，即位於磁極尖端後方 $\ellhat$ 處。
+由圖~\ref{fig:tip-arrows}(a)、(b) 可見，圓柱尖錐與半圓柱尖錐磁極之磁通於磁極內沿錐體向尖端匯聚，$\|\bvec\|$ 愈接近尖端愈大，
+並自尖端附近呈放射狀離開磁極，故磁荷位於尖端後方甚近之處；
+其中，半圓柱尖錐磁極之截面積僅為圓柱尖錐磁極之一半，其鋼材內之磁場雖較高，然而自尖端離開之磁通總量較少。
+圖~\ref{fig:tip-arrows}(c) 之斜刃平板磁極，其磁通於板內向斜刃頂端之最前端點匯聚，使其磁荷之位置接近尖錐狀磁極。
+反之，圖~\ref{fig:tip-arrows}(d) 之平板磁極，其磁通分散於整個板厚而沿整條尖端前緣離開磁極，鋼材內之 $\|\bvec\|$ 普遍較低，
+未能集中於單一點，故其磁荷深入板內，位於尖端後方 \SI{334.40}{\micro\meter} 處，$\ellhat$ 為四者中最大。
+
+% 磁場箭頭圖：plot_scripts/Matlab/ch2-1/fig2_1_8_b_arrows.m（2×2 + 共用色條，四張皆 5 mm 視窗；L1 解；
+%   Maxwell y = 0 格點 0.015 mm 匯出 B_plot.fld，隨機抽稀約 1800 支等長箭頭；粉紅點 = 擬合之等效磁荷 x = -ℓ̂）
+%   寬 \textwidth：含色條欄，使子圖大小與圖 2.5、2.6（0.87\textwidth，使用者指定 2026-12-02 放大）相同
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 1.0
+  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-8_b_arrows.png}
+  \caption{四種磁極於 $y = 0$ 平面之磁通路徑：箭頭表示磁場之方向，顏色表示其大小 $\|\bvec\|$，粉紅色圓點為磁荷之位置；
+    (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
+  \label{fig:tip-arrows}
+\end{figure}
+
+% 圖 2.8 數值：xy 平面（通過校正點；(d) 為板厚中平面 z = -1.5）0.001 mm 格點，圖中 x = 0 實為尖端前方 0.006 mm（避開鋼面網格誤差；
+%   使用者指定 2026-12-03 內文與圖說不交代，視為尖端；緊貼鋼面之 (a) 值約 69 mT）；
+%   該欄最大值 a 50.34 c 43.89 b 38.08 d 10.92 mT（(a)(b)(c) L1，(d) L0）；舊段落之 b_FEM(0.01)：a 40.45 c 31.90 b 28.19 d 9.83 mT
+上述磁通路徑之差異，直接反映於磁極前方之磁場大小。
+圖~\ref{fig:tip-bxy} 為四種磁極尖端前方 $xy$ 平面上之磁場大小 $\|\bvec\|$，四者採用相同之色階，故顏色可直接比較不同磁極之磁場強弱。
+由圖可見，四種磁極之磁場皆於尖端處最強，並向外呈弧狀遞減；
+其中，圓柱尖錐、斜刃平板與半圓柱尖錐三種磁極之磁場分布相近，主要差異在於尖端處之強度，而平板磁極則與其餘三者明顯不同。
+於磁極尖端處，圓柱尖錐、斜刃平板、半圓柱尖錐與平板磁極之最大磁場分別為
+\SI{50.34}{\milli\tesla}、\SI{43.89}{\milli\tesla}、\SI{38.08}{\milli\tesla} 與 \SI{10.92}{\milli\tesla}，
+其排序與表~\ref{tab:tip-fit} 之 $\gchat$ 完全一致。
+前三者之尖端皆形成明顯之高磁場區，其中以圓柱尖錐磁極最強；
+平板磁極則未能於尖端形成明顯之高磁場區，其最大磁場僅為圓柱尖錐磁極之 \SI{21.7}{\percent}。
+由此可知，$\gchat$ 確能反映相同線圈電流下磁極尖端附近之磁場強度，
+而磁極尖端愈能將磁通集中於單一點，其於尖端前方匯聚磁場之能力愈佳。
+
+% xy 平面磁場大小圖：plot_scripts/Matlab/ch2-1/fig2_1_10_b_contour_xy.m（CASE 'fine'，2×2 + 共用對數色條；
+%   資料 export\<model><suffix>\B_grad_fine.fld，x 0.006–0.5 mm、y ±0.5 mm、0.001 mm 格點）
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 1.0
+  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-10_b_contour_xy_fine_merged_log.png}
+  \caption{四種磁極尖端前方 $xy$ 平面上之磁場大小 $\|\bvec\|$（四者共用色階）；
+    (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
+  \label{fig:tip-bxy}
+\end{figure}
+
+此外，由式~\eqref{eq:tip-1d} 可知，磁場沿軸線之衰減快慢亦由 $\ellhat$ 決定，$\ellhat$ 愈小，$b_x$ 隨 $x$ 之增加衰減愈快。
+為比較各磁極磁場之衰減形狀，將各磁極之 $b_x$ 以其最大值，即第一個校正點之磁場，加以正規化，結果如圖~\ref{fig:tip-bx-norm} 所示。
+由圖~\ref{fig:tip-bx-norm} 可見，圓柱尖錐、半圓柱尖錐與斜刃平板三種磁極之 $\ellhat$ 相近，其衰減曲線幾乎重合，
+於 $x = \SI{0.5}{\milli\meter}$ 處之磁場僅剩最大值之 \SI{4.1}{\percent} 至 \SI{4.9}{\percent}；
+而平板磁極之 $\ellhat$ 遠大於其餘三者，其磁場衰減最為緩慢，於 $x = \SI{0.5}{\milli\meter}$ 處仍保有最大值之 \SI{19.7}{\percent}。
+由此可知，磁極尖端匯聚磁場之能力愈佳，其磁場隨距離之衰減亦愈快，二者呈取捨之關係。
+
+% 正規化衰減圖：plot_scripts/Matlab/ch2-1/fig2_1_7_bx_norm.m（單張，資料同圖 2.6：(a)(b)(c) L1、(d) L0）；
+%   b(0.5)/b_max：a 0.0408 b 0.0440 c 0.0491（pass 1）d 0.1970（平板中平面 L0）
+\begin{figure}[H]
+  \centering
+  % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.5
+  \includegraphics[width=0.6\textwidth]{ch3/ch3-1/fig2-1-7_bx_norm.png}
+  \caption{四種磁極軸線上磁場 $b_x$ 之衰減比較，各磁極之 $b_x$ 皆以其最大值（第一個校正點之磁場）正規化；
+    (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
+  \label{fig:tip-bx-norm}
+\end{figure}
+
+% 本小節總結（使用者確認 2026-12-03）
+綜合上述結果，磁極匯聚磁場之能力取決於其尖端是否能將磁通量集中於單一點離開磁極。
+欲獲得良好之磁場匯聚能力，磁極應採用沿軸線漸縮之錐狀，且其截面對軸線旋轉對稱，
+使磁通量於磁極內沿錐體向尖端收斂，並自尖端附近呈放射狀離開；
+反之，若磁極如平板磁極具有較寬之尖端前緣，其磁通量分散於整條前緣離開，難以於尖端形成集中之磁場。
+於本小節比較之四種磁極中，圓柱尖錐磁極之增益 $\gchat$ 最大（\SI[per-mode=symbol]{50.93}{\milli\tesla\per\ampere}），
+其特徵長度 $\ellhat$ 最小（\SI{59.77}{\micro\meter}），且單磁荷模型之 NRMSE 最低（\SI{2.98}{\percent}），
+顯示其兼具最佳之磁場匯聚能力，且最適合以單磁荷模型加以描述。
+雖平板磁極之磁場衰減較緩，然其磁場分散，單磁荷模型難以準確描述，不利於後續多極模型之校正。
+
+\subsection{六極致動器之設計}
+\label{sec:flux-hexapole-design}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節依據第 3.2.1 小節之評估結果，說明本研究所採用之六極致動器設計，包括六個磁極之配置、上下層磁極之形狀與放置方式，以及線圈與軛鐵所構成之磁路，並以有限元素模擬觀察單一線圈激發時磁場之分布；第 3.2.3 小節即以此致動器之有限元素模擬結果，校正基於電流之多磁荷模型。
+圖~\ref{fig:hexapole} 為本研究所採用之六極電磁致動器設計。
+如圖~\ref{fig:hexapole}(a) 所示，致動器由六個尖錐狀電磁磁極構成，各磁極依序編號為 P1 至 P6。
+三對相對磁極（P1--P2、P3--P4、P5--P6）之連線相互正交，並分別定義為致動器座標系之 $x_a$、$y_a$、$z_a$ 軸。
+六個磁極尖端皆指向座標原點，且位於以原點為球心、半徑 $\ell_o = \SI{500}{\micro\meter}$ 之球面上，
+其中，$\ell_o$ 為工作空間之設計尺寸，即工作空間中心至磁極尖端之距離。
+藉此，磁通量集中於六個磁極尖端所圍成之三維工作空間內，待測樣本與磁珠即位於此空間中。
+
+% 下層半圓柱尖錐之選擇理由（使用者確認 2026-12-04）；數值取自表 2.2（tab:tip-fit）：(b) 半圓柱 / (c) 斜刃平板
+圖~\ref{fig:hexapole}(b) 與 (c) 分別為致動器 CAD 模型之上視圖與側視圖。
+六個磁極分為上、下兩層，上層三個磁極採用第~\ref{sec:flux-tip-shape} 小節中磁場匯聚能力最佳之圓柱尖錐磁極。
+下層磁極之上方須直接放置 0 號蓋玻片以承載樣本，故下層磁極須具有通過其本體軸線之平整上表面，使蓋玻片得以平穩置於其上。
+圓柱尖錐磁極之截面為圓形，其上緣高於本體軸線一個半徑，無法提供平整之支撐面；
+而半圓柱尖錐與斜刃平板磁極之本體軸線皆位於其平面上，可滿足此需求。
+由第~\ref{sec:flux-tip-shape} 小節之比較結果可知，此二者皆具有良好之磁場匯聚能力，
+其特徵長度 $\ellhat$ 相近（\SI{63.87}{\micro\meter} 與 \SI{62.21}{\micro\meter}），
+增益 $\gchat$ 亦相差不大（\SI[per-mode=symbol]{34.19}{\milli\tesla\per\ampere} 與 \SI[per-mode=symbol]{37.98}{\milli\tesla\per\ampere}）。
+然而，半圓柱尖錐磁極之單磁荷模型 NRMSE 為 \SI{3.42}{\percent}，低於斜刃平板磁極之 \SI{4.16}{\percent}，
+顯示單磁荷模型對其磁場之描述較為準確。
+本研究之下層三個磁極即採用半圓柱尖錐磁極。
+% [2026-12-09 使用者確認] 本體放置方式（§2.3.5 引用）；36.59° = FEM_sim mt_constants upper_incline（36.5895°，由 CAD 幾何導出）
+為使蓋玻片水平置放，下層三個磁極之本體皆沿水平方向放置；上層三個磁極之本體則與水平面夾 \SI{36.59}{\degree}。
+
+各磁極皆繞有一獨立線圈，並經由軛鐵（yoke）相互連接。
+軛鐵提供磁通量低磁阻之回流路徑，使任一線圈所產生之磁通量自其磁極尖端流出後，經工作空間分配至其餘磁極，再經軛鐵流回，形成封閉磁路。
+
+\begin{figure}[H]
+  \centering
+% [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
+  %   左右比例維持 0.43 : 0.47；左圖裁至墨跡（左 44.2 pt、右 15.5 pt），右欄 (c) 滿寬
+  \begin{subfigure}[c]{194.55pt}
+    \centering
+    \includegraphics[width=\linewidth, trim=44.2pt 0 15.5pt 0, clip]{ch3/ch3-2/fig2-2-1_long_poles.pdf}
+    \caption{}
+    \label{fig:hexapole-poles}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{minipage}[c]{212.65pt}
+    \begin{subfigure}{\linewidth}
+      \centering
+      \includegraphics[width=0.75\linewidth]{ch3/ch3-2/fig2-2-1_long_view1.pdf}
+      \caption{}
+      \label{fig:hexapole-top}
+    \end{subfigure}
+
+    \vspace{6pt}
+    \begin{subfigure}{\linewidth}
+      \centering
+      \includegraphics[width=\linewidth]{ch3/ch3-2/fig2-2-1_long_view2.pdf}
+      \caption{}
+      \label{fig:hexapole-side}
+    \end{subfigure}
+  \end{minipage}
+  \caption{六極電磁致動器設計：(a) 磁極尖端配置與致動器座標系；(b) CAD 模型上視圖；(c) CAD 模型側視圖。
+    上層三個磁極為圓柱尖錐磁極，下層三個磁極為半圓柱尖錐磁極。}
+  \label{fig:hexapole}
+\end{figure}
+
+% FEM 段落（使用者確認 2026-12-04）；求解器內文暫寫 APDL（使用者指定）；
+%   數值（700 以上 / 200–250 / 100–150 mT）為由圖 2.11(b) 色階讀取（APDL 原始資料已自 FEM_sim 刪除）；2026-12-06 使用者指定內文不寫「約」；圖為俯視投影（plot_flux_arrows_merged.m）
+為探討六極電磁致動器內部及工作空間中之磁場，本研究依據圖~\ref{fig:hexapole} 之 CAD 模型，以 ANSYS Mechanical APDL 進行三維靜磁場之有限元素模擬，
+並以單一線圈激發之結果說明磁通量於致動器中之流動與分配。
+圖~\ref{fig:fem-top} 為僅於 P2 之線圈通以 $I = \SI{1}{\ampere}$ 電流、其餘線圈不通電時之模擬結果，
+圖中箭頭為磁場 $\bvec$ 之方向，顏色為其大小 $\|\bvec\|$，兩子圖共用同一色階，並皆以俯視方向呈現，
+其中，(b) 之磁極方位與 (a) 相同。
+
+由圖~\ref{fig:fem-top}(a) 可見，磁通量自受激發之磁極 P2 流出，經其尖端進入工作空間後，分別匯入其餘五個磁極，
+再沿軛鐵之兩側流回 P2，形成封閉磁路。
+即使僅激發單一線圈，六個磁極皆有磁通量通過。
+
+圖~\ref{fig:fem-top}(b) 為工作空間附近之放大圖。
+磁場於 P2 尖端最強，達 \SI{700}{\milli\tesla} 以上，並自尖端向四周呈放射狀發散；
+隨著與尖端之距離增加，磁場迅速減弱，於工作空間中心附近已遠小於尖端處之磁場。
+此外，五個接收磁極所匯入之磁通量並不相等：
+與 P2 相鄰之 P3 與 P6 尖端附近之磁場介於 \SI{200}{\milli\tesla} 至 \SI{250}{\milli\tesla}，而與 P2 相對之 P1 以及 P4、P5 則介於 \SI{100}{\milli\tesla} 至 \SI{150}{\milli\tesla}。
+
+% fig2-2-2_flux_top.pdf (1750.3 x 699.1 pt; plot_scripts/Python/ch2-2/fig2_2_1_hexapole.py, 2026-12-04) is split into its two
+% panels at the middle of the inserted blank gap, x = 856.8 pt: left keeps 0-856.8 pt, right starts at 856.8 pt.
+% Both panels share the same height (same scale), so their axes frames (same rows in the source) line up.
+\begin{figure}[H]
+  \centering
+% [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
+  %   墨跡：左 12.2–791.2 pt、右 866.8–1719.0 pt（原圖 1750.5 x 699.2 pt）；兩子圖等高 174.54 pt
+  \setlength{\subfigH}{174.54pt}
+  \begin{subfigure}[b]{194.47pt}
+    \centering
+    \includegraphics[height=\subfigH, trim=12.2pt 0 959.3pt 0, clip]{ch3/ch3-2/fig2-2-2_flux_top.pdf}
+    \caption{}
+    \label{fig:fem-top-whole}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{212.73pt}
+    \centering
+    \includegraphics[height=\subfigH, trim=866.8pt 0 31.5pt 0, clip]{ch3/ch3-2/fig2-2-2_flux_top.pdf}
+    \caption{}
+    \label{fig:fem-top-zoom}
+  \end{subfigure}
+  \caption{P2 之 70 匝線圈通以 \SI{1}{\ampere} 電流時之有限元素模擬結果：(a) 磁通量流經整個六極致動器之上視圖；(b) 六個磁極尖端附近及工作空間內磁通量分布之放大圖。}
+  \label{fig:fem-top}
+\end{figure}
+
+% 圖 2.12 段落（使用者確認 2026-12-04）；0.1 mT 閾值僅用於 (a)（plot_p2_charge_merged.m: bmag > 1e-4 T）；
+%   數值（500–600 / 700 以上 / 100–200 / <50 / 100–250 mT）為由色階讀取；與圖 2.11(b) 同一筆資料，數值須一致
+為進一步觀察磁通量於磁極內部及工作空間中之分布，
+圖~\ref{fig:fem-tip} 僅繪出位於磁極鋼件內及工作空間中央球形區域內之有限元素節點，激發條件與圖~\ref{fig:fem-top} 相同，
+箭頭為磁場 $\bvec$ 之方向，顏色為其大小 $\|\bvec\|$，兩子圖共用同一色階。
+其中，(a) 以 \SI{0.1}{\milli\tesla} 為閾值，濾除磁場小於此值之節點，以突顯 P2 內部及其尖端附近之磁通量。
+
+圖~\ref{fig:fem-tip}(a) 為受激發之磁極 P2 內部及其尖端附近之磁場。
+磁極內之箭頭皆沿錐體指向尖端，顯示磁通量於磁極內沿軸線向尖端傳遞；
+圖中虛線圈表示 P2 之一截面，$\Phi$ 為通過該截面之磁通量。
+隨著錐體截面積向尖端漸縮，相同之磁通量通過愈來愈小之截面，$\|\bvec\|$ 隨之增大，
+由截面處之 \SI{500}{\milli\tesla} 至 \SI{600}{\milli\tesla} 增加至尖端附近之 \SI{700}{\milli\tesla} 以上。
+當截面積縮小至一定程度後，磁通量即自尖端附近之表面向四周呈放射狀射出，
+離開鋼件後之磁場迅速降至 \SI{100}{\milli\tesla} 至 \SI{200}{\milli\tesla}。
+圖中圓點示意磁荷 $q$ 之位置，位於磁極尖端附近，即放射狀磁場之發散中心。
+
+圖~\ref{fig:fem-tip}(b) 為六個磁極尖端及球形工作空間內之磁場。
+所產生之磁通量大部分侷限於 P2 內，自其尖端射出後，於工作空間內向各方向擴散並充滿球形區域，再分別匯入其餘五個磁極之尖端。
+工作空間內之磁場遠低於磁極內之磁場，皆低於 \SI{50}{\milli\tesla}；
+而其餘五個磁極尖端附近之磁場介於 \SI{100}{\milli\tesla} 至 \SI{250}{\milli\tesla}，且各磁極間之大小不一。
+
+\begin{figure}[H]
+  \centering
+  % fig2-2-3_p2_flux_3d.pdf（1440.7 x 713.5 pt；plot_scripts/Python/ch2-2/fig2_2_1_hexapole.py 之 fig_p2_flux_3d，2026-12-04）
+  %   使用者指定：左 = P2 磁極內磁通匯聚（原 (b)）、右 = 磁極尖端及球形工作空間（原 (a)），共用右側色條；於 x = 530.6 pt 分割
+% [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
+  %   墨跡：左 37.8–510.5 pt、右 558.8–1431.0 pt（原圖 1440.72 x 713.52 pt）
+  %   [2026-12-07 使用者] 視覺置中：整組右移 6 mm（1.5 + 1.5 + 3 mm；左側 \hspace*{12mm}，內容縮為 \textwidth − 12 mm），兩子圖等高 198.00 pt
+  \setlength{\subfigH}{198.00pt}
+  \hspace*{12mm}%
+  \begin{subfigure}[b]{131.17pt}
+    \centering
+    \includegraphics[height=\subfigH, trim=37.8pt 0 930.3pt 0, clip]{ch3/ch3-2/fig2-2-3_p2_flux_3d.pdf}
+    \caption{}
+    \label{fig:fem-tip-p2}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{242.01pt}
+    \centering
+    \includegraphics[height=\subfigH, trim=558.8pt 0 9.8pt 0, clip]{ch3/ch3-2/fig2-2-3_p2_flux_3d.pdf}
+    \caption{}
+    \label{fig:fem-tip-3d}
+  \end{subfigure}
+  \caption{磁極內及球形工作空間內之磁通量分布：(a) 磁通量侷限於 P2 內，並自磁極尖端向外輻射；(b) 磁極尖端及球形工作空間內之磁通量流動。其中，$\Phi$ 為通過 P2 截面之磁通量，$q$ 為磁荷。}
+  \label{fig:fem-tip}
+\end{figure}
+
+% 圖 2.11、2.12 之結論，引出 2.2.2 多個等效磁荷模型（使用者確認 2026-12-04）
+綜合圖~\ref{fig:fem-top} 與圖~\ref{fig:fem-tip} 之結果，受激發磁極所產生之磁通量於磁極內沿錐體向尖端匯聚，
+並自尖端附近呈放射狀射入工作空間，其磁場分布宛如由尖端附近之單一點源發出，
+與第~\ref{sec:flux-single-charge}~小節單磁荷模型所描述之磁場相符；因此，各磁極尖端之作用可以一磁荷 $q$ 表示。
+此外，即使僅激發單一線圈，六個磁極皆有磁通量通過，且各磁極所匯入之磁通量大小不一，
+顯示各磁極尖端之磁荷同時受六個線圈電流之影響。
+據此，工作空間內之磁場可視為六個磁極尖端之磁荷所產生磁場之疊加，而各磁荷之大小則由六個線圈電流共同決定。
+第~\ref{sec:flux-multicharge}~小節將以此為基礎，建立六極電磁致動器之多磁荷模型。
+
+\subsection{基於電流之多磁荷模型之校正}
+\label{sec:flux-calib}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節以第 3.2.2 小節之六極致動器有限元素模擬結果為校正資料，於工作空間中心之球形區域內選取校正點，以數值最佳化求得特徵長度與磁荷偏移，再以解析方式求得電流磁場矩陣，並由其分離出致動增益與正規化磁通分配矩陣，同時比較不考慮與考慮磁荷偏移之兩種模型；第 3.2.4 小節則依相同方法，以霍爾感測器電壓重新校正基於霍爾電壓之多磁荷模型。
+% [2026-12-10] 以下第一部分為舊 §2.3.4「多磁荷模型之校正」
+% 2.2.4 開頭（使用者確認 2026-12-07）：ᴮH_I 中文「電流磁場矩陣」，英文 input-current-flux-density matrix
+%   （paper 為 input-current-flux matrix；b 英文統一為 magnetic flux density）；不講不確定度（paper Phase 4）
+式~\eqref{eq:multi-charge-offset} 中之模型參數包含幾何參數 $\ell$ 與 $\evec$，以及致動增益 $\BgI$ 與正規化磁通分配矩陣 $\Kbar$。
+由於 $\BgI$ 與 $\Kbar$ 皆與位置無關，且於式中以乘積之形式出現，故將兩者合併，
+定義 $6 \times 6$ 之電流磁場矩陣（input-current-flux-density matrix）：
+\begin{equation}
+  \BHI = \BgI \, \Kbar
+  \label{eq:BHI}
+\end{equation}
+則式~\eqref{eq:multi-charge-offset} 可改寫為
+\begin{equation}
+  \bvec(\pvec, \Ivec; \ell, \evec) = \Smat(\pbar, \evec) \, \BHI \, \Ivec
+  \label{eq:model-BHI}
+\end{equation}
+由式~\eqref{eq:model-BHI} 可知，$\BHI$ 僅以一次方與 $\Smat(\pbar, \evec)$ 及 $\Ivec$ 相乘，故磁場對 $\BHI$ 為線性；
+幾何參數 $\ell$ 與 $\evec$ 則經由正規化位置 $\pbar = \pvec/\ell$ 與磁荷位置 $\vect{u}_i + \vect{e}_i$，
+同時出現於空間分布向量之分子與分母中，故磁場對 $\ell$ 與 $\evec$ 為非線性。
+
+模型校正之目的，即由工作空間內已知之磁場資料，求得式~\eqref{eq:model-BHI} 中之模型參數。
+本研究以有限元素模擬所得之磁場作為校正資料：
+於工作空間內選取 $N_c$ 個校正點 $\vect{p}_i$（$i = 1, 2, \ldots, N_c$），並依序施加 $N_I$ 組線圈電流 $\vect{I}_j$（$j = 1, 2, \ldots, N_I$），
+取得各校正點於各組線圈電流下之磁場 $\vect{b}_{ij}$。對於每一組校正點與線圈電流，模型之預測應滿足
+\begin{equation}
+  \vect{b}_{ij} \approx \Smat\!\left( \vect{p}_i/\ellhat, \ehat \right) \BHIhat \, \vect{I}_j
+  \label{eq:calib-pred}
+\end{equation}
+其中，$\ellhat$、$\ehat$ 與 $\BHIhat$ 為待校正之參數。
+依參數於模型中之特性，校正分兩部分進行：18 個幾何參數 $\ellhat$ 與 $\ehat$ 以非線性最小化求得；
+$\BHIhat$ 則於幾何參數確定後以解析之方式求得，再由 $\BHIhat$ 分離出致動增益 $\BgIhat$ 與正規化磁通分配矩陣 $\Kbarhat$。
+其程序依序為校正點之選取、成本函數之建立、幾何參數之求解，以及致動增益與正規化磁通分配矩陣之計算，分述如下。
+
+% 第一階段：校正點之選取（使用者確認 2026-12-07；依 paper V 節「uniformly distributed along the three coordinate axes」）
+%   新符號 r_w（校正點球形區域半徑）、N_r（每方向點數；paper 之 n 與工作空間維度 n 衝突故改名）、索引 m、l
+首先選取校正點。本研究於以工作空間中心為球心、半徑 $r_w$ 之球形區域內選取校正點，並使其沿致動器座標系之三軸均勻分布：
+除工作空間中心外，於六個座標軸方向上各等間距配置 $N_r$ 個校正點，即
+\begin{equation}
+  \pvec = \vect{0}, \qquad \pvec = \left( \frac{m}{N_r} \right) r_w \, \vect{u}_l, \quad m = 1, 2, \ldots, N_r, \quad l = 1, 2, \ldots, 6
+  \label{eq:calib-points}
+\end{equation}
+其中，$\vect{u}_l$ 為式~\eqref{eq:pc-offset} 中第 $l$ 個磁荷之正規化理想位置，即第 $l$ 個磁極所對應座標軸方向之單位向量；
+$m$ 為校正點於該方向上之序號。故校正點之總數為
+\begin{equation}
+  N_c = 1 + 6 N_r
+  \label{eq:Nc}
+\end{equation}
+% r_w、N_r、N_c 之數值見 2.3.5（r_w = 150 µm；單參數 N_c = 55、十八參數 N_c = 73；b_0.02 資料，2026-12-09）
+
+% 第二階段：成本函數之建立（使用者確認 2026-12-07）：殘差 ε_ij（使用者指定）、單組成本 J_j 先對 η_j 偏微再對 j 加總；
+%   paper (9) 之 J 為「應最大化之第二項」，此處依殘差平方和完整寫出，避免 paper 之最小化敘述矛盾
+接著建立成本函數。令 $\etavec_j = \BHIhat \, \vect{I}_j$ 為第 $j$ 組線圈電流所對應之 $6 \times 1$ 向量，
+並以 $\Smat_i = \Smat(\vect{p}_i/\ellhat, \ehat)$ 表示第 $i$ 個校正點之空間分布矩陣，則式~\eqref{eq:calib-pred} 可寫為 $\vect{b}_{ij} \approx \Smat_i \, \etavec_j$。
+定義第 $i$ 個校正點於第 $j$ 組線圈電流下之殘差為
+\begin{equation}
+  \gvect{\varepsilon}_{ij} = \vect{b}_{ij} - \Smat_i \, \etavec_j
+  \label{eq:residual}
+\end{equation}
+首先考慮第 $j$ 組線圈電流，以各校正點之殘差平方和定義其成本函數：
+\begin{equation}
+  J_j(\ellhat, \ehat, \etavec_j) = \sum_{i=1}^{N_c} \|\gvect{\varepsilon}_{ij}\|^{2}
+  = \sum_{i=1}^{N_c} \|\vect{b}_{ij} - \Smat_i \, \etavec_j\|^{2}
+  \label{eq:cost-j}
+\end{equation}
+由於殘差 $\gvect{\varepsilon}_{ij}$ 對 $\etavec_j$ 為線性，$J_j$ 為 $\etavec_j$ 之二次函數。
+故對於給定之 $\ellhat$ 與 $\ehat$，令 $\partial J_j/\partial \etavec_j = \vect{0}$，可得
+\begin{equation*}
+  \left( \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \Smat_i \right) \etavec_j = \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \, \vect{b}_{ij}
+\end{equation*}
+定義 $6 \times 6$ 之空間分布權重矩陣（spatial-distribution weighting matrix）
+\begin{equation}
+  \Wmat(\ellhat, \ehat) = \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \Smat_i
+  \label{eq:W}
+\end{equation}
+以及磁場於空間分布基底上之投影 $\btilde_{ij} = \Smat_i^{\mathrm{T}} \vect{b}_{ij}$（$6 \times 1$），則當 $\Wmat$ 可逆時，$\etavec_j$ 之唯一解為
+\begin{equation}
+  \etavec_j = \Wmat^{-1} \sum_{i=1}^{N_c} \btilde_{ij}
+  \label{eq:eta}
+\end{equation}
+將式~\eqref{eq:eta} 代回式~\eqref{eq:cost-j}，第 $j$ 組線圈電流之成本函數即化簡為
+\begin{equation}
+  J_j(\ellhat, \ehat) = \sum_{i=1}^{N_c} \|\vect{b}_{ij}\|^{2}
+  - \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)^{\mathrm{T}} \Wmat^{-1} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)
+  \label{eq:cost-j-reduced}
+\end{equation}
+由於各組線圈電流之 $\etavec_j$ 彼此獨立，將所有線圈電流之成本函數加總，即得僅含 $\ellhat$ 與 $\ehat$ 之成本函數：
+\begin{equation}
+  J(\ellhat, \ehat) = \sum_{j=1}^{N_I} J_j(\ellhat, \ehat)
+  = \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \|\vect{b}_{ij}\|^{2}
+  - \sum_{j=1}^{N_I} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)^{\mathrm{T}} \Wmat^{-1} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)
+  \label{eq:cost-total}
+\end{equation}
+式~\eqref{eq:cost-total} 之第一項與 $\ellhat$ 及 $\ehat$ 無關，故使 $J$ 最小即等同於使第二項最大。
+
+% 第三、四階段（使用者確認 2026-12-07）：不寫最佳化演算法與初始值；N_I = 6、F 可逆（不寫 N_I > 6 之最小平方解、不寫 F = (1 A) I）；
+%   K̄̂_I 以 |ĥ_11| 正規化（與式 (2.35) 之 |k_11| 一致，paper 無絕對值）
+隨後求解幾何參數。式~\eqref{eq:cost-total} 之成本函數 $J(\ellhat, \ehat)$ 僅含 $\ellhat$ 與 $\ehat$ 共 18 個幾何參數，且對其為非線性，
+故以數值最佳化方法求得使 $J$ 最小之 $\ellhat$ 與 $\ehat$。
+
+求得 $\ellhat$ 與 $\ehat$ 後，各校正點之空間分布矩陣 $\Smat_i$ 隨之確定，空間分布權重矩陣 $\Wmat$ 與投影 $\btilde_{ij}$ 亦皆為已知。
+將其代回式~\eqref{eq:eta}，即得各組線圈電流所對應之 $\etavec_j$。
+由 $\etavec_j$ 之定義 $\etavec_j = \BHIhat \, \vect{I}_j$ 可知，$\etavec_j$ 對 $\BHIhat$ 為線性。
+故於幾何參數確定後，校正之目標即為由已知之 $\etavec_j$ 與 $\vect{I}_j$ 求得電流磁場矩陣 $\BHIhat$。
+
+$\BHIhat$ 為 $6 \times 6$ 之矩陣，共含 36 個未知元素；每組線圈電流經 $\etavec_j = \BHIhat \, \vect{I}_j$ 僅提供 6 個線性方程式，
+故至少須施加 6 組線圈電流，且各組線圈電流須線性獨立。
+本研究之多極電磁致動器為六極，取 $N_I = 6$，並將六組線圈電流及其所對應之 $\etavec_j$ 依序並排為
+\begin{equation}
+  \Fmat = \left[\, \vect{I}_1 \;\; \vect{I}_2 \;\; \cdots \;\; \vect{I}_6 \,\right], \qquad
+  \Thetamat = \left[\, \etavec_1 \;\; \etavec_2 \;\; \cdots \;\; \etavec_6 \,\right]
+  \label{eq:F-Theta}
+\end{equation}
+其中，$\Fmat$ 為 $6 \times 6$ 之激發矩陣（combined excitation matrix），其第 $j$ 行為第 $j$ 組線圈電流；
+$\Thetamat$ 為 $6 \times 6$ 之矩陣，其第 $j$ 行為第 $j$ 組線圈電流所對應之 $\etavec_j$。則六組線圈電流之關係可合寫為
+\begin{equation}
+  \Thetamat = \BHIhat \, \Fmat
+  \label{eq:Theta-HF}
+\end{equation}
+當六組線圈電流彼此線性獨立，亦即六次激發各自獨立時，$\Fmat$ 之秩為 6，為可逆矩陣，故電流磁場矩陣之唯一解為
+\begin{equation}
+  \BHIhat = \Thetamat \, \Fmat^{-1}
+  \label{eq:BHIhat}
+\end{equation}
+
+最後計算致動增益與正規化磁通分配矩陣。由式~\eqref{eq:BHI}，$\BHIhat = \BgIhat \, \Kbarhat$；
+又依式~\eqref{eq:Kbar} 之正規化，$\Kbar$ 之第一個對角元素之大小固定為 $5/6$，
+故 $\BHIhat$ 之第一個對角元素 $\hat{h}_{11}$ 之大小即等於 $(5/6) \BgIhat$。
+據此，可由 $\BHIhat$ 分離出致動增益與正規化磁通分配矩陣：
+\begin{equation}
+  \BgIhat = \left( \frac{6}{5} \right) |\hat{h}_{11}|, \qquad
+  \Kbarhat = \left( \frac{5}{6\,|\hat{h}_{11}|} \right) \BHIhat
+  \label{eq:gI-Kbar-hat}
+\end{equation}
+其中，$\hat{h}_{11}$ 為 $\BHIhat$ 之第一個對角元素。
+$\BgIhat$ 決定磁場之整體大小，$\Kbarhat$ 描述各線圈電流之磁通量於六個磁極間之分配。
+將 $\ellhat$、$\ehat$、$\BgIhat$ 與 $\Kbarhat$ 代入式~\eqref{eq:multi-charge-offset}，
+即得校正後之多磁荷模型 $\bvec(\pvec, \Ivec; \ellhat, \ehat) = \BgIhat \, \Smat(\pbar, \ehat) \, \Kbarhat \, \Ivec$。
+
+% [2026-12-10] 以下為舊 §2.3.5「多磁荷模型之校正結果」（併入本小節；原 label 保留）
+% [2026-12-13 使用者] §3.2.3 之圖與數值全部改用 0.05 mm 資料：Maxwell long_fei_sphere1mm_0p05.aedt（單一加密球 r = 1 mm @ 0.05 mm、pole_split 0.05 mm；
+%   P1 自適應加密至收斂（3 pass、5,374,081 tets、能量誤差 0.49 %），網格複製至 P2–P6），export\No gap\long_fei_sphere1mm_0p05\p<k>_cart_0p02.fld
+%   （格點同 baseline），FEM_sim variant maxwell_sph1mm_0p05，磁通守恆約束。階梯 rms_ladder_sph1mm_0p05_fcons.mat；R-sweep rms_ladder_R_sph1mm_0p05_fcons_10pct_step25.mat；
+%   校正 calib_current_maxwell_sph1mm_0p05_fcons_axshN{43,529}_R150_single.mat、..._axshN{55,637}_R150_eighteen.mat、..._axshN115_R300_eighteen.mat。
+%   以下各段較早之資料註解（b_0.02／baseline／sph_0.6）為歷史紀錄。
+\phantomsection\label{sec:flux-calib-result}
+% 2.3.5 開頭（使用者確認 2026-12-08）：比較單參數模型（e = 0）與十八參數模型（ℓ + 17 個 e）；
+%   校正資料 b_0.02（long_fei.aedt，0.02 mm 格點；2026-12-09 由 sphere0p7 改回）、r_w = 150 µm
+% [2026-12-11 使用者] 方法與結果已併入同一小節：「本小節呈現…」「依第 3.2.3 小節之方法」改為「以上述方法」「依上述之方法」
+以下以上述方法校正多磁荷模型，並為探討磁荷之偏移對模型描述能力之影響，比較兩種多磁荷模型。
+其一令式~\eqref{eq:multi-charge-offset} 中之 $\evec = \vect{0}$，即六個磁荷皆位於磁荷球面上之理想位置，
+空間分布矩陣僅由特徵長度 $\ell$ 決定，幾何參數僅有一個；
+其二同時考慮特徵長度 $\ell$ 與 17 個正規化偏移參數 $\evec$，共 18 個幾何參數，即式~\eqref{eq:multi-charge-offset} 之完整模型。
+以下內文分別稱前者為單參數模型，後者為十八參數模型。
+
+兩模型之校正皆依上述之方法進行，差別僅在於幾何參數之個數：
+單參數模型固定 $\ehat = \vect{0}$，僅以 $\ellhat$ 最小化式~\eqref{eq:cost-total} 之成本函數；
+十八參數模型則同時以 $\ellhat$ 與 $\ehat$ 最小化該成本函數。
+幾何參數求得後，兩模型之電流磁場矩陣 $\BHIhat$、致動增益 $\BgIhat$ 與正規化磁通分配矩陣 $\Kbarhat$，
+皆依式~\eqref{eq:BHIhat} 與式~\eqref{eq:gI-Kbar-hat} 求得。
+由於兩模型之電流磁場矩陣皆含 36 個元素，兩者之差異僅來自空間分布矩陣之描述能力，
+故比較兩模型之校正結果，即可檢驗納入磁荷偏移對模型準確度之影響。
+
+% [2026-12-11 使用者] 圖 fig:calib-rmse 與 RMSE_∞ 段落改用 sph_0.6 磁通守恆約束版（1ᵀη_j = 0）：Maxwell long_fei_sphere0p6mm.aedt
+%   （export\No gap\sph_0.6\p<k>_cart_0p01.fld），FEM_sim Flux/Maxwell utils/data/.../rms_ladder_sph06_0p01_fcons.mat（N_r = 1–400），
+%   RMSE 為原始 √(J/(18 N_c))（不做自由度修正，與式 eq:calib-rmse 一致）。
+% [2026-12-12 使用者] 資料改回 b_0.02＋約束：rms_ladder_b002_fcons.mat；RMSE_∞ 0.14379（N_c 529）/ 0.01250（N_c 649）。圖 fig:calib-points 之後之數值亦已改為 b_0.02＋約束（N_c = 43 / 55；2026-12-12）。
+% 校正點數之決定（使用者確認 2026-12-09）。資料：Maxwell long2016_hexapole_halfcut long_fei.aedt（b_0.02；export\No gap\baseline\B_p<k>.fld，0.02 mm 格點），
+%   FEM_sim Flux/Maxwell utils/data/.../rms_ladder_b002.mat（N_r = 1–400）。
+% [2026-12-09 使用者] 由 sph_0.7（long_fei_sphere0p7mm.aedt，0.01 mm）改回 b_0.02：sph_0.7 之原始磁場不符合六極之三重對稱
+%   （同層三極之中心 |b| 相差 0.15–0.31 mT，b_0.02 為 0.02 mT），K̄̂_I 異常（P2 對角 0.576）。
+% RMSE_∞：自 N_c = 7 起，第一個「連續 10 點相對前一點變化皆 < 0.01 %」之窗口之第一點之 RMSE。
+% [2026-12-12 使用者] r_w 之選取依據移至校正點數決定之後（R-sweep 段）
+校正點依式~\eqref{eq:calib-points} 選取。以下先取校正點所在球形區域之半徑 $r_w = \SI{150}{\micro\meter}$，說明校正點數之決定方式；$r_w$ 之選取依據，則於決定校正點數後說明。
+為決定校正點之數量，令每個座標軸方向之校正點數 $N_r$ 由 1 起逐次增加，即校正點總數 $N_c = 1 + 6N_r$ 由 7 起逐次增加，
+並於每一 $N_c$ 下分別校正兩模型。校正之準確度以均方根誤差（root-mean-square error, RMSE）評估：
+\begin{equation}
+  \mathrm{RMSE} = \sqrt{\frac{J(\ellhat, \ehat)}{3 N_I N_c}}
+  \label{eq:calib-rmse}
+\end{equation}
+其中，$J(\ellhat, \ehat)$ 為式~\eqref{eq:cost-total} 之成本函數於校正後之值，即所有校正點於所有線圈電流下之殘差平方和；
+$3 N_I N_c$ 為磁場分量之總數。
+
+% [2026-12-09] 版面：本段有一行因連續「數值＋單位」無法斷行而超出版心，局部加大 \emergencystretch（不改文字）
+{\emergencystretch=3em 圖~\ref{fig:calib-rmse} 為兩模型之 RMSE 隨校正點數 $N_c$ 之變化。兩模型之 RMSE 皆隨 $N_c$ 之增加而遞減，並逐漸趨於定值。
+本文將此定值稱為 RMSE 之收斂值，記為 $\mathrm{RMSE}_{\infty}$：自 $N_c = 7$ 起，若連續 10 個 $N_c$ 之 RMSE 相對於前一個 $N_c$ 之變化皆小於 \SI{0.01}{\percent}，
+則取其中第一個 $N_c$ 之 RMSE 為 $\mathrm{RMSE}_{\infty}$。
+據此，單參數模型之 $\mathrm{RMSE}_{\infty}$ 為 \SI[group-digits = none]{0.14253}{\milli\tesla}（於 $N_c = 529$ 達到），
+十八參數模型之 $\mathrm{RMSE}_{\infty}$ 為 \SI[group-digits = none]{0.01467}{\milli\tesla}（於 $N_c = 637$ 達到）。\par}
+
+\begin{figure}[H]
+  \centering
+  % [2026-12-11 使用者] fig3-2-3_rms_sph06_fcons_{single,eighteen}_plain.png（2175 x 2175 px @150 dpi = 1044 x 1044 bp；
+  %   plot_scripts/Matlab/ch3-2/fig3_2_3_rms_sph06.m，FCONS = true；[2026-12-12 使用者] 改用 b_0.02（SRCDATA = 'b002'），畫出全部點）
+  %   [2026-12-13 使用者] 改用 0.05 mm 資料（SRCDATA = 'sph1mm_0p05'）；墨跡與舊圖相同，trim 不變
+  %   墨跡（bp）：single 63.84–1027.68 / eighteen 30.24–1027.68（橫），兩者縱向 132.96–1017.6；座標框中心 626.4 bp；兩子圖等高，總寬 = \textwidth
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 8846 / 19612 * 1000 / 1000 \relax}
+  \begin{subfigure}[b]{\dimexpr \subfigH * 9638 / 8846 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=63.84bp 26.4bp 16.32bp 132.96bp, clip]{ch3/ch3-2/fig3-2-3_rms_sph1mm_0p05_fcons_single_plain.png}
+    % (a) 置於座標框正下方：框中心較子圖中心右移 80.64 bp，左邊界 = 2 × 80.64 bp → 161.3/884.6 subfigH
+    \captionsetup{margin={\dimexpr \subfigH * 1613 / 8846 \relax, 0pt}}
+    \caption{}
+    \label{fig:calib-rmse-single}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{\dimexpr \subfigH * 9974 / 8846 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=30.24bp 26.4bp 16.32bp 132.96bp, clip]{ch3/ch3-2/fig3-2-3_rms_sph1mm_0p05_fcons_eighteen_plain.png}
+    % (b) 置於座標框正下方：右移 97.44 bp → 左邊界 194.9/884.6 subfigH
+    \captionsetup{margin={\dimexpr \subfigH * 1949 / 8846 \relax, 0pt}}
+    \caption{}
+    \label{fig:calib-rmse-eighteen}
+  \end{subfigure}
+  \caption{多磁荷模型之 RMSE 隨校正點數 $N_c$ 之變化（圖中僅繪 $N_c = 7$ 至 301）：(a) 單參數模型；(b) 十八參數模型。}
+  \label{fig:calib-rmse}
+\end{figure}
+
+本研究以 RMSE 與其收斂值之相對誤差決定校正點數，取滿足
+\begin{equation}
+  \frac{\mathrm{RMSE} - \mathrm{RMSE}_{\infty}}{\mathrm{RMSE}_{\infty}} < \SI{10}{\percent}
+  \label{eq:calib-nc-rule}
+\end{equation}
+之最小 $N_c$ 為校正點數。依此準則，單參數模型取 $N_r = 7$，即 $N_c = 43$，其 RMSE 為 \SI[group-digits = none]{0.15602}{\milli\tesla}；
+十八參數模型取 $N_r = 9$，即 $N_c = 55$，其 RMSE 為 \SI[group-digits = none]{0.01604}{\milli\tesla}。
+% [2026-12-09 使用者] 刪除「與收斂值之相對誤差為 9.12 % / 9.62 %」及「十八參數模型所需之校正點數較單參數模型多」
+
+% [2026-12-09 使用者確認] 參數收斂性檢查：FEM_sim Flux/Maxwell main/hexapole/main.m（MAIN_OVR WS_AXSH_NR = 97 / 113）
+%   -> calib_current_maxwell_axshN583_R150_single.mat、..._axshN679_R150_eighteen.mat（N_c = RMSE_∞ 對應之點數）。
+%   ᴮĝ_I 於此段寫至小數點後三位（兩位時兩者相同，無法看出差異）；其餘段落維持兩位。
+% [2026-12-12 使用者] 資料改回 b_0.02（long_fei.aedt，variant maxwell）＋磁通守恆約束，門檻改回 10 %：main.m MAIN_OVR WS_AXSH_NR = 7 / 9（校正點）、
+%   88 / 108（收斂點）-> calib_current_maxwell_fcons_axshN{43,529}_R150_single.mat、..._axshN{55,649}_R150_eighteen.mat；相對差異以收斂點之值為分母
+%   （十八參數 ᴮĝ_I 10.63914 → 10.63914，< 0.001 %）。RMSE 取自 rms_ladder_b002_fcons.mat（原始 RMSE）；0.01366/0.14379 = 9.50 %；十八參數 N_c = 7 RMSE 0.02016 mT。
+% [2026-12-13 使用者確認] 數值方向更正：先 N_c（43 / 55）後收斂點（529 / 637）；.mat：sph1mm_0p05_fcons axshN43/529 single、N55/637 eighteen
+式~\eqref{eq:calib-nc-rule} 以 RMSE 決定校正點數，為確認於此校正點數下所得之模型參數亦已收斂，
+以 $N_c = 529$ 與 637 個校正點分別重新校正單參數與十八參數模型，並與 $N_c = 43$ 與 55 之校正結果比較。
+單參數模型之 $\ellhat$ 由 \SI{860.87}{\micro\meter} 變為 \SI{861.84}{\micro\meter}、
+$\BgIhat$ 由 \SI[per-mode=symbol]{10.072}{\milli\tesla\per\ampere} 變為 \SI[per-mode=symbol]{10.071}{\milli\tesla\per\ampere}，
+相對差異分別為 \SI{0.112}{\percent} 與 \SI{0.011}{\percent}；
+十八參數模型之 $\ellhat$ 由 \SI{860.76}{\micro\meter} 變為 \SI{861.65}{\micro\meter}、
+$\BgIhat$ 由 \SI[per-mode=symbol]{10.805}{\milli\tesla\per\ampere} 變為 \SI[per-mode=symbol]{10.802}{\milli\tesla\per\ampere}，
+相對差異分別為 \SI{0.104}{\percent} 與 \SI{0.029}{\percent}。
+故於所選取之校正點數下，模型參數已收斂。
+十八參數模型所需之校正點數雖較單參數模型多，然其校正誤差遠低於單參數模型：其於 $N_c = 55$ 之 RMSE 僅為單參數模型 $\mathrm{RMSE}_{\infty}$ 的 \SI{11.25}{\percent}，
+即使僅以 7 個校正點校正，RMSE 亦低於單參數模型之 $\mathrm{RMSE}_{\infty}$。
+兩模型所選取之校正點分布如圖~\ref{fig:calib-points} 所示。
+
+\begin{figure}[H]
+  \centering
+  % [2026-12-09] 規則 3：前頁放不下而留白，兩子圖等比縮為 SCALE/1000（scratchpad 二分搜尋）
+  % fig2-2-5_calib_points_{single,eighteen}.png（2175 x 2175 px @150 dpi；plot_scripts/Matlab/ch2-2/fig2_2_5_calib_points.m）
+  %   墨跡（bp）：橫 72.0–999.8、縱 175.2–989.3（兩圖相同）；兩子圖等寬，總寬 = \textwidth
+  \begin{subfigure}[b]{\dimexpr (\textwidth - 3.3mm) / 2 * 1000 / 1000 \relax}% SCALEMARK214
+    \centering
+    \includegraphics[width=\linewidth, trim=72.0bp 54.7bp 44.2bp 175.2bp, clip]{ch3/ch3-2/fig2-2-5_calib_points_single.png}
+    \caption{}
+    \label{fig:calib-points-single}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{\dimexpr (\textwidth - 3.3mm) / 2 * 1000 / 1000 \relax}% SCALEMARK214
+    \centering
+    \includegraphics[width=\linewidth, trim=72.0bp 54.7bp 44.2bp 175.2bp, clip]{ch3/ch3-2/fig2-2-5_calib_points_eighteen.png}
+    \caption{}
+    \label{fig:calib-points-eighteen}
+  \end{subfigure}
+  \caption{多磁荷模型之校正點分布（$r_w = \SI{150}{\micro\meter}$）：(a) 單參數模型，$N_c = 43$；(b) 十八參數模型，$N_c = 55$。其中，$x_a$、$y_a$、$z_a$ 為致動器座標系之三軸。}
+  \label{fig:calib-points}
+\end{figure}
+
+% [2026-12-12 使用者確認；同日移至收斂檢查與校正點分布圖之後、校正結果討論之前] 校正區域大小之影響（R-sweep；參考論文 Fig. 7）。資料 baseline（variant maxwell）＋磁通守恆約束，
+%   FEM_sim utils/data/.../rms_ladder_R_b002_fcons_10pct_step25.mat（rms_ladder.m，CAL_RULE all_after、TOLC 0.10、INF_SHIFT 1），
+%   r_w = 25:25:475 + 499 µm（499 µm 畫於 500，內文不提）；圖中略去 25 µm。可靠性以 ᴮĝ_I 判斷（ℓ̂ 為等效值）。
+%   圖 r_w = 300 µm：calib_current_maxwell_fcons_axshN127_R300_eighteen.mat（N_c = 127，ℓ̂ 829.47 µm、ᴮĝ_I 10.701 mT/A），
+%   r ≤ 300 µm 內 14082 節點；平均 0.1205 / 0.3015 mT（2.50 倍）；0.1205 / 0.0350 = 3.44 倍。
+上述校正點數係於 $r_w = \SI{150}{\micro\meter}$ 下決定。為探討校正區域之大小對校正結果之影響，令 $r_w$ 自 \SI{25}{\micro\meter} 至 \SI{500}{\micro\meter} 每隔 \SI{25}{\micro\meter} 取值，
+於各 $r_w$ 下以式~\eqref{eq:calib-nc-rule} 決定校正點數，分別校正兩模型，所得之 $\ellhat$ 與 $\BgIhat$ 如圖~\ref{fig:rw-sweep} 所示。
+
+兩參數之性質不同。$\BgIhat$ 為致動器將線圈電流轉換為磁場之增益，反映致動器本身之特性，理應與校正區域之大小無關；
+$\ellhat$ 則描述等效磁荷之位置，為依校正區域而定之等效值。因此，本研究以 $\BgIhat$ 是否隨 $r_w$ 改變，判斷校正所得之參數是否可靠。
+由圖~\ref{fig:rw-sweep}(a) 可見，兩模型所得之 $\ellhat$ 於各 $r_w$ 下皆相符，並於 $r_w$ 大於 \SI{75}{\micro\meter} 後隨 $r_w$ 增加而遞減，符合其等效值之性質。
+由圖~\ref{fig:rw-sweep}(b) 可見，$r_w$ 介於 \SI{75}{\micro\meter} 至 \SI{400}{\micro\meter} 時，兩模型之 $\BgIhat$ 變化皆不超過 \SI{1.77}{\percent}，
+且十八參數模型恆較單參數模型高 \SI{6.1}{\percent} 至 \SI{8.1}{\percent}；
+$r_w$ 大於 \SI{400}{\micro\meter} 後，兩模型之 $\BgIhat$ 皆隨 $r_w$ 增加而下降，於 $r_w$ 接近 \SI{500}{\micro\meter} 時分別降至 \SI[per-mode=symbol]{5.445}{\milli\tesla\per\ampere} 與 \SI[per-mode=symbol]{6.079}{\milli\tesla\per\ampere}。
+故校正所得之參數於 $r_w \le \SI{400}{\micro\meter}$ 時可靠，$r_w$ 大於 \SI{400}{\micro\meter} 時則不可靠。
+
+\begin{figure}[H]
+  \centering
+  % [2026-12-13 使用者] 改用 0.05 mm 資料（DATA sph1mm_0p05_fcons_10pct_step25、RDROP []，畫出 r_w = 25 µm）；墨跡與舊圖相同，trim 不變
+  % fig3-2-6_ell_gain_R_b002_10pct_step25.png（4253 x 2430 px @150 dpi；plot_scripts/Matlab/ch3-2/fig3_2_6_ell_gain_R.m，DATA b002_fcons_10pct_step25、RDROP 25、DCW 3.947）
+  %   墨跡（px）：x 63–4201、y 243–2411 → bp = px × 0.48；(a)(b) 墨跡間距於 \textwidth 下量得 3.29 mm
+  \includegraphics[width=\textwidth, trim=30.24bp 8.64bp 24.48bp 116.64bp, clip]{ch3/ch3-2/fig3-2-6_ell_gain_R_sph1mm_0p05_10pct_step25.png}
+  \caption{多磁荷模型之校正結果隨校正區域半徑 $r_w$ 之變化：(a) 特徵長度 $\ellhat$；(b) 致動增益 $\BgIhat$。
+    其中，藍點為單參數模型，紅點為十八參數模型；$r_w = 0$ 之點為校正之初始值。}
+  \label{fig:rw-sweep}
+\end{figure}
+
+$r_w = \SI{400}{\micro\meter}$ 時，最外層校正點與磁極尖端之距離為 \SI{100}{\micro\meter}。
+磁荷模型以點源描述各磁極之磁通量，校正點愈接近磁極尖端，此近似愈不成立，模型對該處磁場之描述誤差愈大。
+此一趨勢可由圖~\ref{fig:err-hist-r300} 看出。圖~\ref{fig:err-hist-r300} 為以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型，
+於 $r \le \SI{300}{\micro\meter}$ 內全部有限元素模擬節點之模型誤差，即有限元素模擬所得之磁場與模型預測之磁場之差之大小，依節點與工作空間中心之距離 $r$ 分為兩組：
+$r \le \SI{150}{\micro\meter}$ 之節點，模型誤差之平均值為 \SI{0.1302}{\milli\tesla}；
+$\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點，即較接近磁極尖端者，則為 \SI{0.3182}{\milli\tesla}，為前者之 2.44 倍。
+當 $r_w$ 大於 \SI{400}{\micro\meter}，即校正點與磁極尖端之距離小於 \SI{100}{\micro\meter} 時，此誤差已大至模型無法描述該處之磁場；
+校正時為使模型吻合這些校正點，$\BgIhat$ 隨之偏移，不再代表致動器之特性，即為參數不可靠之原因。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-2-9_err_hist_r300.png}
+  \caption{以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型於 $r \le \SI{300}{\micro\meter}$ 內之模型誤差分布。
+    其中，藍色為 $r \le \SI{150}{\micro\meter}$ 之節點，紅色為 $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點；縱軸為占全部模型誤差之百分比。}
+  \label{fig:err-hist-r300}
+\end{figure}
+
+於可靠之範圍內，校正區域之大小雖不影響 $\BgIhat$，卻影響模型之準確度。
+由圖~\ref{fig:err-hist-r300} 可見，以 $r_w = \SI{300}{\micro\meter}$ 校正之模型，於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之模型誤差平均值為 \SI{0.1302}{\milli\tesla}；
+以 $r_w = \SI{150}{\micro\meter}$ 校正之模型，於同一工作空間內則為 \SI{0.0386}{\milli\tesla}（見圖~\ref{fig:err-hist}），前者為後者之 3.37 倍。
+換言之，擴大校正區域雖可使模型涵蓋較大之工作空間，卻降低模型於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之準確度。
+因此，本研究取 $r_w = \SI{150}{\micro\meter}$，以兼顧參數之可靠性與模型之準確度；後文即採用 $r_w = \SI{150}{\micro\meter}$ 及上述校正點數下之參數。
+
+
+% 單參數模型之校正結果（使用者確認 2026-12-09）。資料：FEM_sim Flux/Maxwell data/long2016_hexapole_halfcut/.mat/
+%   calib_current_maxwell_axshN55_R150_single.mat（b_0.02，N_c = 55）。
+% [2026-12-09 使用者] 刪除單參數模型之 K̄̂_I（原式 eq:Kbar-single 與其後三段），比照參考論文僅呈現十八參數模型之 K̄̂_I：
+%   單參數 K̄̂_I 各行總和依層別偏離 0（下層 −0.168～−0.221、上層 +0.198～+0.221；十八參數 0.024～0.078），
+%   其上下層對角元素之差主要反映磁荷位置誤差，非實際磁通分配。
+%   「即各磁荷皆位於其所屬磁極尖端後方之磁極內部」改為座標軸上、尖端後方 370.84 µm 處（下層磁荷實際位於鋼件外，見後文）。
+% [2026-12-11 使用者] 刪除重複之校正結果（ℓ̂、ᴮĝ_I 已見於前段收斂檢查），僅保留 ℓ̂ 之物理意義；sph_0.6 約束版 N_c = 79：ℓ̂ = 897.22 µm，897.22 − 500 = 397.22 µm
+單參數模型之 $\ellhat$ 為工作空間中心至磁荷之距離，較工作空間設計尺寸 $\ell_o = \SI{500}{\micro\meter}$ 大 \SI{360.87}{\micro\meter}，
+即各磁荷皆位於其座標軸上、所屬磁極尖端後方 \SI{360.87}{\micro\meter} 處。
+
+% 十八參數模型之校正結果（使用者確認 2026-12-09）。資料：FEM_sim Flux/Maxwell data/long2016_hexapole_halfcut/.mat/
+%   calib_current_maxwell_axshN73_R150_eighteen.mat（b_0.02，N_c = 73）。
+%   全域座標系 x/y/z = Maxwell 全域座標（原點平移至工作空間中心，z 鉛直向上，x 指向 P1 方位），與圖 2.16（fig:charge-pos）、圖 2.15（fig:offset-dir）之軸相同（使用者指定，不加下標）；
+%   ᵍₐR = FEM_sim mt_constants 之 R_act 之轉置（R_act 之列為 x_a/y_a/z_a）。偏移量 = ℓ̂‖ê_i‖；
+%   徑向／切向：各磁極方位角 φ（P1 0°、P2 180°、P3 120°、P4 300°、P5 60°、P6 240°），徑向單位向量 [cosφ sinφ 0]ᵀ、
+%   切向 = 徑向逆時針轉 90° [−sinφ cosφ 0]ᵀ；表中數值由 .mat 原始值計算（scratch 驗算 2026-12-09）。
+%   沿軸距離 ℓ̂(1 + u_iᵀ ê_i)，平均 = ℓ̂ = 868.6556 µm（已驗算）；上層垂直於座標軸之偏移 3.46/2.74/1.27 µm（P2/P4/P5）。
+%   上層本體傾角 36.59° = mt_constants upper_incline（36.5895°）。
+%   磁荷間距 19.68 / 142.15 µm = 兩模型（N55 single / N73 eighteen）之 3-D 距離。
+%   K̄̂_I 寫於本小節末（eq:Kbar-eighteen，2026-12-09）；單參數模型之 K̄̂_I 不呈現。
+% [2026-12-11 使用者] 刪除重複之 ℓ̂、ᴮĝ_I；Ê 改為 sph_0.6 約束版 N_c = 49（calib_current_maxwell_sph06_0p01_fcons_axshN49_R150_eighteen.mat）。
+%   Rga·Ê（eq:RgaE）亦已改為 N_c = 49 之值（由 .mat 原始 e 計算，非由四捨五入之 Ê）。
+%   ℓ̂·Rga·Ê（eq:RgaE-um）亦已改為 N_c = 49 之值（ℓ̂ = 897.15 µm）。
+%   ⚠ 以下 P3 例題、表 tab:offset-components、圖 fig:offset-dir / fig:charge-pos 與 K̄̂_I 討論仍為 b_0.02（N_c = 73）之數值，待改。
+十八參數模型除 $\ellhat$ 與 $\BgIhat$ 外，另校正得正規化偏移矩陣
+\begin{equation}
+  \renewcommand{\arraystretch}{1}\setlength{\baselineskip}{\normalbaselineskip}%
+  \Ehat =
+  \begin{bmatrix}
+     0.0224 &  0.0260 & -0.1126 &  0.0043 &  0.0023 & -0.1158 \\
+    -0.1127 &  0.0009 &  0.0243 &  0.0290 &  0.0005 & -0.1149 \\
+     0.1115 & -0.0022 &  0.1144 & -0.0048 & -0.0162 & -0.0246
+  \end{bmatrix}
+  \label{eq:Ehat-eighteen}
+\end{equation}
+其中，$\Ehat$ 之第 $i$ 行為第 $i$ 個磁荷之正規化偏移向量 $\ehat_i$，其分量係以致動器座標系 $x_a$、$y_a$、$z_a$ 表示。
+
+由於致動器座標系之三軸皆與水平面傾斜，為便於觀察磁荷偏移與磁極幾何之關係，
+以下以全域座標系（global coordinate system）$x$、$y$、$z$ 表示各磁荷之偏移。
+全域座標系之原點位於工作空間中心，$z$ 軸鉛直向上，即垂直於承載樣本之蓋玻片；$x$ 軸位於水平面上，並指向 P1 之方位。
+由致動器座標系轉換至全域座標系之旋轉矩陣為
+\begin{equation}
+  \Rga =
+  \begin{bmatrix}
+     \dfrac{2}{\sqrt{6}}  & -\dfrac{1}{\sqrt{6}} & \dfrac{1}{\sqrt{6}} \\[2ex]
+     0                    &  \dfrac{1}{\sqrt{2}} & \dfrac{1}{\sqrt{2}} \\[2ex]
+    -\dfrac{1}{\sqrt{3}}  & -\dfrac{1}{\sqrt{3}} & \dfrac{1}{\sqrt{3}}
+  \end{bmatrix}
+  \label{eq:Rga}
+\end{equation}
+其中，$\Rga$ 之第一、二、三行分別為 $x_a$、$y_a$、$z_a$ 軸於全域座標系中之單位向量，
+三軸與水平面之夾角皆為 $\sin^{-1}(1/\sqrt{3}) = \SI{35.26}{\degree}$；
+以致動器座標系表示之任一向量左乘 $\Rga$，即轉換為以全域座標系表示之向量。
+將式~\eqref{eq:Ehat-eighteen} 左乘 $\Rga$，即得各磁荷於全域座標系中之正規化偏移：
+\begin{equation}
+  \renewcommand{\arraystretch}{1}\setlength{\baselineskip}{\normalbaselineskip}%
+  \Rga \, \Ehat =
+  \begin{bmatrix}
+     0.1098 &  0.0199 & -0.0551 & -0.0103 & -0.0050 & -0.0577 \\
+    -0.0009 & -0.0009 &  0.0981 &  0.0171 & -0.0111 & -0.0986 \\
+     0.1165 & -0.0168 &  0.1170 & -0.0220 & -0.0110 &  0.1190
+  \end{bmatrix}
+  \label{eq:RgaE}
+\end{equation}
+其第一、二、三列分別為各磁荷正規化偏移之 $x$、$y$、$z$ 分量。再乘以 $\ellhat$，即得各磁荷於全域座標系中之實際偏移：
+\begin{equation}
+  \renewcommand{\arraystretch}{1}\setlength{\baselineskip}{\normalbaselineskip}%
+  \ellhat \, \Rga \, \Ehat =
+  \begin{bmatrix}
+     94.50 &  17.15 & -47.45 &  -8.86 &  -4.28 & -49.63 \\
+     -0.75 &  -0.81 &  84.40 &  14.73 &  -9.60 & -84.90 \\
+    100.26 & -14.46 & 100.71 & -18.98 &  -9.44 & 102.47
+  \end{bmatrix} \; \si{\micro\meter}
+  \label{eq:RgaE-um}
+\end{equation}
+
+由於六個磁極於水平面上之方位各不相同，式~\eqref{eq:RgaE-um} 之 $x$、$y$ 分量無法直接比較各磁荷之水平偏移；
+僅 P1 與 P2 之方位恰沿 $x$ 軸，其餘磁極之水平偏移則同時分布於 $x$ 與 $y$ 分量中。
+為此，將各磁荷之偏移分解為徑向、切向與縱向三個互相垂直之分量，如圖~\ref{fig:offset-dir} 所示。
+其中，徑向分量為偏移於「由工作空間中心沿該磁極方位向外之水平單位向量」上之投影，正值表示遠離工作空間中心；
+切向分量為偏移於「將上述徑向單位向量於水平面上逆時針旋轉 \SI{90}{\degree} 所得之單位向量」上之投影；
+縱向分量即為偏移之 $z$ 分量。
+以方位角為 \SI{120}{\degree} 之 P3 為例，其徑向與切向單位向量分別為
+$[\, -1/2 \;\; \sqrt{3}/2 \;\; 0 \,]^{\mathrm{T}}$ 與 $[\, -\sqrt{3}/2 \;\; -1/2 \;\; 0 \,]^{\mathrm{T}}$，
+與其偏移 $[\, -47.45 \;\; 84.40 \;\; 100.71 \,]^{\mathrm{T}}$~\si{\micro\meter} 之內積即為徑向分量 \SI{96.82}{\micro\meter} 與切向分量 \SI{-1.11}{\micro\meter}。
+六個磁荷之結果列於表~\ref{tab:offset-components}。
+
+\begin{figure}[H]
+  \centering
+  % fig2-2-8_offset_dir_{top,side}.png（2175 x 2175 px @150 dpi = 1044 x 1044 bp；plot_scripts/Matlab/ch2-2/fig2_2_8_offset_directions.m）
+  %   墨跡（px）：top 185–2093 / side 74–2093（橫），兩者縱向 288–2105 → bp = px × 0.48；兩子圖等高，總寬 = \textwidth
+  %   [2026-12-13 使用者] 重畫：藍點改為 0.05 mm 資料單參數 ℓ̂ = 860.87 µm
+  %   藍點：沿 y_a 軸、距中心 870.72 µm（單參數 ℓ̂，b_0.02＋約束 N_c = 43；2026-12-12 重畫）
+  % [2026-12-09] 規則 3：前頁放不下而留白，整組等比縮為 SCALE/1000（scratchpad 二分搜尋）
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1817 / 3927 * 1000 / 1000 \relax}% SCALEMARK
+  \begin{subfigure}[b]{\dimexpr \subfigH * 1908 / 1817 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=88.8bp 33.6bp 39.4bp 138.2bp, clip]{ch3/ch3-2/fig2-2-8_offset_dir_top.png}
+    \caption{}
+    \label{fig:offset-dir-top}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{\dimexpr \subfigH * 2019 / 1817 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=35.5bp 33.6bp 39.4bp 138.2bp, clip]{ch3/ch3-2/fig2-2-8_offset_dir_side.png}
+    \caption{}
+    \label{fig:offset-dir-side}
+  \end{subfigure}
+  \caption{磁荷偏移之徑向、切向與縱向（以下層磁極 P3 為例）：(a) 上視圖；(b) 沿 P3 方位之鉛直截面。
+    其中，藍點為位於 $y_a$ 軸上之磁荷理想位置，(a) 中虛線為 P3 之方位、「+」為工作空間中心，(b) 中虛線為 $y_a$ 軸；切向垂直於 (b) 之截面。}
+  \label{fig:offset-dir}
+\end{figure}
+
+\begin{table}[H]
+  \centering
+  \caption{十八參數模型校正所得磁荷偏移之徑向、切向與縱向分量}
+  \label{tab:offset-components}
+  \renewcommand{\arraystretch}{1.4}%
+  \begin{tabular}{|c|c|c|c|c|c|}
+    \hline
+    % [2026-12-09] 單位改置第二列，使表寬不超出版心（原單列表頭超出 87.9 pt）
+    % [2026-12-09] 規則 3：表頭改兩列後放不進前頁而留白，以局部 \arraystretch 縮小列高使其放入
+    \multirow{2}{*}{磁極} & 方位角 & 徑向 & 切向 & 縱向 & 偏移量 \\
+      & (\si{\degree}) & (\si{\micro\meter}) & (\si{\micro\meter}) & (\si{\micro\meter}) & (\si{\micro\meter}) \\
+    \hline
+    % [2026-12-12 使用者] b_0.02＋磁通守恆約束、N_c = 55（calib_current_maxwell_fcons_axshN55_R150_eighteen.mat 原始值計算）
+    % [2026-12-13 使用者] 0.05 mm 資料、N_c = 55（calib_current_maxwell_sph1mm_0p05_fcons_axshN55_R150_eighteen.mat 原始值計算）
+    P1 & 0   & 94.50    & $-0.75$ & 100.26   & 137.77 \\ \hline
+    P2 & 180 & $-17.15$ & 0.81    & $-14.46$ & 22.45  \\ \hline
+    P3 & 120 & 96.82    & $-1.11$ & 100.71   & 139.70 \\ \hline
+    P4 & 300 & $-17.18$ & $-0.31$ & $-18.98$ & 25.60  \\ \hline
+    P5 & 60  & $-10.45$ & $-1.10$ & $-9.44$  & 14.12  \\ \hline
+    P6 & 240 & 98.34    & $-0.53$ & 102.47   & 142.03 \\ \hline
+  \end{tabular}
+\end{table}
+
+% [2026-12-11 使用者] 以下改為 sph_0.6 磁通守恆約束版（單參數 N_c = 79、十八參數 N_c = 49）之數值；
+%   4.61 = 134.36/29.10（取下界）；21.66 / 134.36 µm = 兩模型 P2 / P1 磁荷之 3-D 距離；6.20 = 134.36/21.66；5.76 µm = P2 垂直於 x_a 之偏移；
+%   刪除「下層三者相差 ≤ 4.79/1.39 µm」「上層徑向縱向皆為負」「沿軸距離與 ℓ̂ 比較」（新資料不成立）。
+由表~\ref{tab:offset-components} 可見，下層磁荷 P1、P3 與 P6 之偏移量為 \SI{137.77}{\micro\meter}、\SI{139.70}{\micro\meter} 與 \SI{142.03}{\micro\meter}，
+上層磁荷 P2、P4 與 P5 之偏移量則僅為 \SI{22.45}{\micro\meter}、\SI{25.60}{\micro\meter} 與 \SI{14.12}{\micro\meter}，
+下層磁荷之偏移量為上層磁荷之 5.38 倍以上。此差異與單參數模型對磁荷位置之限制有關。
+單參數模型令 $\evec = \vect{0}$，即將六個磁荷皆限制於其對應之座標軸上、距工作空間中心 $\ellhat$ 處；
+此限制僅於磁極本體沿其座標軸放置時，方能使磁荷位於磁極鋼件之內。
+
+圖~\ref{fig:charge-pos} 以通過 P1 與 P2 軸線之鉛直截面（$y = 0$）比較兩模型校正所得之磁荷位置，
+背景為對應磁極之線圈單獨通以電流時之有限元素模擬磁場，箭頭為磁場方向，顏色為 $\|\bvec\|$；
+由表~\ref{tab:offset-components} 可見，P1 與 P2 偏移之切向分量僅為 \SI{-0.75}{\micro\meter} 與 \SI{0.81}{\micro\meter}，故兩者之磁荷與此截面之距離皆不超過 \SI{0.81}{\micro\meter}。
+上層磁極之本體與水平面夾 \SI{36.59}{\degree}，與其對應之座標軸僅相差 \SI{1.33}{\degree}，座標軸大致通過其本體；
+由圖~\ref{fig:charge-pos}(a) 可見，P2 之單參數模型磁荷位於 $x_a$ 軸上之磁極鋼件內，十八參數模型之磁荷亦位於鋼件內，
+並相對於前者主要沿 $x_a$ 軸朝工作空間中心偏移，兩者相距 \SI{22.56}{\micro\meter}，其中垂直於 $x_a$ 軸之偏移量僅為 \SI{2.07}{\micro\meter}。
+
+下層磁極則不然。如第~\ref{sec:flux-hexapole-design}~小節所述，下層磁極須具有平整之上表面以承載蓋玻片，故其本體沿水平方向放置，
+而其對應之座標軸由尖端以 \SI{35.26}{\degree} 向下延伸，故座標軸於尖端後方即離開磁極本體。
+由圖~\ref{fig:charge-pos}(b) 可見，P1 之單參數模型磁荷位於 $x_a$ 軸上、磁極鋼件之外；
+磁荷係用以等效描述由磁極流出之磁通量，位於鋼件外之磁荷與此物理意義不符。
+十八參數模型之磁荷則位於磁極鋼件之下緣，與單參數模型之磁荷相距 \SI{137.76}{\micro\meter}，為上層 P2 兩模型磁荷距離的 6.11 倍；
+其周圍之磁場沿水平之本體指向尖端。
+
+\begin{figure}[H]
+  \centering
+  % fig2-2-6_charge_pos.png（4960 x 2175 px @150 dpi；plot_scripts/Matlab/ch2-2/fig2_2_6_charge_pos.m），於左右 panel 間空白處分割
+  % [2026-12-13 使用者] 重畫：背景 = 0.05 mm 資料（export\No gap\long_fei_sphere1mm_0p05\p<k>_y0.fld），磁荷 = 0.05 mm 資料 N_c = 43 / 55；墨跡與舊圖相同
+  % [2026-12-12 使用者] 重畫：背景 = b_0.02（export\No gap\y0_plane\p<k>_y0.fld），磁荷 = b_0.02＋約束 N_c = 43 / 55
+  %   墨跡（px）：左 72–2018、右（含色條）2185–4728、縱 255–2136 → bp = px × 0.48；兩子圖等高，總寬 = \textwidth
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1882 / 4491 \relax}
+  \begin{subfigure}[b]{\dimexpr \subfigH * 1947 / 1882 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=34.56bp 18.24bp 1411.68bp 122.4bp, clip]{ch3/ch3-2/fig2-2-6_charge_pos.png}
+    \caption{}
+    \label{fig:charge-pos-p2}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{\dimexpr \subfigH * 2544 / 1882 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=1048.8bp 18.24bp 110.88bp 122.4bp, clip]{ch3/ch3-2/fig2-2-6_charge_pos.png}
+    \caption{}
+    \label{fig:charge-pos-p1}
+  \end{subfigure}
+  \caption{兩模型校正所得之磁荷位置（$y = 0$ 截面）：(a) 上層磁極 P2 之磁荷 $q_{c_2}$；(b) 下層磁極 P1 之磁荷 $q_{c_1}$。
+    其中，藍點為單參數模型，紅點為十八參數模型，虛線為 $x_a$ 軸，背景箭頭為對應磁極之線圈單獨通以電流時之磁場方向，顏色為 $\|\bvec\|$。}
+  \label{fig:charge-pos}
+\end{figure}
+
+由表~\ref{tab:offset-components} 可見，各磁荷切向分量之絕對值皆明顯小於其徑向與縱向分量，
+即上、下層磁荷之偏移皆以徑向與縱向分量為主，兩層之差異在於偏移量之大小。
+其中，下層三個磁荷之徑向與縱向分量皆為正值，即沿其磁極方位朝外上方偏移，亦即由座標軸移向其上方之水平本體；
+上層三個磁荷之徑向與縱向分量則皆為負值，即朝工作空間中心且向下偏移，與上層座標軸由磁極指向工作空間中心之方向一致。
+
+綜合上述結果，十八參數模型之偏移參數，主要修正單參數模型將磁荷限制於座標軸上之假設：
+對於本體近乎沿座標軸放置之上層磁極，此假設下之磁荷已位於鋼件內，故其偏移量介於 \SI{14.12}{\micro\meter} 至 \SI{25.60}{\micro\meter}；
+對於本體沿水平方向放置之下層磁極，此假設使磁荷位於鋼件之外，十八參數模型遂將其朝外上方移回鋼件內，
+故其偏移量介於 \SI{137.77}{\micro\meter} 至 \SI{142.03}{\micro\meter}。
+
+% 十八參數模型之 K̄̂_I（使用者確認 2026-12-09）。資料：calib_current_maxwell_axshN73_R150_eighteen.mat 之 KI_bar（P1–P6 順序；
+%   與參考論文 CalibrationPerformanceMeasure_rewrite.pdf 式 (17) 逐位相同）。
+%   對角 0.833–0.851；min(對角 / 該行 max|非對角|) = 4.0357；非對角兩組：另一層方位差 60° 者 −0.209～−0.191、
+%   同層與相對磁極者 −0.141～−0.123；−(非對角和)/對角 = 97.13/93.89/96.67/91.67/90.86/96.51 %（P1–P6），最小 90.8 %。
+%   不寫參考論文「對角元素依上下層分兩組」（P3 0.844 > P2 0.838，數據不支持）。
+% [2026-12-11 使用者] K̄̂_I 改為 sph_0.6 磁通守恆約束版 N_c = 49（calib_current_maxwell_sph06_0p01_fcons_axshN49_R150_eighteen.mat 之 KI_bar）；
+此外，十八參數模型校正所得之正規化磁通分配矩陣為
+\begin{equation}
+  \renewcommand{\arraystretch}{1}\setlength{\baselineskip}{\normalbaselineskip}%
+  \Kbarhat =
+  \begin{bmatrix}
+     0.833 & -0.146 & -0.139 & -0.200 & -0.206 & -0.135 \\
+    -0.144 &  0.815 & -0.208 & -0.127 & -0.135 & -0.211 \\
+    -0.138 & -0.209 &  0.840 & -0.151 & -0.208 & -0.139 \\
+    -0.201 & -0.128 & -0.138 &  0.808 & -0.131 & -0.206 \\
+    -0.210 & -0.126 & -0.215 & -0.126 &  0.829 & -0.147 \\
+    -0.141 & -0.207 & -0.140 & -0.204 & -0.149 &  0.839
+  \end{bmatrix}
+  \label{eq:Kbar-eighteen}
+\end{equation}
+其中，$\Kbarhat$ 之第 $j$ 行為僅第 $j$ 個磁極之線圈通以電流時，通過各磁極之正規化磁通量。
+對角元素為正，表示受激發磁極之磁通量自其尖端流出；非對角元素為負，表示磁通量經工作空間流入其餘磁極之尖端。
+
+% [2026-12-11 使用者] sph_0.6 約束版 N_c = 49：對角 0.833–0.983；min(對角 / 該行 max|非對角|) = 3.4708；
+%   非對角兩組：另一層方位差 60° 者 −0.259～−0.189（12 個）、同層與相對磁極者 −0.177～−0.122（18 個）；P1 例取第 1 行。
+%   刪除「各行總和應為 0 … 90.8 % … 近似滿足」及「且近似滿足磁通守恆」（約束版各行總和恆為 0，屬施加之條件，非校正結果；使用者指定不於內文提及）。
+$\Kbarhat$ 之對角元素介於 0.808 至 0.840，且為該行任一非對角元素大小之 3.90 倍以上，即受激發磁極之磁通量集中自其本身流出。
+依第~\ref{sec:flux-multicharge}~小節，若各磁極完全相同且對稱配置，受激發磁極之磁通量將均分至其餘五個磁極；
+然而，本研究之六極電磁致動器中，上、下層磁極分別為圓柱尖錐磁極與半圓柱尖錐磁極，
+其本體與水平面之夾角亦分別為 \SI{36.59}{\degree} 與 \SI{0}{\degree}，並不滿足此條件，
+故校正所得之非對角元素並不均等，於各行中皆分為兩組：
+受激發磁極流入另一層中與其方位角相差 \SI{60}{\degree} 之兩個磁極者，介於 $-0.215$ 至 $-0.200$；
+流入同層之兩個磁極及其相對磁極者，介於 $-0.151$ 至 $-0.126$。
+以 P1 為例，其方位角為 \SI{0}{\degree}，流入上層 P4 與 P5（方位角 \SI{300}{\degree} 與 \SI{60}{\degree}）之元素為 $-0.201$ 與 $-0.210$，
+流入下層 P3、P6 及相對磁極 P2 之元素則為 $-0.138$、$-0.141$ 與 $-0.144$。
+
+綜上所述，十八參數模型所得之 $\Kbarhat$ 呈現主對角優勢；
+其受激發磁極之磁通量主要流入另一層中方位角相鄰之兩個磁極，與理想之均分情形不同。
+
+% [2026-12-11 使用者] 模型誤差直方圖與 NMAE（置於 K̄̂_I 討論之後，使用者指定）：評估資料 = sph_0.6（maxwell_sph06_0p01）R ≤ 150 µm 內全部匯出點（使用者指定稱「節點」）14090 個 × 6 組激發；
+%   模型 = 約束版 N_c = 79 / 49 之 .mat（ℓ̂、ê、G 原值，不重新校正）；NMAE 與 FEM_sim solve_current.m 定義相同，與 .mat 之 NMAE 一致。
+%   2.935 / 0.743 = 3.950；十八參數最大誤差 0.2893 mT < 單參數平均 0.3025 mT。圖：plot_scripts/Matlab/ch3-2/fig3_2_4_err_hist.m。
+為檢驗兩模型於校正點以外之描述能力，以半徑 $r_w = \SI{150}{\micro\meter}$ 之球形區域內全部之有限元素模擬節點評估校正後之模型。
+此區域內共有 1771 個節點；評估時不重新校正，直接以前述校正所得之 $\ellhat$、$\ehat$ 與 $\BHIhat$ 預測各節點於六組線圈電流下之磁場。
+如前所述，第 $i$ 個節點於第 $j$ 組線圈電流下之模型誤差即為
+\begin{equation}
+  \left\| \vect{b}_{ij} - \bvec(\vect{p}_i, \vect{I}_j; \ellhat, \ehat) \right\|
+  \label{eq:model-error}
+\end{equation}
+即有限元素模擬所得之磁場與模型預測之磁場之差之大小。並以正規化平均絕對誤差（normalized mean absolute error, NMAE）評估整體之誤差：
+\begin{equation}
+  \mathrm{NMAE} = \frac{\displaystyle \sum_{j=1}^{N_I} \sum_{i=1}^{N_p} \left\| \vect{b}_{ij} - \bvec(\vect{p}_i, \vect{I}_j; \ellhat, \ehat) \right\|}
+                       {\displaystyle \sum_{j=1}^{N_I} \sum_{i=1}^{N_p} \left\| \vect{b}_{ij} \right\|} \times 100\%
+  \label{eq:nmae}
+\end{equation}
+其中，$N_p$ 為評估節點數，$i = 1, 2, \ldots, N_p$。
+
+% [2026-12-11 使用者] 平均值 / 標準差（MATLAB std）：單參數 0.3025 / 0.1617、十八參數 0.0765 / 0.0408 mT；0.3025/0.0765 = 3.95、0.1617/0.0408 = 3.96
+圖~\ref{fig:err-hist} 為兩模型之模型誤差分布，其中每一模型皆含 1771 個節點於六組線圈電流下之 10626 個模型誤差。
+單參數模型之 NMAE 為 \SI{2.746}{\percent}，模型誤差之平均值與標準差分別為 \SI{0.2839}{\milli\tesla} 與 \SI{0.1580}{\milli\tesla}，最大值為 \SI{0.9502}{\milli\tesla}；
+十八參數模型之 NMAE 為 \SI{0.374}{\percent}，模型誤差之平均值與標準差分別為 \SI{0.0386}{\milli\tesla} 與 \SI{0.0199}{\milli\tesla}，最大值為 \SI{0.1235}{\milli\tesla}。
+單參數模型模型誤差之平均值與標準差，分別為十八參數模型之 7.35 倍與 7.94 倍，
+即十八參數模型之模型誤差不僅平均值較小，其分散程度亦較小。
+故納入磁荷之偏移後，模型對球形區域內磁場之描述更為準確。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-2-4_err_hist.png}
+  \caption{兩模型於 $r_w = \SI{150}{\micro\meter}$ 內之模型誤差分布。其中，藍色為單參數模型，紅色為十八參數模型。}
+  \label{fig:err-hist}
+\end{figure}
+
+\subsection{基於霍爾電壓之多磁荷模型之校正}
+\label{sec:flux-voltage-calib}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節由有限元素模擬結果求得各霍爾感測器之電壓，並依第 3.2.3 小節之方法重新校正，求得電壓磁場矩陣，再由其分離出致動增益與正規化量測矩陣，完成基於霍爾電壓之多磁荷模型之校正；第 3.2.5 小節即探討量測雜訊對校正結果之影響。
+% [2026-12-11 使用者確認] 開頭：ᴮH_V 中文「電壓磁場矩陣」（比照 ᴮH_I 電流磁場矩陣），英文 sensor-voltage-flux-density matrix；
+%   FEM 為線性材料、無法呈現遲滯改善一事暫不寫（使用者先前指定）。
+% [2026-12-12 使用者確認] 校正程序逐段比照第 3.2.3 小節（I→v、F→V、ᴮH_I→ᴮH_V、K̄_I→M̄、ĥ_11→m̂_11）；校正點之選取改引用式 (3.12)(3.13)，成本函數推導照抄（新式號）
+第~\ref{sec:flux-calib}~小節介紹完基於電流之多磁荷模型之校正，本小節接著校正第~\ref{sec:flux-voltage}~小節所建立之基於霍爾電壓之多磁荷模型。
+式~\eqref{eq:multi-charge-voltage} 中之模型參數包含幾何參數 $\ell$ 與 $\evec$，以及致動增益 $\BgV$ 與正規化量測矩陣 $\Mbar$。
+由於 $\BgV$ 與 $\Mbar$ 皆與位置無關，且於式中以乘積之形式出現，故將兩者合併，
+定義 $6 \times 6$ 之電壓磁場矩陣（sensor-voltage-flux-density matrix）：
+\begin{equation}
+  \BHV = \BgV \, \Mbar
+  \label{eq:BHV}
+\end{equation}
+則式~\eqref{eq:multi-charge-voltage} 可改寫為
+\begin{equation}
+  \bvec(\pvec, \vvec; \ell, \evec) = \Smat(\pbar, \evec) \, \BHV \, \vvec
+  \label{eq:model-BHV}
+\end{equation}
+由式~\eqref{eq:model-BHV} 可知，$\BHV$ 僅以一次方與 $\Smat(\pbar, \evec)$ 及 $\vvec$ 相乘，故磁場對 $\BHV$ 為線性；
+幾何參數 $\ell$ 與 $\evec$ 則經由正規化位置 $\pbar = \pvec/\ell$ 與磁荷位置 $\vect{u}_i + \vect{e}_i$，
+同時出現於空間分布向量之分子與分母中，故磁場對 $\ell$ 與 $\evec$ 為非線性。
+
+校正所需之資料，除工作空間內之磁場外，尚須各組線圈電流下六個霍爾感測器之電壓。
+感測器電壓係由有限元素模擬所得之磁場，於各感測器之感測面上計算而得。
+以下先說明感測器之配置，再說明模型之校正。
+
+% 3.2.4 感測器配置（使用者確認 2026-12-12）：d 數值暫不寫；h = 感測器封裝表面至感測面之距離 0.41 mm（依感測器規格）；
+%   綠色 = 感測區（非整個感測器）；n̂_k 指向遠離磁極；電壓計算不另述，引式 (2.29)。
+%   [待解] 模擬於感測區中間厚度（距錐面 0.46 mm）取平均，與 h = 0.41 mm 不一致；霍爾效應段待補引用。
+霍爾感測器之配置如圖~\ref{fig:sensor-geom} 所示，圖中為通過 P1 與 P2 極軸之 $y = 0$ 截面。
+各感測器配置於所屬磁極尖端附近之錐面外側：下層磁極 P1、P3 與 P6 之感測器位於錐面下方，上層磁極 P2、P4 與 P5 之感測器位於錐面上方。
+
+感測器之位置以 $d$ 與 $h$ 描述。
+$d$ 為自磁極尖端沿錐面至感測器貼附點之距離；$h$ 為感測器封裝表面至其內部感測面之距離，依據感測器之規格，$h = \SI{0.41}{\milli\meter}$。
+圖中綠色矩形僅表示感測區，其直徑為 \SI{0.30}{\milli\meter}、厚度為 \SI{0.10}{\milli\meter}，感測面與錐面平行。
+
+霍爾感測器係以霍爾效應（Hall effect）量測磁場：電流通過薄片狀之半導體元件時，若有磁場穿過元件，載子受勞倫茲力（Lorentz force）作用而偏向一側，於垂直電流之方向產生電位差，即霍爾電壓。
+霍爾電壓僅正比於垂直元件平面之磁場分量，且隨該分量反向而變號；因此，於同一磁場中，感測器翻面配置時，其電壓之正負號亦隨之相反。
+模型中以感測面之單位法向量 $\nhat_k$ 表示第 $k$ 個感測器之朝向，本研究將其定義為指向遠離磁極之方向，如圖中紅色箭頭所示；磁場自磁極表面向外離開時，感測器電壓為正。
+各感測器之電壓即依式~\eqref{eq:hall-voltage}，由感測面上沿 $\nhat_k$ 之磁場分量之平均值乘以靈敏度 $\sH$ 求得。
+
+\begin{figure}[H]
+  \centering
+  % fig3-2-5_sensor_{p1,p2}.png（2175 x 2175 px @150 dpi；plot_scripts/Matlab/ch3-2/fig3_2_5_sensor_geom.m）
+  %   墨跡（px）：P1 x 100–2070、P2 x 142–2072、縱 239–2076 → bp = px × 0.48；兩子圖等高，總寬 = \textwidth，間距 3.3 mm
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1838 / 3904 \relax}
+  \begin{subfigure}[b]{\dimexpr \subfigH * 1971 / 1838 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=48bp 47.04bp 49.92bp 114.72bp, clip]{ch3/ch3-2/fig3-2-5_sensor_p1.png}
+    \caption{}
+    \label{fig:sensor-geom-p1}
+  \end{subfigure}%
+  \hspace{3.3mm}%
+  \begin{subfigure}[b]{\dimexpr \subfigH * 1931 / 1838 \relax}
+    \centering
+    \includegraphics[height=\subfigH, trim=68.16bp 47.04bp 48.96bp 114.72bp, clip]{ch3/ch3-2/fig3-2-5_sensor_p2.png}
+    \caption{}
+    \label{fig:sensor-geom-p2}
+  \end{subfigure}
+  \caption{霍爾感測器之配置（$y = 0$ 截面）：(a) 下層磁極 P1；(b) 上層磁極 P2。
+    其中，藍線為 $d$，橘線為 $h$，綠色矩形為感測區，紅色箭頭為感測面之單位法向量 $\nhat_k$，「+」為工作空間中心。}
+  \label{fig:sensor-geom}
+\end{figure}
+
+模型校正之目的，即由工作空間內已知之磁場與感測器電壓，求得式~\eqref{eq:model-BHV} 中之模型參數。
+本研究以有限元素模擬所得之磁場，以及由其計算而得之感測器電壓作為校正資料：
+於工作空間內選取 $N_c$ 個校正點 $\vect{p}_i$（$i = 1, 2, \ldots, N_c$），並依序施加 $N_I$ 組線圈電流 $\vect{I}_j$（$j = 1, 2, \ldots, N_I$），
+取得各校正點於各組線圈電流下之磁場 $\vect{b}_{ij}$，以及各組線圈電流下六個感測器之電壓 $\vect{v}_j = [\, v_{1j} \;\; v_{2j} \;\; \cdots \;\; v_{6j} \,]^{\mathrm{T}}$，
+其中 $v_{kj}$ 為第 $j$ 組線圈電流下第 $k$ 個感測器之電壓。對於每一組校正點與線圈電流，模型之預測應滿足
+\begin{equation}
+  \vect{b}_{ij} \approx \Smat\!\left( \vect{p}_i/\ellhat, \ehat \right) \BHVhat \, \vect{v}_j
+  \label{eq:calib-pred-v}
+\end{equation}
+其中，$\ellhat$、$\ehat$ 與 $\BHVhat$ 為待校正之參數。
+依參數於模型中之特性，校正分兩部分進行：18 個幾何參數 $\ellhat$ 與 $\ehat$ 以非線性最小化求得；
+$\BHVhat$ 則於幾何參數確定後以解析之方式求得，再由 $\BHVhat$ 分離出致動增益 $\BgVhat$ 與正規化量測矩陣 $\Mbarhat$。
+其程序依序為校正點之選取、成本函數之建立、幾何參數之求解，以及致動增益與正規化量測矩陣之計算，分述如下。
+
+首先選取校正點。校正點之選取方式與第~\ref{sec:flux-calib}~小節相同，
+依式~\eqref{eq:calib-points} 於以工作空間中心為球心、半徑 $r_w$ 之球形區域內沿致動器座標系之三軸均勻分布，其總數 $N_c$ 如式~\eqref{eq:Nc}。
+
+接著建立成本函數。令 $\etavec_j = \BHVhat \, \vect{v}_j$ 為第 $j$ 組線圈電流所對應之 $6 \times 1$ 向量，
+並以 $\Smat_i = \Smat(\vect{p}_i/\ellhat, \ehat)$ 表示第 $i$ 個校正點之空間分布矩陣，則式~\eqref{eq:calib-pred-v} 可寫為 $\vect{b}_{ij} \approx \Smat_i \, \etavec_j$。
+定義第 $i$ 個校正點於第 $j$ 組線圈電流下之殘差為
+\begin{equation}
+  \gvect{\varepsilon}_{ij} = \vect{b}_{ij} - \Smat_i \, \etavec_j
+  \label{eq:residual-v}
+\end{equation}
+首先考慮第 $j$ 組線圈電流，以各校正點之殘差平方和定義其成本函數：
+\begin{equation}
+  J_j(\ellhat, \ehat, \etavec_j) = \sum_{i=1}^{N_c} \|\gvect{\varepsilon}_{ij}\|^{2}
+  = \sum_{i=1}^{N_c} \|\vect{b}_{ij} - \Smat_i \, \etavec_j\|^{2}
+  \label{eq:cost-j-v}
+\end{equation}
+由於殘差 $\gvect{\varepsilon}_{ij}$ 對 $\etavec_j$ 為線性，$J_j$ 為 $\etavec_j$ 之二次函數。
+故對於給定之 $\ellhat$ 與 $\ehat$，令 $\partial J_j/\partial \etavec_j = \vect{0}$，可得
+\begin{equation*}
+  \left( \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \Smat_i \right) \etavec_j = \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \, \vect{b}_{ij}
+\end{equation*}
+定義 $6 \times 6$ 之空間分布權重矩陣（spatial-distribution weighting matrix）
+\begin{equation}
+  \Wmat(\ellhat, \ehat) = \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \Smat_i
+  \label{eq:W-v}
+\end{equation}
+以及磁場於空間分布基底上之投影 $\btilde_{ij} = \Smat_i^{\mathrm{T}} \vect{b}_{ij}$（$6 \times 1$），則當 $\Wmat$ 可逆時，$\etavec_j$ 之唯一解為
+\begin{equation}
+  \etavec_j = \Wmat^{-1} \sum_{i=1}^{N_c} \btilde_{ij}
+  \label{eq:eta-v}
+\end{equation}
+將式~\eqref{eq:eta-v} 代回式~\eqref{eq:cost-j-v}，第 $j$ 組線圈電流之成本函數即化簡為
+\begin{equation}
+  J_j(\ellhat, \ehat) = \sum_{i=1}^{N_c} \|\vect{b}_{ij}\|^{2}
+  - \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)^{\mathrm{T}} \Wmat^{-1} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)
+  \label{eq:cost-j-reduced-v}
+\end{equation}
+由於各組線圈電流之 $\etavec_j$ 彼此獨立，將所有線圈電流之成本函數加總，即得僅含 $\ellhat$ 與 $\ehat$ 之成本函數：
+\begin{equation}
+  J(\ellhat, \ehat) = \sum_{j=1}^{N_I} J_j(\ellhat, \ehat)
+  = \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \|\vect{b}_{ij}\|^{2}
+  - \sum_{j=1}^{N_I} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)^{\mathrm{T}} \Wmat^{-1} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)
+  \label{eq:cost-total-v}
+\end{equation}
+式~\eqref{eq:cost-total-v} 之第一項與 $\ellhat$ 及 $\ehat$ 無關，故使 $J$ 最小即等同於使第二項最大。
+
+隨後求解幾何參數。式~\eqref{eq:cost-total-v} 之成本函數 $J(\ellhat, \ehat)$ 僅含 $\ellhat$ 與 $\ehat$ 共 18 個幾何參數，且對其為非線性，
+故以數值最佳化方法求得使 $J$ 最小之 $\ellhat$ 與 $\ehat$。
+
+求得 $\ellhat$ 與 $\ehat$ 後，各校正點之空間分布矩陣 $\Smat_i$ 隨之確定，空間分布權重矩陣 $\Wmat$ 與投影 $\btilde_{ij}$ 亦皆為已知。
+將其代回式~\eqref{eq:eta-v}，即得各組線圈電流所對應之 $\etavec_j$。
+由 $\etavec_j$ 之定義 $\etavec_j = \BHVhat \, \vect{v}_j$ 可知，$\etavec_j$ 對 $\BHVhat$ 為線性。
+故於幾何參數確定後，校正之目標即為由已知之 $\etavec_j$ 與 $\vect{v}_j$ 求得電壓磁場矩陣 $\BHVhat$。
+
+$\BHVhat$ 為 $6 \times 6$ 之矩陣，共含 36 個未知元素；每組感測器電壓經 $\etavec_j = \BHVhat \, \vect{v}_j$ 僅提供 6 個線性方程式，
+故至少須施加 6 組線圈電流，且其所對應之感測器電壓須線性獨立。
+本研究取 $N_I = 6$，並將六組線圈電流下之感測器電壓及其所對應之 $\etavec_j$ 依序並排為
+\begin{equation}
+  \Vmat = \left[\, \vect{v}_1 \;\; \vect{v}_2 \;\; \cdots \;\; \vect{v}_6 \,\right], \qquad
+  \Thetamat = \left[\, \etavec_1 \;\; \etavec_2 \;\; \cdots \;\; \etavec_6 \,\right]
+  \label{eq:V-Theta}
+\end{equation}
+其中，$\Vmat$ 為 $6 \times 6$ 之感測器電壓矩陣（combined voltage matrix），其第 $j$ 行為第 $j$ 組線圈電流下之感測器電壓；
+$\Thetamat$ 為 $6 \times 6$ 之矩陣，其第 $j$ 行為第 $j$ 組線圈電流所對應之 $\etavec_j$。則六組線圈電流之關係可合寫為
+\begin{equation}
+  \Thetamat = \BHVhat \, \Vmat
+  \label{eq:Theta-HV}
+\end{equation}
+當六組線圈電流下之感測器電壓彼此線性獨立時，$\Vmat$ 之秩為 6，為可逆矩陣，故電壓磁場矩陣之唯一解為
+\begin{equation}
+  \BHVhat = \Thetamat \, \Vmat^{-1}
+  \label{eq:BHVhat}
+\end{equation}
+
+% [2026-12-13 使用者] ᴮĤ_V 之第一個對角元素改記 ĥ_11（原 m̂_11）
+最後計算致動增益與正規化量測矩陣。依式~\eqref{eq:BHV}，電壓磁場矩陣可表示為 $\BHVhat = \BgVhat \, \Mbarhat$；
+又依式~\eqref{eq:Mbar} 之正規化，$\Mbar$ 之第一個對角元素之大小固定為 $5/6$，
+故 $\BHVhat$ 之第一個對角元素 $\hat{h}_{11}$ 之大小即等於 $(5/6) \BgVhat$。
+據此，可由 $\BHVhat$ 分離出致動增益與正規化量測矩陣：
+\begin{equation}
+  \BgVhat = \left( \frac{6}{5} \right) |\hat{h}_{11}|, \qquad
+  \Mbarhat = \left( \frac{5}{6\,|\hat{h}_{11}|} \right) \BHVhat
+  \label{eq:gV-Mbar-hat}
+\end{equation}
+其中，$\hat{h}_{11}$ 為 $\BHVhat$ 之第一個對角元素。
+$\BgVhat$ 決定磁場之整體大小，$\Mbarhat$ 描述六個感測器電壓與各磁極磁通量之關係。
+將 $\ellhat$、$\ehat$、$\BgVhat$ 與 $\Mbarhat$ 代入式~\eqref{eq:multi-charge-voltage}，
+即得校正後之多磁荷模型 $\bvec(\pvec, \vvec; \ellhat, \ehat) = \BgVhat \, \Smat(\pbar, \ehat) \, \Mbarhat \, \vvec$。
+
+% [2026-12-13 使用者確認] 結果段架構：r_w = 150 µm、十八參數、N_c = 55 → d = 3 mm：V 與參數 → d = 5 mm：V 與參數 → 幾何參數與 d 無關
+以下依上述之方法校正基於霍爾電壓之多磁荷模型。
+依第~\ref{sec:flux-calib}~小節之討論，校正點所在球形區域之半徑取 $r_w = \SI{150}{\micro\meter}$。
+又由圖~\ref{fig:err-hist} 之模型誤差分布可知，十八參數模型對球形區域內磁場之描述較單參數模型準確，故本小節僅校正十八參數模型。
+校正點數之決定方式與第~\ref{sec:flux-calib}~小節相同：
+由於式~\eqref{eq:cost-total-v} 之成本函數與式~\eqref{eq:cost-total} 相同，僅由校正點之磁場 $\vect{b}_{ij}$ 與空間分布矩陣 $\Smat_i$ 決定，不含感測器電壓 $\vect{v}_j$，
+故依式~\eqref{eq:calib-rmse} 所得之 RMSE 隨 $N_c$ 之變化即如圖~\ref{fig:calib-rmse} 所示，依式~\eqref{eq:calib-nc-rule} 所決定之校正點數亦為 $N_c = 55$。
+為探討感測器之配置位置對校正結果之影響，以下將感測器分別配置於 $d = \SI{3}{\milli\meter}$ 與 $d = \SI{5}{\milli\meter}$，比較兩者之校正結果。
+
+% [2026-12-13 使用者確認] 第 ② 段 d = 3 mm：V = sens_conv_sph1mm_0p05.mat（逐元素中心面取樣收斂值）；
+%   校正 = calib_voltage_maxwell_sph1mm_0p05_fcons_axshN55_soff3mm_R150_eighteen.mat；距離（尖端至感測區底面中心）相對磁極 3.990 / 4.012 mm、其餘 3.437–3.652 mm
+%   圖 fig3-2-11_sensor_field.png（plot_scripts/Matlab/ch3-2/fig3_2_11_sensor_field.m；資料 p<k>_y0_wide.fld，移除 P1 尖端離群節點 2840.99 mT）
+首先將感測器配置於 $d = \SI{3}{\milli\meter}$。
+圖~\ref{fig:sensor-field} 為僅 P2 與僅 P1 之線圈通以電流時，通過 P1 與 P2 極軸之 $y = 0$ 截面上之磁場。
+受激發磁極之磁通量自其尖端與錐面流出，於其感測器處之磁場方向與 $\nhat_k$ 同向；
+未受激發之磁極則有磁通量流入，其感測器處之磁場方向與 $\nhat_k$ 反向。
+
+\begin{figure}[H]
+  \centering
+  % fig3-2-11_sensor_field.png 5170 x 2370 px @150 dpi, ink x 100-4748, y 255-2351 -> trimmed to the ink (bp = px x 0.48)
+  \includegraphics[width=\dimexpr \textwidth * 1000 / 1000 \relax, trim=48bp 8.64bp 202.08bp 122.4bp, clip]{ch3/ch3-2/fig3-2-11_sensor_field.png}% SCALEMARK318
+  \caption{感測器配置於 $d = \SI{3}{\milli\meter}$ 時之磁場（$y = 0$ 截面）：(a) 僅 P2 之線圈通以電流；(b) 僅 P1 之線圈通以電流。
+    其中，綠色矩形為感測區，紅色箭頭為感測面之單位法向量 $\nhat_k$，箭頭顏色為磁場大小。}
+  \label{fig:sensor-field}
+\end{figure}
+
+依序施加六組線圈電流，即第 $j$ 組線圈電流僅於第 $j$ 個磁極之線圈通以電流，所得之感測器電壓矩陣為
+\begin{equation}
+  \Vmat =
+  \begin{bmatrix}
+     1399.75 &   -44.25 &  -299.16 &  -243.45 &  -243.87 &  -297.28 \\
+      -49.68 &  1589.24 &  -227.09 &  -514.78 &  -515.97 &  -227.27 \\
+     -299.53 &  -245.00 &  1399.32 &   -46.14 &  -244.56 &  -299.99 \\
+     -225.17 &  -513.73 &   -48.28 &  1589.93 &  -513.07 &  -227.15 \\
+     -226.09 &  -513.84 &  -227.98 &  -514.08 &  1590.88 &   -47.45 \\
+     -299.71 &  -244.30 &  -298.41 &  -244.47 &   -45.53 &  1398.61
+  \end{bmatrix} \ (\si{\milli\volt})
+  \label{eq:V-d3}
+\end{equation}
+其中，$\Vmat$ 之第 $j$ 行為僅第 $j$ 個磁極之線圈通以電流時六個感測器之電壓。
+與圖~\ref{fig:sensor-field} 一致，$\Vmat$ 之對角元素皆為正，非對角元素皆為負。
+對角元素中，下層磁極 P1、P3 與 P6 介於 \SI{1398.61}{\milli\volt} 至 \SI{1399.75}{\milli\volt}，上層磁極 P2、P4 與 P5 介於 \SI{1589.24}{\milli\volt} 至 \SI{1590.88}{\milli\volt}。
+非對角元素中，各行大小最小者皆為受激發磁極之相對磁極，介於 \SI{-49.68}{\milli\volt} 至 \SI{-44.25}{\milli\volt}，其大小僅為該行對角元素之 \SI{2.78}{\percent} 至 \SI{3.55}{\percent}；
+其餘四個磁極之感測器電壓，於下層磁極受激發時介於 \SI{-299.99}{\milli\volt} 至 \SI{-225.17}{\milli\volt}，於上層磁極受激發時介於 \SI{-515.97}{\milli\volt} 至 \SI{-243.45}{\milli\volt}。
+值得注意的是，自受激發磁極之尖端至各感測器感測區底面中心之直線距離，至其自身之感測器為 \SI{3.039}{\milli\meter}，至相對磁極之感測器為 \SI{3.990}{\milli\meter} 至 \SI{4.012}{\milli\meter}，至其餘四個感測器則介於 \SI{3.437}{\milli\meter} 至 \SI{3.652}{\milli\meter}；相對磁極之感測面距受激發磁極之尖端最遠，故其所量得之電壓大小最小。
+
+以式~\eqref{eq:V-d3} 之 $\Vmat$ 依式~\eqref{eq:BHVhat} 與式~\eqref{eq:gV-Mbar-hat} 校正，所得之特徵長度 $\ellhat = \SI{860.76}{\micro\meter}$，
+致動增益 $\BgVhat = \SI[per-mode=symbol]{5.799e-3}{\milli\tesla\per\milli\volt}$，正規化量測矩陣為
+\begin{equation}
+  \Mbarhat =
+  \begin{bmatrix}
+     0.833 & -0.532 & -0.239 & -0.479 & -0.485 & -0.235 \\
+    -0.137 &  1.053 & -0.120 &  0.217 &  0.210 & -0.122 \\
+    -0.249 & -0.506 &  0.828 & -0.557 & -0.505 & -0.251 \\
+    -0.098 &  0.231 & -0.116 &  1.061 &  0.228 & -0.103 \\
+    -0.100 &  0.253 & -0.104 &  0.253 &  1.100 & -0.119 \\
+    -0.249 & -0.497 & -0.250 & -0.495 & -0.548 &  0.831
+  \end{bmatrix}
+  \label{eq:Mbar-d3}
+\end{equation}
+其中，$\Mbarhat$ 之第 $k$ 列第 $j$ 行元素為第 $j$ 個感測器電壓對第 $k$ 個磁極正規化磁通量之係數，其第一個對角元素依式~\eqref{eq:gV-Mbar-hat} 之正規化固定為 $5/6$。
+$\Mbarhat$ 之非對角元素皆不為零，即各磁極之磁通量須由六個感測器之電壓共同求得。
+對角元素中，下層磁極介於 0.828 至 0.833，上層磁極介於 1.053 至 1.100。
+值得注意的是，非對角元素中僅上層感測器所對應之第 2、4、5 行含有正值，且正值皆位於上層磁極所對應之列，介於 0.210 至 0.253；
+其餘非對角元素皆為負，介於 $-0.557$ 至 $-0.098$。
+以 P2 為例，其磁通量為六個感測器電壓之線性組合，其中 P2、P4 與 P5 之感測器電壓之係數為正，分別為 1.053、0.217 與 0.210，下層 P1、P3 與 P6 之係數則為負。
+對照式~\eqref{eq:V-d3}，上層磁極受激發時，同層兩個感測器之電壓大小為對角元素之 \SI{32.25}{\percent} 至 \SI{32.43}{\percent}，高於下層之 \SI{21.26}{\percent} 至 \SI{21.45}{\percent}；
+$\Mbarhat$ 之正值即僅出現於同層感測器電壓較大之上層。
+由於 $\Mbarhat$ 係由 $\Thetamat$ 與 $\Vmat^{-1}$ 相乘而得，此正值為矩陣運算之結果。
+
+% [2026-12-13 使用者確認] 第 ③ 段 d = 5 mm：V = sens_conv_sph1mm_0p05.mat；校正 = calib_voltage_maxwell_sph1mm_0p05_fcons_axshN55_soff5mm_R150_eighteen.mat；
+%   距離（尖端至感測區底面中心之直線距離）5.026 / 5.982–5.988 / 5.420–5.627 mm；比值由矩陣數值計算
+接著將感測器沿錐面移至 $d = \SI{5}{\milli\meter}$，依相同之線圈電流求得感測器電壓矩陣為
+\begin{equation}
+  \Vmat =
+  \begin{bmatrix}
+     1162.53 &   -21.85 &  -215.58 &  -207.74 &  -207.36 &  -214.38 \\
+      -26.22 &  1274.52 &  -196.02 &  -382.79 &  -383.75 &  -196.36 \\
+     -216.00 &  -207.48 &  1161.20 &   -23.31 &  -207.09 &  -216.05 \\
+     -194.98 &  -382.27 &   -25.22 &  1275.84 &  -381.98 &  -196.27 \\
+     -195.69 &  -382.50 &  -196.79 &  -382.81 &  1275.69 &   -24.54 \\
+     -215.67 &  -206.89 &  -215.13 &  -207.36 &   -23.26 &  1161.01
+  \end{bmatrix} \ (\si{\milli\volt})
+  \label{eq:V-d5}
+\end{equation}
+相較於式~\eqref{eq:V-d3}，$\Vmat$ 之各元素大小皆降低：對角元素降為 $d = \SI{3}{\milli\meter}$ 時之 0.802 至 0.831 倍，
+相對磁極之感測器電壓降為 0.494 至 0.528 倍，其餘元素降為 0.720 至 0.866 倍，其中以相對磁極降低最多。
+感測器沿錐面遠離磁極尖端後，自受激發磁極之尖端至各感測器感測區底面中心之直線距離皆增加：
+至其自身之感測器由 \SI{3.039}{\milli\meter} 增為 \SI{5.026}{\milli\meter}，
+至相對磁極之感測器由 \SI{3.990}{\milli\meter} 至 \SI{4.012}{\milli\meter} 增為 \SI{5.982}{\milli\meter} 至 \SI{5.988}{\milli\meter}，
+至其餘感測器由 \SI{3.437}{\milli\meter} 至 \SI{3.652}{\milli\meter} 增為 \SI{5.420}{\milli\meter} 至 \SI{5.627}{\milli\meter}。
+感測器所在處之磁場隨距離增加而減弱，故其電壓皆降低。
+
+以式~\eqref{eq:V-d5} 之 $\Vmat$ 依式~\eqref{eq:BHVhat} 與式~\eqref{eq:gV-Mbar-hat} 校正，所得之特徵長度 $\ellhat = \SI{860.76}{\micro\meter}$，
+致動增益 $\BgVhat = \SI[per-mode=symbol]{7.356e-3}{\milli\tesla\per\milli\volt}$，正規化量測矩陣為
+\begin{equation}
+  \Mbarhat =
+  \begin{bmatrix}
+     0.833 & -0.456 & -0.212 & -0.387 & -0.394 & -0.208 \\
+    -0.165 &  0.972 & -0.130 &  0.133 &  0.126 & -0.132 \\
+    -0.218 & -0.411 &  0.832 & -0.476 & -0.410 & -0.221 \\
+    -0.114 &  0.141 & -0.150 &  0.974 &  0.138 & -0.118 \\
+    -0.116 &  0.158 & -0.121 &  0.159 &  1.009 & -0.154 \\
+    -0.220 & -0.404 & -0.220 & -0.401 & -0.469 &  0.833
+  \end{bmatrix}
+  \label{eq:Mbar-d5}
+\end{equation}
+相較於式~\eqref{eq:Mbar-d3}，上層磁極之對角元素由 1.053 至 1.100 降為 0.972 至 1.009，其餘非對角元素介於 $-0.476$ 至 $-0.114$。
+值得注意的是，$\Mbarhat$ 中上層磁極與上層感測器間之正值，由 $d = \SI{3}{\milli\meter}$ 時之 0.210 至 0.253 降為 0.126 至 0.159；
+而上層磁極受激發時，同層兩個感測器之電壓大小佔對角元素之比例，亦由 $d = \SI{3}{\milli\meter}$ 時之 \SI{32.25}{\percent} 至 \SI{32.43}{\percent} 降為 \SI{29.94}{\percent} 至 \SI{30.08}{\percent}，
+即 $\Mbarhat$ 之正值隨此比例降低而減小。
+
+% [2026-12-13 使用者確認] 第 ④ 段：兩種 d 之 ℓ̂、ê、Θ 與 3.2.3（N_c = 55 十八參數）逐位相同（ᴮĤ_V V − ᴮĤ_I F 最大 1.2e-14 mT）；NMAE 皆 0.3739 %
+%   Θ 每行總和為 0（磁通守恆約束，依使用者決定不提）
+比較兩種配置之校正結果，$d = \SI{3}{\milli\meter}$ 與 $d = \SI{5}{\milli\meter}$ 所得之特徵長度皆為 $\ellhat = \SI{860.76}{\micro\meter}$，
+17 個正規化偏移參數 $\ehat$ 亦完全相同，且與第~\ref{sec:flux-calib}~小節以線圈電流校正十八參數模型所得之結果一致。
+幾何參數 $\ellhat$ 與 $\ehat$ 決定六個磁荷之位置，係以式~\eqref{eq:cost-total-v} 之成本函數求得；
+其中 $\Smat_i = \Smat(\vect{p}_i/\ellhat, \ehat)$ 為校正點位置 $\vect{p}_i$ 與待求之幾何參數之函數，故幾何參數僅由校正點之位置 $\vect{p}_i$ 與其磁場 $\vect{b}_{ij}$ 決定。
+校正點之磁場由致動器之線圈電流產生，與感測器之位置無關，因此兩種配置所得之磁荷位置相同。
+
+磁荷之強度亦然。比較式~\eqref{eq:multi-charge} 之 $\bvec = (\muo/4\pi)(1/\ell^{2}) \Smat \Qvec$ 與 $\vect{b}_{ij} \approx \Smat_i \etavec_j$ 可知，
+$\etavec_j$ 為第 $j$ 組線圈電流下之磁荷向量 $\Qvec$ 乘以常數 $\muo/(4\pi\ellhat^{2})$ 之量，單位為 \si{\milli\tesla}，
+而非式~\eqref{eq:magnetic-charge} 所定義、單位為 \si{\ampere\meter} 之磁荷 $q$。
+由於此常數對六個磁極皆相同，$\etavec_j$ 各元素之相對大小與六個磁荷之相對大小一致，故 $\Thetamat$ 之第 $j$ 行可代表第 $j$ 組線圈電流下六個磁荷之強度。
+依式~\eqref{eq:eta-v}，$\etavec_j$ 同樣僅由校正點之位置與磁場求得，因此兩種配置所得之磁荷強度相同，且與第~\ref{sec:flux-calib}~小節相同，即 $\BHVhat \, \Vmat = \BHIhat \, \Fmat = \Thetamat$：
+\begin{equation}
+  % [2026-12-13 使用者] ᴮĤ_V V = ᴮĤ_I F = Θ 移至前句內文，使式號與矩陣同列
+  \Thetamat =
+  \begin{bmatrix}
+     9.004 & -1.575 & -1.504 & -2.162 & -2.231 & -1.462 \\
+    -1.555 &  8.810 & -2.245 & -1.372 & -1.461 & -2.280 \\
+    -1.487 & -2.260 &  9.078 & -1.630 & -2.246 & -1.507 \\
+    -2.168 & -1.378 & -1.495 &  8.732 & -1.416 & -2.229 \\
+    -2.269 & -1.360 & -2.320 & -1.364 &  8.960 & -1.584 \\
+    -1.525 & -2.236 & -1.515 & -2.204 & -1.606 &  9.062
+  \end{bmatrix} \ (\si{\milli\tesla})
+  \label{eq:Theta-shared}
+\end{equation}
+由此可知，磁荷之位置與強度僅由工作空間內之磁場決定，與感測器之配置位置無關。
+
+與感測器電壓有關者，僅為由感測器電壓求得磁荷強度之對應關係，即式 \eqref{eq:Theta-HV} 之 $\Thetamat = \BHVhat \, \Vmat$。
+$\Thetamat$ 既固定不變，感測器移動時僅 $\Vmat$ 隨之改變，故 $\BHVhat = \Thetamat \, \Vmat^{-1}$，以及由其分離之 $\BgVhat$ 與 $\Mbarhat$，隨之改變。
+感測器由 $d = \SI{3}{\milli\meter}$ 移至 \SI{5}{\milli\meter} 時，$\Vmat$ 之對角元素降為 0.802 至 0.831 倍，
+$\BgVhat$ 則由 \SI[per-mode=symbol]{5.799e-3}{\milli\tesla\per\milli\volt} 增為 \SI[per-mode=symbol]{7.356e-3}{\milli\tesla\per\milli\volt}，為 1.27 倍：
+相同之磁荷強度下，感測器之電壓較小，故每單位感測器電壓所對應之磁場較大。
+$\Mbarhat$ 之元素亦隨之改變，如式~\eqref{eq:Mbar-d3} 與式~\eqref{eq:Mbar-d5} 所示。
+因此，感測器之位置改變時，須重新校正者僅為 $\BgVhat$ 與 $\Mbarhat$。
+
+綜上所述，基於霍爾電壓之多磁荷模型與基於電流之多磁荷模型共用相同之幾何參數 $\ellhat$ 與 $\ehat$，亦即相同之空間分布矩陣 $\Smat(\pbar, \ehat)$；
+二者之差異僅在於磁荷強度之求得方式：前者以電壓磁場矩陣 $\BHVhat$ 由感測器電壓求得，後者以電流磁場矩陣 $\BHIhat$ 由線圈電流求得。
+由式~\eqref{eq:Theta-shared}，於校正所用之六組線圈電流下，兩模型求得之磁荷強度相同，故所預測之磁場亦相同，於 $r_w = \SI{150}{\micro\meter}$ 內之 NMAE 皆為 \SI{0.374}{\percent}。
+因此，於本研究之有限元素模擬中，基於霍爾電壓之多磁荷模型具有與基於電流之多磁荷模型相同之描述能力；
+其校正僅須於基於電流之多磁荷模型之校正資料外，另取得各組線圈電流下之感測器電壓矩陣 $\Vmat$，幾何參數與磁荷強度則與基於電流之多磁荷模型共用。
+
+
+\subsection{雜訊靈敏度分析}
+\label{sec:flux-noise}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本小節於校正資料中加入量測雜訊，分析校正所得之特徵長度對量測雜訊之靈敏度，並探討其隨校正點數之變化；第 3.3 節即以本節所確認之校正模型，評估六極致動器之磁場產生性能。
+% [2026-12-13 使用者確認] 開頭：定位為靈敏度分析（校正資料之雜訊 → ℓ̂），依參考論文 Phase 4 / Fig. 8；
+%   雜訊加於有限元素校正點磁場（FEM_sim utils/scripts/long2016_hexapole_halfcut/calib_noise.m），非感測器電壓
+第~\ref{sec:flux-calib}~小節與第~\ref{sec:flux-voltage-calib}~小節之校正，皆以有限元素模擬所得之磁場作為校正資料，並視其為不含誤差。
+若校正資料含有誤差，例如量測時之雜訊，此誤差將經由校正之計算傳遞至模型參數，使校正所得之參數偏離不含誤差時之值，
+此即校正之不確定度（calibration uncertainty）。
+
+由第~\ref{sec:flux-voltage-calib}~小節可知，基於電流與基於霍爾電壓之多磁荷模型共用相同之幾何參數，而幾何參數僅由校正點之位置與磁場決定；
+故校正資料之誤差對幾何參數之影響，同時適用於兩種模型。
+本小節以單參數模型為對象，其幾何參數僅含特徵長度 $\ellhat$，於有限元素模擬所得之校正點磁場中加入隨機雜訊，推導 $\ellhat$ 之變異數與雜訊變異數之關係，
+以量化 $\ellhat$ 對校正資料雜訊之靈敏度，並探討此靈敏度隨校正點數之變化。
+
+% [2026-12-13 使用者確認] 推導依 FEM_sim reference/Noise analyze/VarianceCalculation..pdf 第三節（S、W^{-1} 皆展開至二階、不省略雜訊項；
+%   第一、二節低估 σ_ℓ̂，不採用）；成本函數沿用式 (3.19) 之最小化形式。單參數模型（e = 0）。
+%   新符號（使用者同意 2026-12-13）：ℓ̂_o、δℓ̂、n_ij、σ_n、S_{o,i}、S'_{o,i}、S''_{o,i}、W_o^{-1}、W_o'、W_o''、D_o、Z_o
+% [2026-12-13 使用者] 各式一行、不斷行；(3.51) 比照式 (3.19) 用 b̃_ij；新增 s_j（使用者同意 2026-12-13，依參考文件第五節）
+不含雜訊時，單參數模型（$\evec = \vect{0}$）之成本函數由式~\eqref{eq:cost-total} 為
+\begin{equation}
+  J(\ellhat) = \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \|\vect{b}_{ij}\|^{2}
+  - \sum_{j=1}^{N_I} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)^{\mathrm{T}} \Wmat^{-1} \left( \sum_{i=1}^{N_c} \btilde_{ij} \right)
+  \label{eq:noise-cost}
+\end{equation}
+其中，$\btilde_{ij} = \Smat_i^{\mathrm{T}} \vect{b}_{ij}$，$\Smat_i = \Smat(\vect{p}_i/\ellhat)$，$\Wmat = \sum_{i=1}^{N_c} \Smat_i^{\mathrm{T}} \Smat_i$，皆隨 $\ellhat$ 而變。
+令 $\ellhat_o$ 為使式~\eqref{eq:noise-cost} 最小之特徵長度。
+於校正點之磁場中加入雜訊，即以 $\vect{b}_{ij} + \vect{n}_{ij}$ 取代 $\vect{b}_{ij}$，
+其中 $\vect{n}_{ij}$ 為 $3 \times 1$ 之雜訊向量，其各元素為零平均、彼此獨立且變異數皆為 $\sigma_n^{2}$ 之隨機變數。
+加入雜訊後，使成本函數最小之特徵長度偏離 $\ellhat_o$，記為 $\ellhat_o + \delta\ellhat$。
+將 $\Smat_i$ 與 $\Wmat^{-1}$ 於 $\ellhat_o$ 附近對 $\delta\ellhat$ 展開至二階：
+\begin{equation}
+  \begin{aligned}
+    \Smat\!\left( \vect{p}_i/(\ellhat_o + \delta\ellhat) \right) &\approx \Smat_{o,i} + \delta\ellhat \, \Smat'_{o,i} + \tfrac{1}{2} \delta\ellhat^{2} \, \Smat''_{o,i} \\
+    \Wmat^{-1}(\ellhat_o + \delta\ellhat) &\approx \Wmat_o^{-1} - \delta\ellhat \, \vect{D}_o + \tfrac{1}{2} \delta\ellhat^{2} \, \vect{Z}_o
+  \end{aligned}
+  \label{eq:noise-expand}
+\end{equation}
+其中，$\Smat_{o,i} = \Smat(\vect{p}_i/\ellhat_o)$，$\Smat'_{o,i}$ 與 $\Smat''_{o,i}$ 為 $\Smat(\vect{p}_i/\ellhat)$ 對 $\ellhat$ 之一階與二階導數於 $\ellhat_o$ 之值；
+$\Wmat_o^{-1} = \Wmat^{-1}(\ellhat_o)$；
+$\vect{D}_o = \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1}$ 與 $\vect{Z}_o = 2 \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1} - \Wmat_o^{-1} \Wmat''_o \Wmat_o^{-1}$
+分別為 $-\partial \Wmat^{-1}/\partial \ellhat$ 與 $\partial^{2} \Wmat^{-1}/\partial \ellhat^{2}$ 於 $\ellhat_o$ 之值，
+而 $\Wmat'_o = \sum_{i=1}^{N_c} [ (\Smat'_{o,i})^{\mathrm{T}} \Smat_{o,i} + \Smat_{o,i}^{\mathrm{T}} \Smat'_{o,i} ]$，
+$\Wmat''_o = \sum_{i=1}^{N_c} [ (\Smat''_{o,i})^{\mathrm{T}} \Smat_{o,i} + 2 (\Smat'_{o,i})^{\mathrm{T}} \Smat'_{o,i} + \Smat_{o,i}^{\mathrm{T}} \Smat''_{o,i} ]$。
+將式~\eqref{eq:noise-expand} 代入，並令
+\begin{equation}
+  \vect{s}_j = \sum_{i=1}^{N_c} \left( \Smat_{o,i} + \delta\ellhat \, \Smat'_{o,i} + \tfrac{1}{2} \delta\ellhat^{2} \, \Smat''_{o,i} \right)^{\mathrm{T}} (\vect{b}_{ij} + \vect{n}_{ij})
+  \label{eq:noise-sj}
+\end{equation}
+為 $6 \times 1$ 向量，則加入雜訊後之成本函數為
+\begin{equation}
+  J(\ellhat_o + \delta\ellhat) = \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \|\vect{b}_{ij} + \vect{n}_{ij}\|^{2}
+  - \sum_{j=1}^{N_I} \vect{s}_j^{\mathrm{T}} \left( \Wmat_o^{-1} - \delta\ellhat \, \vect{D}_o + \tfrac{1}{2} \delta\ellhat^{2} \, \vect{Z}_o \right) \vect{s}_j
+  \label{eq:noise-cost-expand}
+\end{equation}
+式~\eqref{eq:noise-cost-expand} 之第一項與 $\delta\ellhat$ 無關，故 $\delta\ellhat$ 僅由第二項決定。
+
+% [2026-12-13 使用者確認] 求 δℓ̂：依參考文件第三節；已逐項核對最小化形式（式 (3.19)）與文件最大化形式之 δℓ̂、N1、N2、A、B、C 相同（A < 0）
+%   新符號（使用者同意 2026-12-13）：s_oj、s_nj、s'_oj、s'_nj、s''_oj、s''_nj、N_1、N_2、A、B、C
+%   B 之兩個和合併為一（W、D、Z 對稱，(s'_n)ᵀW⁻¹s'_o = (s'_o)ᵀW⁻¹s'_n），與文件等價，僅為排版
+為分離式~\eqref{eq:noise-sj} 中不含雜訊與含雜訊之部分，定義
+\begin{equation}
+  \begin{aligned}
+    \vect{s}_{oj} &= \sum_{i=1}^{N_c} \Smat_{o,i}^{\mathrm{T}} \vect{b}_{ij}, &
+    \vect{s}'_{oj} &= \sum_{i=1}^{N_c} (\Smat'_{o,i})^{\mathrm{T}} \vect{b}_{ij}, &
+    \vect{s}''_{oj} &= \sum_{i=1}^{N_c} (\Smat''_{o,i})^{\mathrm{T}} \vect{b}_{ij} \\
+    \vect{s}_{nj} &= \sum_{i=1}^{N_c} \Smat_{o,i}^{\mathrm{T}} \vect{n}_{ij}, &
+    \vect{s}'_{nj} &= \sum_{i=1}^{N_c} (\Smat'_{o,i})^{\mathrm{T}} \vect{n}_{ij}, &
+    \vect{s}''_{nj} &= \sum_{i=1}^{N_c} (\Smat''_{o,i})^{\mathrm{T}} \vect{n}_{ij}
+  \end{aligned}
+  \label{eq:noise-s-split}
+\end{equation}
+其中，下標 $o$ 者僅含校正點之磁場 $\vect{b}_{ij}$，下標 $n$ 者僅含雜訊 $\vect{n}_{ij}$，則式~\eqref{eq:noise-sj} 可寫為
+\begin{equation}
+  \vect{s}_j = (\vect{s}_{oj} + \vect{s}_{nj}) + \delta\ellhat \, (\vect{s}'_{oj} + \vect{s}'_{nj}) + \tfrac{1}{2} \delta\ellhat^{2} \, (\vect{s}''_{oj} + \vect{s}''_{nj})
+  \label{eq:noise-sj-split}
+\end{equation}
+將式~\eqref{eq:noise-sj-split} 代入式~\eqref{eq:noise-cost-expand}，並保留至 $\delta\ellhat$ 之二次項，成本函數可整理為
+\begin{equation}
+  J(\ellhat_o + \delta\ellhat) \approx J(\ellhat_o) + (N_1 + N_2) \, \delta\ellhat - A (1 - B + C) \, \delta\ellhat^{2}
+  \label{eq:noise-cost-poly}
+\end{equation}
+其中，$J(\ellhat_o)$ 為式~\eqref{eq:noise-cost-expand} 於 $\delta\ellhat = 0$ 之值，與 $\delta\ellhat$ 無關；
+% [2026-12-13] align：式號置於中間一列（A），避免最寬之 B 列使式號掉到下方
+\begin{align}
+  N_1 &= 2 \sum_{j=1}^{N_I} \left[ \left( \vect{s}_{oj}^{\mathrm{T}} \vect{D}_o - (\vect{s}'_{oj})^{\mathrm{T}} \Wmat_o^{-1} \right) \vect{s}_{nj} - (\vect{s}'_{nj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}_{oj} \right] \notag \\
+  N_2 &= \sum_{j=1}^{N_I} \left[ \vect{s}_{nj}^{\mathrm{T}} \vect{D}_o \vect{s}_{nj} - 2 (\vect{s}'_{nj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}_{nj} \right] \notag \\
+  A &= \sum_{j=1}^{N_I} \left[ (\vect{s}'_{oj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}'_{oj} - 2 (\vect{s}'_{oj})^{\mathrm{T}} \vect{D}_o \vect{s}_{oj} + (\vect{s}''_{oj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}_{oj} + \tfrac{1}{2} \vect{s}_{oj}^{\mathrm{T}} \vect{Z}_o \vect{s}_{oj} \right] \label{eq:noise-coef} \\
+  B &= \frac{1}{A} \sum_{j=1}^{N_I} \left[ 2 (\vect{s}'_{oj})^{\mathrm{T}} \left( \vect{D}_o \vect{s}_{nj} - \Wmat_o^{-1} \vect{s}'_{nj} \right) - \vect{s}_{oj}^{\mathrm{T}} \left( \Wmat_o^{-1} \vect{s}''_{nj} + \vect{Z}_o \vect{s}_{nj} - 2 \vect{D}_o \vect{s}'_{nj} \right) - (\vect{s}''_{oj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}_{nj} \right] \notag \\
+  C &= \frac{1}{A} \sum_{j=1}^{N_I} \left[ (\vect{s}'_{nj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}'_{nj} + (\vect{s}''_{nj})^{\mathrm{T}} \Wmat_o^{-1} \vect{s}_{nj} - 2 (\vect{s}'_{nj})^{\mathrm{T}} \vect{D}_o \vect{s}_{nj} + \tfrac{1}{2} \vect{s}_{nj}^{\mathrm{T}} \vect{Z}_o \vect{s}_{nj} \right] \notag
+\end{align}
+式~\eqref{eq:noise-cost-poly} 之 $\delta\ellhat$ 一次項中，不含雜訊之部分為零，因 $\ellhat_o$ 使不含雜訊之成本函數最小。
+式~\eqref{eq:noise-coef} 中，$A$ 不含雜訊，為成本函數於 $\ellhat_o$ 之曲率；$N_1$ 與 $B$ 與雜訊成一次方關係；$N_2$ 與 $C$ 則與雜訊成二次方關係。
+令 $\partial J / \partial \delta\ellhat = 0$，即得雜訊所造成之特徵長度變化：
+\begin{equation}
+  \delta\ellhat \approx \frac{N_1 + N_2}{2A (1 - B + C)}
+  \label{eq:noise-dl}
+\end{equation}
+
+% [2026-12-13 使用者確認] Var(ℓ̂) 與 k_ℓ：依參考文件第三節；已重推（N1/(2A) = Σ g_ijᵀ n_ij → σ_n² Σ‖g_ij‖²）與文件一致。
+%   新符號 Var(·)、E[·]、σ_ℓ̂、k_ℓ（使用者同意 2026-12-13）；k_ℓ 改用精簡形式後不再需要 X_o、Y_o（文件之 V_o、U_o）
+本小節所欲求得之量，為校正所得之特徵長度因雜訊而產生之變異數 $\mathrm{Var}(\ellhat)$，及其標準差 $\sigma_{\ellhat}$。
+$\sigma_{\ellhat}$ 表示同一組校正點下，校正資料之雜訊使 $\ellhat$ 散布之程度；
+若能以解析式表示 $\sigma_{\ellhat}$ 與雜訊標準差 $\sigma_n$ 之關係，即可在不重複校正之情況下，評估任一雜訊大小與校正點數下特徵長度之不確定度。
+由於 $\ellhat = \ellhat_o + \delta\ellhat$，而 $\ellhat_o$ 為定值，故
+\begin{equation}
+  \mathrm{Var}(\ellhat) = \mathrm{Var}(\delta\ellhat) = E\!\left[ \left( \delta\ellhat - E[\delta\ellhat] \right)^{2} \right]
+  \label{eq:noise-var-def}
+\end{equation}
+式~\eqref{eq:noise-dl} 中，$N_1$ 與 $B$ 與雜訊成一次方，$N_2$ 與 $C$ 與雜訊成二次方。
+保留至雜訊之二次項，即 $1/(1 - B + C) \approx 1 + B$，式~\eqref{eq:noise-dl} 可寫為
+\begin{equation}
+  \delta\ellhat \approx \frac{N_1}{2A} + \frac{N_2 + N_1 B}{2A}
+  \label{eq:noise-dl-2nd}
+\end{equation}
+由於雜訊之平均為零，與雜訊成一次方之 $N_1$ 之期望值為零，故 $E[\delta\ellhat] \approx E[N_2 + N_1 B]/(2A)$，此即雜訊所造成之偏差；此偏差之大小於後文以重新校正之結果檢驗。
+將式~\eqref{eq:noise-dl-2nd} 減去其期望值，得
+\begin{equation}
+  \delta\ellhat - E[\delta\ellhat] \approx \frac{N_1}{2A} + \frac{(N_2 + N_1 B) - E[N_2 + N_1 B]}{2A}
+  \label{eq:noise-dl-fluct}
+\end{equation}
+其中，第一項與雜訊成一次方；第二項中，$N_2$ 由兩個雜訊向量相乘而成，$N_1 B$ 為兩個與雜訊成一次方之量之乘積，故整個第二項皆與雜訊成二次方。
+雜訊甚小時，第二項遠小於第一項而可忽略，故
+\begin{equation}
+  \delta\ellhat - E[\delta\ellhat] \approx \frac{N_1}{2A}
+  \label{eq:noise-dl-lin}
+\end{equation}
+代入式~\eqref{eq:noise-var-def}，$\mathrm{Var}(\ellhat) \approx E[N_1^{2}]/(4A^{2})$。
+由式~\eqref{eq:noise-coef}，$N_1$ 與各雜訊向量 $\vect{n}_{ij}$ 成線性關係；由於 $\vect{n}_{ij}$ 之各元素彼此獨立且變異數皆為 $\sigma_n^{2}$，
+取期望值後，$\mathrm{Var}(\ellhat)$ 與 $\sigma_n^{2}$ 成正比，即
+\begin{equation}
+  \mathrm{Var}(\ellhat) \approx k_{\ell}^{2} \, \sigma_n^{2}, \qquad \sigma_{\ellhat} = k_{\ell} \, \sigma_n
+  \label{eq:noise-sigma}
+\end{equation}
+% [2026-12-13] k_ℓ 寫為 Σ_iΣ_j‖·‖² 之精簡形式：N1/(2A) = (1/A) Σ_iΣ_j g_ijᵀ n_ij，g_ij = S_o,i(D_o s_oj − W_o⁻¹ s'_oj) − S'_o,i W_o⁻¹ s_oj，
+%   E[(Σ gᵀn)²] = σ_n² Σ‖g‖²；展開即參考文件之五項式（V_o = Σ SᵀS'、U_o = Σ S'ᵀS'），兩者完全等價
+其中，靈敏度常數 $k_{\ell}$ 為
+\begin{equation}
+  k_{\ell} = \frac{1}{|A|} \left( \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \left\| \Smat_{o,i} \left( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} \right) - \Smat'_{o,i} \Wmat_o^{-1} \vect{s}_{oj} \right\|^{2} \right)^{1/2}
+  \label{eq:noise-kl}
+\end{equation}
+式~\eqref{eq:noise-kl} 係由 $N_1/(2A) = (1/A) \sum_{j} \sum_{i} [ \Smat_{o,i} ( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} ) - \Smat'_{o,i} \Wmat_o^{-1} \vect{s}_{oj} ]^{\mathrm{T}} \vect{n}_{ij}$ 取期望值而得，
+其中各項皆僅含不含雜訊之量；故 $k_{\ell}$ 僅由校正點之位置與磁場、$\ellhat_o$ 及校正點數決定，表示單位雜訊標準差所造成之特徵長度標準差。
+
+% [2026-12-14 使用者確認] 驗證：高斯雜訊；σ_n = 0.0128 mT 依霍爾感測器規格（輸出雜訊電壓 10 mVp-p → σ_v = 10/6 = 1.667 mV → /130 mV/mT；report/406/10.14/10.14.pptx 第 4 頁）；
+%   不寫計算次數；不加磁通守恆約束（ℓ̂ 860.8735 µm，與加約束 860.8729 µm 差 0.0007 µm），ℓ̂_o 寫 860.87 µm
+%   校正檔 calib_current_maxwell_sph1mm_0p05_axshN43_R150_single.mat（無約束）
+為驗證式~\eqref{eq:noise-sigma} 與式~\eqref{eq:noise-kl} 之準確性，將解析預測之結果與實際重新校正之結果比較。
+首先設定雜訊：$\vect{n}_{ij}$ 之各元素為彼此獨立之高斯隨機變數，平均為零，標準差為 $\sigma_n$。
+$\sigma_n$ 係依據霍爾感測器之規格換算而得：其輸出雜訊電壓之峰對峰值為 \SI{10}{\milli\volt}。
+假設輸出雜訊電壓服從平均為零之高斯分布，由於高斯分布有 \SI{99.73}{\percent} 之樣本落於平均值 $\pm 3$ 倍標準差之範圍內，峰對峰值可近似為 6 倍標準差，
+故雜訊電壓之標準差為 $10/6 = \SI{1.667}{\milli\volt}$；再除以霍爾感測器之靈敏度 $\sH = \SI[per-mode=symbol]{130}{\milli\volt\per\milli\tesla}$，即得 $\sigma_n = \SI{0.0128}{\milli\tesla}$。
+
+接著，以第~\ref{sec:flux-calib}~小節單參數模型之校正點為例（$r_w = \SI{150}{\micro\meter}$，$N_c = 43$，$\ellhat_o = \SI{860.87}{\micro\meter}$），
+每次於校正點之磁場中加入不同之雜訊並重新校正特徵長度，統計所得之 $\ellhat$ 分布。
+另一方面，依式~\eqref{eq:noise-kl} 計算 $k_{\ell}$，由式~\eqref{eq:noise-sigma} 得 $\sigma_{\ellhat} = k_{\ell} \sigma_n$，
+並以平均為 $\ellhat_o$、標準差為 $\sigma_{\ellhat}$ 之高斯函數 $\mathcal{N}(\ellhat_o, \sigma_{\ellhat}^{2})$ 作為解析預測之 $\ellhat$ 分布，其機率密度函數為
+% [2026-12-14 使用者確認] 新符號 f(ℓ̂)（使用者指定）；圖 fig3-2-12 之紅線 = f(ℓ̂) × 區間寬度 0.25 µm × 100 %（每區間百分比），於結果段交代
+\begin{equation}
+  f(\ellhat) = \frac{1}{\sqrt{2\pi} \, \sigma_{\ellhat}} \exp\!\left[ -\frac{(\ellhat - \ellhat_o)^{2}}{2 \sigma_{\ellhat}^{2}} \right]
+  \label{eq:noise-gauss}
+\end{equation}
+其中，$f(\ellhat)$ 為校正所得之特徵長度為 $\ellhat$ 之機率密度。
+藉由比較重新校正所得之 $\ellhat$ 分布與式~\eqref{eq:noise-gauss}，檢驗式~\eqref{eq:noise-sigma} 與式~\eqref{eq:noise-kl} 預測雜訊對特徵長度影響之準確度。
+
+% [2026-12-14 使用者確認] 驗證結果。資料：FEM_sim utils/data/long2016_hexapole_halfcut/calib_noise_sph1mm_0p05.mat（重新校正之 ℓ̂；k_ℓ 74.92 µm/mT、σ_ℓ̂ 0.959 µm；
+%   重新校正平均 860.8765、標準差 0.957 µm；±1/2/3σ 內 68.54/95.58/99.84 %）、calib_noise_ladder_sph1mm_0p05.mat（k_ℓ vs N_c，單參數欄）。
+%   0.21 % = (0.959 − 0.957)/0.957；0.31 % = 0.003/0.959；6.86 = 295/43；2.28 = 74.92/32.79；0.11 % = 0.959/860.87。
+%   圖紅線 = f(ℓ̂) × 0.25 µm × 100 %（使用者指定內文不交代）。
+依式~\eqref{eq:noise-kl}，於 $N_c = 43$ 之校正點下，$k_{\ell} = \SI[per-mode=symbol]{74.92}{\micro\meter\per\milli\tesla}$，故 $\sigma_{\ellhat} = k_{\ell} \sigma_n = \SI{0.959}{\micro\meter}$。
+圖~\ref{fig:noise-lhat-pdf} 為重新校正所得之 $\ellhat$ 分布與式~\eqref{eq:noise-gauss} 之比較，
+其中，直方圖之區間寬度為 \SI{0.25}{\micro\meter}，縱軸為落於各區間之 $\ellhat$ 占全部之百分比，即 $\ellhat$ 落於各區間之機率。
+% [2026-12-14 使用者確認] 先述特徵再述數值（規則 4）；0.31 % = 0.003/0.957（重新校正之標準差）。偏差不再深入探討（三次項 K、偏差公式驗證不寫；使用者指定）
+由圖~\ref{fig:noise-lhat-pdf} 可見，重新校正所得之 $\ellhat$ 分布呈單峰之鐘形，並以 $\ellhat_o$ 為中心左右對稱，與解析預測之高斯函數相吻合；
+此係因加入之雜訊為高斯分布，故校正所得之 $\ellhat$ 亦隨之呈高斯分布。
+數值上，重新校正所得之 $\ellhat$ 之標準差為 \SI{0.957}{\micro\meter}，與解析預測之 $\sigma_{\ellhat} = \SI{0.959}{\micro\meter}$ 相差 \SI{0.21}{\percent}；
+其平均值與 $\ellhat_o$ 僅相差 \SI{0.003}{\micro\meter}，為該標準差之 \SI{0.31}{\percent}，故雜訊所造成之偏差相較於分布之寬度可忽略。
+此外，落於 $\ellhat_o \pm \sigma_{\ellhat}$、$\ellhat_o \pm 2\sigma_{\ellhat}$ 與 $\ellhat_o \pm 3\sigma_{\ellhat}$ 範圍內之 $\ellhat$，
+分別占全部之 \SI{68.54}{\percent}、\SI{95.58}{\percent} 與 \SI{99.84}{\percent}，與高斯分布之 \SI{68.27}{\percent}、\SI{95.45}{\percent} 與 \SI{99.73}{\percent} 相近。
+由此可知，式~\eqref{eq:noise-sigma} 與式~\eqref{eq:noise-kl} 能準確預測雜訊所造成之特徵長度標準差，且無須重複校正。
+
+\begin{figure}[H]
+  \centering
+  % fig3-2-12_lhat_pdf.png（plot_scripts/Matlab/ch3-2/fig3_2_12_lhat_pdf.m）
+  % [2026-12-14] 規則 3：前頁放不下而留白，等比縮為 SCALE/1000（scratchpad fitfig319.py 二分搜尋）
+  \includegraphics[width=\dimexpr 0.6\textwidth * 1000 / 1000 \relax]{ch3/ch3-2/fig3-2-12_lhat_pdf.png}% SCALEMARK319
+  \caption{重新校正所得之特徵長度分布與解析預測之比較（$r_w = \SI{150}{\micro\meter}$，$N_c = 43$，$\sigma_n = \SI{0.0128}{\milli\tesla}$）。
+    其中，藍色為重新校正所得之 $\ellhat$ 分布，紅線為式~\eqref{eq:noise-gauss} 之高斯函數。}
+  \label{fig:noise-lhat-pdf}
+\end{figure}
+
+由式~\eqref{eq:noise-kl} 可知，$k_{\ell}$ 由校正點之位置與磁場決定，故可直接計算不同校正點數下之 $k_{\ell}$，評估校正點數對雜訊靈敏度之影響。
+圖~\ref{fig:noise-kl-nc} 為 $r_w = \SI{150}{\micro\meter}$ 時，$k_{\ell}$ 隨校正點數 $N_c$ 之變化。
+% [2026-12-14 使用者確認] 28.92 = 103.84 − 74.92；42.13 = 74.92 − 32.79；36 = 43 − 7、252 = 295 − 43、7 = 252/36
+由圖~\ref{fig:noise-kl-nc} 可見，$k_{\ell}$ 隨 $N_c$ 之增加而單調遞減，且其遞減之幅度隨 $N_c$ 之增加而逐漸減小。
+由於各校正點之雜訊彼此獨立，校正點愈多，各點雜訊對成本函數之影響愈能相互抵消，故於相同之雜訊下，校正所得之 $\ellhat$ 愈穩定。
+數值上，$N_c$ 由 7 增至 43，即增加 36 個校正點時，$k_{\ell}$ 由 \SI[per-mode=symbol]{103.84}{\micro\meter\per\milli\tesla} 降至 \SI[per-mode=symbol]{74.92}{\micro\meter\per\milli\tesla}，
+降低 \SI[per-mode=symbol]{28.92}{\micro\meter\per\milli\tesla}；
+$N_c$ 再由 43 增至 295，即增加 252 個校正點，為前者之 7 倍時，$k_{\ell}$ 僅再降至 \SI[per-mode=symbol]{32.79}{\micro\meter\per\milli\tesla}，
+降低 \SI[per-mode=symbol]{42.13}{\micro\meter\per\milli\tesla}，顯示增加校正點數雖能降低雜訊之影響，其效益隨 $N_c$ 增加而遞減。
+據此，以本研究所選取之 43 個校正點校正單參數模型時，霍爾感測器之雜訊所造成之特徵長度標準差為 \SI{0.959}{\micro\meter}，
+僅為 $\ellhat_o$ 的 \SI{0.11}{\percent}，故校正所得之特徵長度受量測雜訊之影響甚小。
+
+\begin{figure}[H]
+  \centering
+  % fig3-2-13_kl_nc.png（plot_scripts/Matlab/ch3-2/fig3_2_13_kl_nc.m；2026-12-14 全為藍點、橫軸加 (N_c)）
+  % [2026-12-14] 規則 3：前頁放不下而留白，等比縮為 SCALE/1000（scratchpad fitfig319.py 二分搜尋）
+  \includegraphics[width=\dimexpr 0.6\textwidth * 1000 / 1000 \relax]{ch3/ch3-2/fig3-2-13_kl_nc.png}% SCALEMARK320
+  \caption{$k_{\ell}$ 隨校正點數 $N_c$ 之變化（單參數模型，$r_w = \SI{150}{\micro\meter}$）。}
+  \label{fig:noise-kl-nc}
+\end{figure}
+
+% [2026-12-14 使用者確認] 本小節總結：倒漏斗、呼應引言、不寫數值、不寫方法之實務用途
+綜上所述，本小節針對校正資料含有雜訊時之校正不確定度，以單參數模型之特徵長度為對象，推導其標準差與雜訊標準差之解析關係，並以重新校正之結果驗證其準確性。
+結果顯示，特徵長度之標準差與雜訊之標準差成正比，其比例係數 $k_{\ell}$ 僅由不含雜訊之校正點位置與磁場決定；
+增加校正點數可降低雜訊之影響，惟其效益隨校正點數之增加而遞減。
+又因基於電流與基於霍爾電壓之多磁荷模型共用相同之幾何參數，此結果同時適用於兩種模型。
+
+\section{磁場產生之性能評估}
+\label{sec:flux-metrics}
+
+% [架構 2026-12-10，doc/Thesis structure.docx] 本節以校正所得之模型，求得工作空間中隨位置變化之致動增益矩陣，並對其進行奇異值分解，據以定義效率指標與等向性指標，評估六極致動器於工作空間中產生磁場之效率及其於各方向上之均勻程度；第四章即將評估之對象由磁場延伸至磁力，建立磁力反向模型並評估其磁力產生之性能。
+% [2026-12-14 使用者確認] §3.3 開頭：漏斗 → 目的 → 方法概述；評估僅用基於電流模型（ᴮG_I），不評估電壓模型。
+% [2026-12-14 使用者改] 由十八參數改為單參數模型（N_c = 43，r_w = 150 µm 校正），評估範圍擴充至 r ≤ 500 µm
+多極電磁致動器以磁場操控磁性物體，其操控之能力取決於致動器於工作空間內產生磁場之性能；若能量化此性能，即可據以比較與評估致動器之設計。
+第~\ref{sec:flux-calibration}~節已完成多磁荷模型之校正，可由線圈電流預測工作空間內任一位置之磁場。
+然而，校正所得之參數中，致動增益為與位置無關之比例常數，僅決定磁場之量級；正規化磁通分配矩陣描述磁通量於各磁極間之分配；磁荷之位置則決定磁場之空間分布。
+致動器於某一位置、於各方向上以單位線圈電流所能產生之磁場大小，須由上述參數共同決定，無法由任一參數單獨得知。
+
+致動器產生磁場之性能可由兩方面衡量：其一為效率，即單位線圈電流所能產生之磁場大小；
+其二為等向性，即各方向上單位線圈電流所能產生之磁場大小是否均等；等向性愈低，產生某些方向之磁場所需之線圈電流愈大。
+由於線圈電流與磁場之關係隨位置而異，此兩項性能亦隨位置而變。
+因此，本節之目的為量化六極致動器於工作空間內各位置產生磁場之效率與等向性。
+
+為此，本節以第~\ref{sec:flux-calib}~小節校正所得之單參數多磁荷模型為基礎，將各位置之磁場表示為線圈電流之線性函數，定義隨位置變化之致動增益矩陣；
+再以奇異值分解求得此矩陣於各方向上將線圈電流轉換為磁場之增益，據以定義效率指標與等向性指標，並以此兩指標評估六極致動器於工作空間內產生磁場之性能。
+
+% [2026-12-14 使用者確認] 致動增益矩陣 ᴮG_I(p)（參考論文式 (27)）；英文 actuation gain matrix（不加 position-dependent）
+由式~\eqref{eq:model-BHI}，校正後之單參數多磁荷模型可寫為 $\bvec(\pvec, \Ivec; \ellhat) = \Smat(\pvec/\ellhat) \, \BHIhat \, \Ivec$。
+式中，空間分布矩陣 $\Smat$ 僅隨位置 $\pvec$ 而變，電流磁場矩陣 $\BHIhat$ 與位置無關；
+故於任一給定之位置，$\Smat$ 與 $\BHIhat$ 之乘積為定值，磁場 $\bvec$ 為線圈電流 $\Ivec$ 之線性函數。
+據此，將兩者合併，定義 $3 \times 6$ 之致動增益矩陣（actuation gain matrix）
+\begin{equation}
+  \BGI(\pvec) = \Smat(\pvec/\ellhat) \, \BHIhat
+  \label{eq:BGI}
+\end{equation}
+則校正後之模型可寫為
+\begin{equation}
+  \bvec = \BGI(\pvec) \, \Ivec
+  \label{eq:b-BGI}
+\end{equation}
+其中，$\BGI(\pvec)$ 之第 $j$ 行為僅第 $j$ 個線圈通以單位電流時，於位置 $\pvec$ 所產生之磁場。
+由式~\eqref{eq:gI-Kbar-hat}，$\BHIhat = \BgIhat \, \Kbarhat$，故 $\BGI(\pvec) = \BgIhat \, \Smat(\pvec/\ellhat) \, \Kbarhat$；
+相較於與位置無關之致動增益 $\BgIhat$，致動增益矩陣同時包含磁通量於各磁極間之分配與磁場之空間分布，且隨位置而變，
+可描述致動器於各位置將六個線圈電流轉換為磁場之關係。
+
+% [2026-12-14 使用者確認] 奇異值分解（參考論文式 (28)）；符號 U_G、V_G、u_{G,k}、v_{G,k}（使用者同意，避開 U、u_i 與電壓 V、v）
+由式~\eqref{eq:b-BGI}，致動增益矩陣將 6 個線圈電流轉換為 3 個磁場分量；
+於同一位置，大小相同之線圈電流向量，若各線圈電流之分配不同，所產生之磁場大小亦不同。
+為分析 $\BGI(\pvec)$ 於各方向上將線圈電流轉換為磁場之增益，對其進行奇異值分解（singular value decomposition, SVD）：
+\begin{equation}
+  \BGI(\pvec) = \vect{U}_G \, \gvect{\Sigma} \, \vect{V}_G^{\mathrm{T}}
+  \label{eq:BGI-svd}
+\end{equation}
+其中，$\vect{U}_G$ 為 $3 \times 3$ 之正交矩陣，其第 $k$ 行 $\vect{u}_{G,k}$ 為磁場空間中之單位向量，代表磁場之方向；
+$\vect{V}_G$ 為 $6 \times 6$ 之正交矩陣，其第 $k$ 行 $\vect{v}_{G,k}$ 為線圈電流空間中之單位向量，代表六個線圈間之電流分配；
+$\gvect{\Sigma}$ 為 $3 \times 6$ 之矩陣，其左側 $3 \times 3$ 部分為對角矩陣，對角元素為奇異值 $\sigma_1(\pvec) \ge \sigma_2(\pvec) \ge \sigma_3(\pvec) \ge 0$，其餘元素為零。
+由於 $\gvect{\Sigma}$ 僅前三個對角元素不為零，式~\eqref{eq:BGI-svd} 可展開為
+\begin{equation}
+  \BGI(\pvec) = \sum_{k=1}^{3} \sigma_k \, \vect{u}_{G,k} \, \vect{v}_{G,k}^{\mathrm{T}}
+  \label{eq:BGI-svd-sum}
+\end{equation}
+又因 $\vect{V}_G$ 之各行彼此正交且長度為 1，將式~\eqref{eq:BGI-svd-sum} 右乘 $\vect{v}_{G,k}$，即得 $\BGI(\pvec) \, \vect{v}_{G,k} = \sigma_k \, \vect{u}_{G,k}$。
+即線圈電流向量之大小為 \SI{1}{\ampere}，且各線圈電流依 $\vect{v}_{G,k}$ 分配時，於位置 $\pvec$ 產生沿 $\vect{u}_{G,k}$ 方向、大小為 $\sigma_k$ 之磁場。
+故 $\sigma_k$ 為致動器於 $\vect{u}_{G,k}$ 方向上之增益：$\sigma_1$ 為各方向中最大之增益，$\sigma_3$ 為最小之增益。
+由於 $\vect{u}_{G,1}$、$\vect{u}_{G,2}$、$\vect{u}_{G,3}$ 互相垂直，當線圈電流向量之大小固定為 \SI{1}{\ampere} 時，
+其所能產生之磁場構成以 $\sigma_1$、$\sigma_2$、$\sigma_3$ 為半軸長之橢球。
+據此，以下由三個奇異值定義效率指標與等向性指標。
+
+% [2026-12-14 使用者確認] 效率指標 ℰ(p)、等向性指標 κ(p)（參考論文式 (29)(30)；論文引數寫 p，奇異值亦寫 σ_k(p)）
+由於奇異值橢球之體積為 $(4\pi/3) \, \sigma_1 \sigma_2 \sigma_3$，三個奇異值之乘積即反映致動器以單位線圈電流向量所能產生之磁場範圍。
+據此，定義效率指標（efficiency index）為三個奇異值之幾何平均：
+\begin{equation}
+  \Eff(\pvec) = \left[ \sigma_1(\pvec) \, \sigma_2(\pvec) \, \sigma_3(\pvec) \right]^{1/3}
+  \label{eq:eff-index}
+\end{equation}
+其中，$\Eff$ 之單位為 \si[per-mode=symbol]{\milli\tesla\per\ampere}，等於與奇異值橢球體積相同之球之半徑，即三個方向之增益之平均。
+$\Eff$ 愈大，致動器以相同大小之線圈電流向量所能產生之磁場愈大。
+
+另一方面，奇異值橢球之形狀反映各方向上之增益是否均等。定義等向性指標（isotropy index）為最小與最大奇異值之比：
+\begin{equation}
+  \Iso(\pvec) = \sigma_3(\pvec) / \sigma_1(\pvec)
+  \label{eq:iso-index}
+\end{equation}
+其中，$\Iso$ 介於 0 與 1 之間。$\Iso$ 愈接近 1，奇異值橢球愈接近球，各方向上之增益愈均等，致動器於任意方向上產生磁場之能力愈一致；
+$\Iso$ 愈小，各方向上之增益差異愈大，於增益較小之方向須以較大之線圈電流，方能產生相同大小之磁場。
+由於 $\BGI(\pvec)$ 隨位置而變，$\Eff$ 與 $\Iso$ 亦皆為位置之函數；以下即於工作空間內計算此兩指標之分布，評估六極致動器產生磁場之性能。
+
+% [2026-12-14 使用者確認] 結果：單參數模型 calib_current_maxwell_sph1mm_0p05_fcons_axshN43_R150_single.mat，三個致動座標平面，r ≤ 500 µm；
+%   圖 plot_scripts/Matlab/ch3-3/fig3_3_1_eval_planes.m、fig3_3_2_eff_iso_planes.m。數值以解析方式於指定點計算：
+%   中心 ℰ 14.515、κ 0.9455；尖端 ℰ P2 17.423 / P4 17.390 / P5 17.398、P1 17.001 / P3 17.032 / P6 17.021；邊緣最小 ℰ 12.993–13.017（兩下層磁極之間）；
+%   κ 最大 0.9470 / 0.9486 / 0.9489（距中心 21–29 µm 內）；r = 150 µm：沿軸 0.7694–0.8068、沿兩極之間 0.8272–0.8632；尖端 0.1536–0.1649。
+%   「致動座標軸／致動座標平面」用語為使用者指定（本段；他處「致動器座標系」暫不改）。
+以下以第~\ref{sec:flux-calib}~小節中以 $r_w = \SI{150}{\micro\meter}$ 校正所得之單參數模型計算兩指標，並將評估範圍由校正區域擴充至半徑 \SI{500}{\micro\meter}，
+即工作空間中心至磁極尖端之距離 $\ell_o$。
+由於 $\Eff$ 與 $\Iso$ 於三維空間中隨位置而變，為便於呈現，取通過工作空間中心之三個致動座標平面，即 $x_a y_a$、$y_a z_a$ 與 $x_a z_a$ 平面，如圖~\ref{fig:eval-planes} 所示。
+每一平面皆包含兩個致動座標軸，其邊緣分別對應四個磁極之尖端。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-3-1_eval_planes.png}
+  \caption{評估效率指標與等向性指標之三個致動座標平面。}
+  \label{fig:eval-planes}
+\end{figure}
+
+圖~\ref{fig:eff-iso-planes} 為三個平面上 $\Eff$ 與 $\Iso$ 之分布。
+由第一行可見，三個平面上 $\Eff$ 之分布形態相同：$\Eff$ 於各磁極尖端附近最大，於相鄰兩磁極之間之邊緣最小，工作空間中心則介於兩者之間。
+由於愈接近磁極尖端，該磁極之磁荷與位置之距離愈近，其所產生之磁場愈大，故以相同大小之線圈電流向量可產生較大之磁場。
+$\Eff$ 由工作空間中心之 \SI[per-mode=symbol]{14.52}{\milli\tesla\per\ampere}，向上層磁極 P2、P4 與 P5 之尖端增加至 \SI{17.39}{} 至 \SI[per-mode=symbol]{17.42}{\milli\tesla\per\ampere}，
+向下層磁極 P1、P3 與 P6 之尖端增加至 \SI{17.00}{} 至 \SI[per-mode=symbol]{17.03}{\milli\tesla\per\ampere}；
+而於兩下層磁極之間之邊緣，則降至 \SI{12.99}{} 至 \SI[per-mode=symbol]{13.02}{\milli\tesla\per\ampere}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{ch3/ch3-2/fig3-3-2_eff_iso_planes.png}
+  % [2026-12-14 使用者] 圖改為直式（三列平面 × 兩行：左行 ℰ、右行 κ，顏色軸置於各行右側）；刪除「其中，紅字為…磁極」
+  \caption{單參數模型於三個致動座標平面上之效率指標 $\Eff$（第一行）與等向性指標 $\Iso$（第二行）（評估半徑 \SI{500}{\micro\meter}）。}
+  \label{fig:eff-iso-planes}
+\end{figure}
+
+由第二行可見，$\Iso$ 之分布與 $\Eff$ 不同：$\Iso$ 於工作空間中心附近最大，並向外遞減；
+$\Iso$ 較高之區域呈方形，其四角朝向相鄰兩磁極之間，四邊則正對各磁極；故沿致動座標軸朝向磁極尖端之方向，$\Iso$ 下降較快。
+由於接近某一磁極尖端時，該磁極之磁荷對磁場之貢獻遠大於其餘磁荷，致動器沿該磁極方向之增益遠大於其他方向，奇異值橢球隨之沿該方向拉長，故 $\Iso$ 降低。
+$\Iso$ 之最大值 0.947 至 0.949 位於距工作空間中心 \SI{35}{\micro\meter} 以內；
+至校正區域之邊緣 $r = \SI{150}{\micro\meter}$ 處，$\Iso$ 沿致動座標軸已降至 0.769 至 0.807，沿相鄰兩磁極之間則為 0.827 至 0.863；
+至磁極尖端，更降至 0.154 至 0.165。
+
+值得注意的是，$\Eff$ 最大之區域即 $\Iso$ 最小之區域：於磁極尖端附近，致動器雖能以相同之線圈電流產生最大之磁場，其各方向之增益卻最不均等；
+反之，工作空間中心附近 $\Eff$ 雖非最大，$\Iso$ 卻最高，致動器於各方向上產生磁場之能力最一致。
+因此，效率與等向性呈取捨關係：位置愈接近磁極尖端，效率愈高，等向性則愈低。
+由此結果可知，僅以效率或僅以等向性皆無法完整描述致動器產生磁場之性能，須同時考量兩指標；
+而工作空間中心附近之區域兼具較高之等向性與介於兩極值之間之效率，適合於任意方向上產生磁場。
+
+% [2026-12-14 使用者確認] 直方圖：r ≤ 500 µm 內全部 FEM 節點 65353 個（排除鐵材），單參數模型；plot_scripts/Matlab/ch3-3/fig3_3_3_hist.m。
+%   ℰ 峰值區間 15.20–15.25、平均 14.908、標準差 0.771（5.17 %）、範圍 12.163–17.364；κ 峰值區間 0.26–0.27、平均 0.4111、標準差 0.1687（41.04 %，7.94 倍）；
+%   r ≤ 150 µm 1771 個（2.71 %）；κ ≥ 0.5 25.63 %、κ ≥ 0.8 3.53 %（皆 r ≤ 219.6 µm）。
+圖~\ref{fig:eff-iso-planes} 僅呈現三個致動座標平面上之分布。為評估整個球形工作空間內之性能，以 $r \le \SI{500}{\micro\meter}$ 內之全部有限元素模擬節點，共 65353 個，計算 $\Eff$ 與 $\Iso$，其分布如圖~\ref{fig:eff-iso-hist} 所示。
+
+由圖~\ref{fig:eff-iso-hist}(a) 可見，$\Eff$ 呈左偏之單峰分布，即低於峰值之一側分布範圍較寬。
+由圖~\ref{fig:eff-iso-planes} 可知，工作空間內多數位置之 $\Eff$ 與工作空間中心相近，僅於磁極尖端附近較高、於相鄰兩磁極之間較低，
+故分布集中於峰值附近，兩側之分布則分別對應此二區域。
+$\Eff$ 之峰值位於 \SI{15.20}{} 至 \SI[per-mode=symbol]{15.25}{\milli\tesla\per\ampere} 之區間，
+平均值與標準差分別為 \SI[per-mode=symbol]{14.908}{\milli\tesla\per\ampere} 與 \SI[per-mode=symbol]{0.771}{\milli\tesla\per\ampere}，標準差為平均值之 \SI{5.17}{\percent}；
+最小值與最大值則分別為 \SI{12.16}{} 與 \SI[per-mode=symbol]{17.36}{\milli\tesla\per\ampere}。
+
+由圖~\ref{fig:eff-iso-hist}(b) 可見，$\Iso$ 則呈明顯右偏之分布：峰值位於 0.26 至 0.27 之區間，高於峰值之一側分布範圍遠寬於另一側。
+由於 $\Iso$ 僅於工作空間中心附近較高，並隨與中心之距離增加而迅速下降，而球形區域之體積大多位於外圍，故多數節點之 $\Iso$ 偏低。
+$r_w = \SI{150}{\micro\meter}$ 之校正區域僅含 1771 個節點，占全部節點之 \SI{2.71}{\percent}。
+$\Iso$ 之平均值與標準差分別為 0.411 與 0.169，標準差達平均值之 \SI{41.04}{\percent}，為 $\Eff$ 之 7.94 倍；
+$\Iso \ge 0.5$ 之節點占 \SI{25.63}{\percent}，$\Iso \ge 0.8$ 者僅占 \SI{3.53}{\percent}，且皆位於距工作空間中心 \SI{220}{\micro\meter} 以內。
+
+\begin{figure}[H]
+  \centering
+  % [2026-12-14 使用者] 兩張直方圖合併為一張：plot_scripts/Python/ch3-3/fig3_3_3_hist_combine.py（間距於 \textwidth 下為 3.3 mm，(a)(b) 置於座標框正下方）
+  % [2026-12-14] 規則 3：總結最後一行被擠到下一頁（第四章須另起新頁），整圖等比縮為 SCALE/1000（scratchpad fitfig323.py）
+  \includegraphics[width=\dimexpr \textwidth * 929 / 1000 \relax]{ch3/ch3-2/fig3-3-3_hist_eff_iso.png}% SCALEMARK323
+  \caption{$r \le \SI{500}{\micro\meter}$ 內全部有限元素模擬節點之 (a) 效率指標 $\Eff$ 與 (b) 等向性指標 $\Iso$ 之分布。}
+  \label{fig:eff-iso-hist}
+\end{figure}
+
+由此可知，於半徑 \SI{500}{\micro\meter} 之工作空間內，各位置以相同大小之線圈電流向量所能產生之磁場大小相近，各方向之增益是否均等則隨位置大幅改變；
+因此，工作空間內各位置產生磁場之性能差異，主要來自等向性。
+綜合兩指標，於工作空間中心附近，$\Eff$ 與工作空間內多數位置相近，$\Iso$ 亦維持較高之值，磁場之大小與各方向之均等程度兼具；
+愈接近磁極尖端，$\Eff$ 雖隨之增加，$\Iso$ 則明顯下降。
+
+% [2026-12-14 使用者確認] 本節總結：呼應開頭 → 結論 → 啟發（自然銜接，不列點）→ 收尾（模型由描述磁場延伸至評估性能）；不寫數值
+綜上所述，本節由校正所得之多磁荷模型定義隨位置變化之致動增益矩陣，並以其奇異值定義效率指標與等向性指標，量化六極致動器於工作空間內各位置產生磁場之效率與等向性。
+以單參數模型評估之結果顯示，效率指標於磁極尖端附近最大，等向性指標則於工作空間中心附近最大，兩者呈取捨關係；
+就整個工作空間而言，效率隨位置之變化較小，各位置產生磁場之性能差異主要來自等向性。
+效率與等向性既無法於同一位置同時達到最佳，操作區域之選擇即須依應用之需求權衡，
+需要較大之磁場時可靠近磁極尖端，需要於各方向上產生均等之磁場時，則以工作空間中心附近較為合適；
+又因工作空間內之性能差異主要來自等向性，改善等向性之分布，可作為提升致動器整體性能之方向。
+故評估多極電磁致動器產生磁場之性能時，須同時考量效率與等向性兩項指標。
+藉由此兩項指標，校正所得之集總參數模型不僅可描述磁場，亦可直接由其參數計算致動器於整個工作空間內產生磁場之性能分布，
+使致動器之性能得以量化，並可據以比較致動器於不同位置，乃至不同設計間產生磁場之性能。
+

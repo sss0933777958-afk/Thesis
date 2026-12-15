@@ -108,25 +108,43 @@
 \xeCJKsetup{CJKglue=\hskip 0.2em plus 0.1em minus 0.1em} % set spacing between chinese characters and latin
 
 
-\usepackage[style=ieee]{biblatex}  %  參考文獻 這裡用 IEEE bibliography style here, can be change to plain (science), alpha, and abbrv, apa，ieeetr
+\usepackage[style=ieee, citestyle=numeric-comp, doi=false]{biblatex}  % [thesis 修改] 引用合併寫法 [1, 3–5]；參考文獻不印 DOI；  參考文獻 這裡用 IEEE bibliography style here, can be change to plain (science), alpha, and abbrv, apa，ieeetr
 \addbibresource{back/references.bib}
 \usepackage[english]{babel}   %needed for above line
+\DefineBibliographyExtras{english}{\uspunctuation} % [thesis 修改] IEEE：逗號置於引號內 “Title,”
 
 \usepackage{amsmath, amsthm, amssymb}   % improve math presentation
-\usepackage{ulem, CJKulem}              % 下劃線、雙下劃線與波浪紋效果
+% [thesis 修改] 數學式中之數字與英文字母改用 Times New Roman（使用者指定 2026-12-03：內文數字與英文一律 Times New Roman）
+%   數字 → Times 正體、英文字母 → Times 斜體、\mathrm/\mathbf → Times；希臘字母與符號仍為 Computer Modern
+\setmathrm{Times New Roman}
+\setboldmathrm{Times New Roman}[BoldFont={* Bold}]
+\edef\tnrfamily{\rmdefault}
+\DeclareSymbolFont{tnrdigits}{TU}{\tnrfamily}{m}{n}
+\SetSymbolFont{tnrdigits}{bold}{TU}{\tnrfamily}{b}{n}
+\DeclareSymbolFont{tnrletters}{TU}{\tnrfamily}{m}{it}
+\SetSymbolFont{tnrletters}{bold}{TU}{\tnrfamily}{b}{it}
+% 於 \begin{document} 時才設定 mathcode（其他套件於文件開始時會重設數字之 mathcode，preamble 內之宣告會被覆蓋）
+\AtBeginDocument{%
+  \count@=`0 \loop \Umathcode\count@=7 \symtnrdigits \count@ \ifnum\count@<`9 \advance\count@\@ne\repeat
+  \count@=`a \loop \Umathcode\count@=7 \symtnrletters \count@ \ifnum\count@<`z \advance\count@\@ne\repeat
+  \count@=`A \loop \Umathcode\count@=7 \symtnrletters \count@ \ifnum\count@<`Z \advance\count@\@ne\repeat
+}
+\usepackage[normalem]{ulem}\usepackage{CJKulem} % [thesis 修改] normalem：\emph 維持斜體（期刊名不加底線）              % 下劃線、雙下劃線與波浪紋效果
 
 \usepackage{booktabs}                   % 改善表格設置
 \usepackage{tabularx} % extra features for tabular environment
 
 
 \usepackage[allow-number-unit-breaks]{siunitx}
+\sisetup{mode = text, reset-text-family = false, reset-text-series = false, reset-text-shape = false,
+  inter-unit-product = \ensuremath{\cdot}} % [thesis 修改] 數字與單位用內文字體 Times New Roman（使用者指定 2026-12-03）；複合單位以點相乘，如 A·m²（使用者指定 2026-12-08）
 \usepackage{hyphenat}
 
 \usepackage[dvipsnames]{xcolor} %xcolor is more flexible, dvipsnames loads 68 named colors (CMYK)
 
 \usepackage[colorlinks=true, urlcolor=blue, linkcolor=red]{hyperref}
 %\usepackage[final]{hyperref} % adds hyper links inside the generated pdf file
-\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,filecolor=magenta,urlcolor=blue}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,filecolor=magenta,urlcolor=blue} % [thesis 修改] 引用編號改黑色
 
 \usepackage{ragged2e} % for line alignment justify options
 %\setlength{\parindent}{30pt}
@@ -212,3 +230,22 @@
 \usepackage[titletoc,toc,title]{appendix}
 \usepackage{blindtext}
 
+% [thesis 修改] 浮動體放置參數（使用者指定 2026-12-07）：圖表盡量與文字同頁、順著文字排下來，避免整頁只放圖
+%   配合內文 \begin{figure}[!htb]（不允許 p = 獨立圖頁）；放寬每頁可放圖之比例
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{5}
+
+% [thesis 修改] 圖表不得越過節／小節界線（使用者指定 2026-12-07：圖 2.8、2.9 曾漂到 §2.2 之後）：
+%   placeins [section] 於每個 \section 前放 \FloatBarrier；下段再對 \subsection 套用同一機制（placeins 文件所附做法）
+\usepackage[section]{placeins}
+\makeatletter
+\AtBeginDocument{%
+  \expandafter\renewcommand\expandafter\subsection\expandafter{%
+    \expandafter\@fb@secFB\subsection}%
+}
+\makeatother

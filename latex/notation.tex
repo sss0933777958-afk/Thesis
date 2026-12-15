@@ -3,6 +3,7 @@
 % 符號巨集 —— 依 reference/Lumped parameter model.pdf (T-Mech) notation
 % 規則：內文一律用本檔巨集，不手打符號；新增符號須經使用者同意。
 % 慣例：向量/矩陣 粗體正體；純量 斜體；左上標 B = 以 b 為輸出；
+%       「標記字母+編號」之下標，編號放下一層：\vect{p}_{c_i}、\vect{s}_{c_1}、q_{e_i}（與 paper 不同，使用者指定）；
 %       下標 I = current-based、V = sensor-voltage-based；
 %       \hat = 校正估計值；\bar = 正規化量。
 % =====================================================================
@@ -10,18 +11,34 @@
 % ---- 通用工具 ----
 \newcommand{\vect}[1]{\mathbf{#1}}             % 粗體正體向量/矩陣
 \newcommand{\gvect}[1]{\boldsymbol{#1}}         % 粗體希臘字母
-\newcommand{\lsup}[2]{{}^{#1}\!#2}              % 左上標，如 \lsup{B}{g}
+\newcommand{\lsup}[2]{{}^{#1}#2}                % 左上標，如 \lsup{B}{g}
 
 % ---- 幾何 / 位置 (§II-A, II-B) ----
 \newcommand{\np}{n_p}                           % 磁極數
 \newcommand{\pvec}{\vect{p}}                    % 空間點位置 p
-\newcommand{\pc}{\vect{p}_c}                    % 磁荷位置 p_c
+\newcommand{\pc}{\vect{p}_c}                    % 等效磁荷位置 p_c
 \newcommand{\pbar}{\bar{\vect{p}}}              % 無因次位置 p̄ = p/ℓ
-\newcommand{\pcbar}{\bar{\vect{p}}_c}           % 無因次磁荷位置
+\newcommand{\pcbar}{\bar{\vect{p}}_c}           % 無因次等效磁荷位置
 \newcommand{\ellhat}{\hat{\ell}}                % 校正 characteristic length
 \newcommand{\muo}{\mu_o}                        % 真空磁導率（下標 o）
 
-% ---- 磁荷模型 (1)-(4) ----
+% ---- 靜電類比 (§2.1，論文新增，經使用者同意) ----
+\newcommand{\qe}{q_e}                           % 點電荷電荷量
+\newcommand{\qt}{q_t}                           % 測試電荷電荷量
+\newcommand{\ke}{k_e}                           % 庫侖常數 = 1/(4πε_o)
+\newcommand{\epso}{\varepsilon_o}               % 真空電容率（下標 o，比照 μ_o）
+\newcommand{\fe}{\vect{f}_e}                    % 靜電力
+\newcommand{\rvec}{\vect{r}}                    % 位置向量 r = p - p_c；多電荷時 r_i = p - p_ci
+\newcommand{\Ee}{\vect{E}_e}                    % 電場（下標 e，避開 offset matrix E）
+\newcommand{\Ne}{N_e}                           % 點電荷個數
+% 多點電荷：第 i 個點電荷 q_{e_i}、分力 \vect{f}_{e_i}、位置 \vect{p}_{c_i}（編號一律為二層下標）
+
+% ---- 單一等效磁荷模型 (§2.1.2，論文新增，經使用者同意) ----
+\newcommand{\gc}{g_c}                           % 單一等效磁荷模型增益（第二章模型推導不加帽，使用者指定 2026-12-07）
+\newcommand{\gchat}{\hat{g}_c}                  % 單一等效磁荷模型增益 = (N_T/R_a)(1/4pi)(1/ell_hat^2)
+% 單一線圈電流以斜體純量 I 表示（與 paper 之 6x1 電流向量 \Ivec 以粗細區分）
+
+% ---- 等效磁荷模型 (1)-(4) ----
 \newcommand{\bvec}{\vect{b}}                    % magnetic flux density
 \newcommand{\scvec}{\vect{s}_c}                 % spatial distribution vector（\sc 為 LaTeX 既有指令）
 \newcommand{\Smat}{\vect{S}}                    % spatial-distribution matrix (3x6)
@@ -30,20 +47,23 @@
 \newcommand{\Phivec}{\gvect{\Phi}}              % pole-tip flux vector
 \newcommand{\NT}{N_T}                           % 線圈匝數
 \newcommand{\Ra}{\mathcal{R}_a}                 % lumped magnetic reluctance
-\newcommand{\Kmat}{\vect{K}}                    % flux-distribution matrix
-\newcommand{\Kbar}{\bar{\vect{K}}}              % 正規化 flux-distribution matrix
+\newcommand{\Kmat}{\vect{K}_{\vect{I}}}                  % flux-distribution matrix K_I（使用者指定 2026-12-04；paper 為 K）
+\newcommand{\Kbar}{\bar{\vect{K}}_{\vect{I}}}            % 正規化 flux-distribution matrix K̄_I（使用者指定 2026-12-04）
 
 % ---- Charge-location model (5)-(7) ----
 \newcommand{\Umat}{\vect{U}}                    % 標準基底矩陣 (3x6)
 \newcommand{\Emat}{\vect{E}}                    % offset matrix (3x6)
 \newcommand{\Ehat}{\hat{\vect{E}}}
+\newcommand{\Rga}{{}^{g}_{a}\vect{R}}             % 由致動器座標系轉至全域座標系（x, y, z）之旋轉矩陣 ᵍₐR（§2.3.5，使用者指定 2026-12-09，原 ᵐₐR 量測座標系）
 \newcommand{\evec}{\vect{e}}                    % 17x1 offset 參數
 \newcommand{\ehat}{\hat{\vect{e}}}
 \newcommand{\BgI}{\lsup{B}{g}_I}                % actuation gain (current)
+\newcommand{\MgB}{\lsup{M}{g}_B}                % 磁珠之磁化常數 ᴹg_B（A·µm²/mT；第三章，使用者同意 2026-12-08）
 \newcommand{\BgIhat}{\lsup{B}{\hat{g}}_I}
-\newcommand{\BHI}{\lsup{B}{\vect{H}}_I}         % input-current-flux matrix
+\newcommand{\FgI}{\lsup{F}{g}_I}                % 基於電流之磁力增益 ᶠg_I = (ᴹg_B/2ℓ)(ᴮg_I)²（pN/A²；使用者同意 2026-12-11）
+\newcommand{\BHI}{\lsup{B}{\vect{H}}_I}         % 電流磁場矩陣 input-current-flux-density matrix（paper: input-current-flux matrix）
 \newcommand{\BHIhat}{\lsup{B}{\hat{\vect{H}}}_I}
-\newcommand{\Kbarhat}{\hat{\bar{\vect{K}}}}
+\newcommand{\Kbarhat}{\hat{\bar{\vect{K}}}_{\vect{I}}}
 
 % ---- 校正 (Phase 1-5, (8)-(15)) ----
 \newcommand{\Nc}{N_c}                           % 空間校正點數
@@ -62,6 +82,7 @@
 \newcommand{\Mbarhat}{\hat{\bar{\vect{M}}}}
 \newcommand{\BgV}{\lsup{B}{g}_V}
 \newcommand{\BgVhat}{\lsup{B}{\hat{g}}_V}
+\newcommand{\FgV}{\lsup{F}{g}_V}                % 基於霍爾電壓之磁力增益 ᶠg_V = (ᴹg_B/2ℓ)(ᴮg_V)²（pN/mV²；使用者同意 2026-12-11）
 \newcommand{\BHV}{\lsup{B}{\vect{H}}_V}
 \newcommand{\BHVhat}{\lsup{B}{\hat{\vect{H}}}_V}
 \newcommand{\sH}{s_H}                           % Hall sensor 靈敏度
