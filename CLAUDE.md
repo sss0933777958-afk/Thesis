@@ -8,7 +8,7 @@
 ```
 thesis/
 ├─ CLAUDE.md            本檔：規則、架構、符號表
-├─ reference/           參考論文 PDF（notation 權威來源：Lumped parameter model.pdf）
+├─ reference/           參考論文 PDF（notation 權威來源：CalibrationPerformanceMeasure_rewrite.pdf）
 ├─ doc/                 學校規範（格式條例 docx/pdf）+ NTHU 範本原始 zip（備份，勿改）
 ├─ figures/             論文圖（最終輸出檔），依章 ch<N>/ 再依節 ch<N>-<M>/（例：figures/ch2/ch2-2/）；latex 以 ../figures/ 引用
 ├─ pdf/                 thesis.pdf 編譯成品（latexmk 成功後自動從 latex/build/ 複製）+ template.pdf 學校範本原版（參考用，不覆蓋）
@@ -42,11 +42,12 @@ thesis/
 > 第四章 磁力反向模型（4.1 引言；4.2 反向模型之建立：4.2.1 反向問題之定義、4.2.2 雙線性內插、4.2.3 二維傅立葉級數、4.2.4 神經網路；4.3 反向模型之比較；4.4 磁力產生之性能評估）；第五章 結論與未來展望。
 > 本檔中 2026-12-10 之前之節號（含上方 2026-12-07 之說明）皆為舊架構；舊 label 全部保留（併入處以 `\phantomsection\label{...}`）。各節之「目的與銜接」以註解 `% [架構 2026-12-10 …]` 置於節首。
 
-### 規則 1：Notation 一律依照 `reference/Lumped parameter model.pdf`
+### 規則 1：Notation 一律依照 `reference/CalibrationPerformanceMeasure_rewrite.pdf`
 
 論文中所有符號、命名、上下標、粗體/斜體慣例，**一律以 Menq, Kuo, Fan, Li, Long,
 "Lumped-Parameter Modeling, Calibration, and Performance Measure of Flux Generation in
-Multipole Electromagnetic Actuators"（IEEE/ASME T-Mech 投稿版）為準**。
+Multipole Magnetic Tweezers"（改寫版；取代舊投稿版 Lumped parameter model.pdf，2026-12-15）為準**。
+下表「式」欄之 paper 式號（如 (7)、§II-B）係依舊投稿版記載，引用前請以改寫版核對。
 
 - 不得自創符號；若需要論文中沒有的新符號，先提出並經使用者同意，再補進下表。
 - 舊專案 / code 中的變數名（如 `A`, `Dv`, `Bstack`, `G`=電荷量 等）**不得**直接帶入論文，需轉成下表符號。
