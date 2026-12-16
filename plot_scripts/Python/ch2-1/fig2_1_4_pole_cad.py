@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 HERE = os.path.dirname(os.path.abspath(__file__))
 THESIS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 SRCDIR = os.path.join(HERE, "src_png")
-FIGDIR = os.path.join(THESIS, "figures", "ch2", "ch2-1")
+FIGDIR = os.path.join(THESIS, "figures", "ch3", "ch3-1")   # 2026-12-11 figures 夾重整後之路徑
 
 TEXT_COLOR = (0.80, 0.0, 0.0)    # 紅字（比照圖 2.4 之 P1…P6 標籤）
 ARROW_COLOR = "black"
@@ -95,8 +95,10 @@ LAYOUT = [["cylinder_sharp_tip", "cylinder_half_sharp_tip.STEP"],
           ["Slant_pole_block", "Flat_pole_block"]]
 # [MODIFIED 2026-12-07 user] 全論文並排子圖間距：版面寬 1.0\textwidth 時左右留白 3.3 mm、上下 5.4 mm
 #   GAPX = 3.3 × 1200 / (146.9 − 3.3) ≈ 28 px（原 GAP 12）；上下維持 12 px（量測約 5.4 mm）
-CROP_W, CROP_H, GAPX, GAPY = 600, 480, 28, 12
-TAG_H, TAG_PX = 70, 48     # 子圖下方 (a)–(d) 標號列高度與字高（整圖放滿版面寬時約 12 pt，與內文同）
+# [MODIFIED 2026-12-15 user] 子圖大小比照圖 3.2 之座標框（寬 54.2 mm）：子圖寬 = \FigBox（52.4 mm），整圖寬 0.748\textwidth × \FigBox/542，
+#   GAPX / GAPY / TAG 依此縮放比重算，使左右留白 3.3 mm、上下 5.4 mm、標號字高與內文同
+CROP_W, CROP_H, GAPX, GAPY = 600, 480, 38, 43
+TAG_H, TAG_PX = 70, 48   # 標號字高 ≈ 12 pt（與其他合併圖之 (a)(b) 同；2026-12-15）     # 子圖下方 (a)–(d) 標號列高度與字高（整圖放滿版面寬時約 12 pt，與內文同）
 TAG_FONT = "C:/Windows/Fonts/times.ttf"
 ANNOTATE_ONLY = "cylinder_sharp_tip"   # 只有 (1,1) 標註箭頭與說明，其餘用原始截圖（使用者指定 2026-11-21）
 

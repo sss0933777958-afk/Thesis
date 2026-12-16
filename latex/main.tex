@@ -21,6 +21,8 @@
 \newlength{\subfigH}           % 子圖共用高度（並排子圖等高 → 圖框對齊）
 \usepackage{esint}            % \oiint 封閉曲面積分（式 2.12、2.16；2026-12-15）
 \usepackage{float}            % [H]：圖固定在所在小節，不浮動到後面
+\newcommand{\FigThreeEight}{1096}   % 圖 3.8 框為扁長形（寬:高 = 1:0.88），額外放大使框高接近 \FigBox（受版心寬限制）
+\newcommand{\FigBox}{524}   % 合併圖座標框寬（0.1 mm）：全論文合併圖之框寬一律 52.4 mm（掃描 44–54 mm，52.4 mm 為無大片 [H] 留白之最大值）；單張圖 0.6\textwidth 依同比例縮放（框比 0.86）（使用者指定 2026-12-15，比照圖 3.2）
 \usepackage{diagbox}          % 表格左上角斜線格（表 2.1）
 \captionsetup[subfigure]{labelformat=parens, labelfont=normalfont}   % 子圖標號 (a)(b)(c)，與內文「圖 2.1(a)」一致
 \graphicspath{{./figures/}{../figures/}}    % cls 末行把路徑設成 ./images/，這裡改回 figures/；../figures/ = 從 PPT 匯出的論文圖（thesis/figures/chN）

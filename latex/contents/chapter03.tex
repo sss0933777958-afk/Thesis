@@ -16,7 +16,7 @@
 且於致動器製作之前，即可比較不同設計所產生之磁場。
 因此，本研究以有限元素模擬結果作為校正模型之磁場資料。
 
-據此，本章以 ANSYS Mechanical APDL 進行三維靜磁場之有限元素模擬，以其結果校正第二章所建立之磁場模型，並以校正所得之模型評估六極致動器產生磁場之性能。
+據此，本章以 ANSYS 進行三維靜磁場之有限元素模擬，以其結果校正第二章所建立之磁場模型，並以校正所得之模型評估六極致動器產生磁場之性能。
 
 本章之內容安排如下。
 第~\ref{sec:flux-calibration}~節校正磁場模型：先建立四種單一磁極之有限元素模型，以單磁荷模型分別校正，比較其特徵長度與增益，評估各磁極形狀匯聚磁場之能力；
@@ -55,7 +55,7 @@
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.665
-  \includegraphics[width=1.000\textwidth]{ch3/ch3-1/fig2-1-4_pole_cad.pdf}
+  \includegraphics[width=\dimexpr 0.748\textwidth * \FigBox / 542 \relax]{ch3/ch3-1/fig2-1-4_pole_cad.pdf}% 子圖寬比照圖 3.2 座標框 54.2 mm（2026-12-15）
   \caption{四種單一磁極之 CAD 模型：(a) 圓柱尖錐磁極；(b) 半圓柱尖錐磁極；(c) 斜刃平板磁極；(d) 平板磁極。}
   \label{fig:tip-cad}
 \end{figure}
@@ -111,7 +111,7 @@ $\gc$ 決定 $b_x$ 之大小，$\ell$ 則決定 $b_x$ 隨 $x$ 衰減之快慢，
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.87
-  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-5_calib_points.png}
+  \includegraphics[width=\dimexpr \textwidth * \FigBox / 542 \relax]{ch3/ch3-1/fig2-1-5_calib_points.png}
   \caption{四種磁極於 $y = 0$ 平面之剖面及校正點配置：(a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。
     校正點沿 $x$ 軸自 \SI{0.01}{\milli\meter} 至 \SI{0.5}{\milli\meter} 等間距排列，間距 $\Delta x = \SI{0.01}{\milli\meter}$，共 $N_c = 50$ 點。}
   \label{fig:tip-calib}
@@ -191,7 +191,7 @@ $\ellhat$ 與 $\gchat$ 係以最小平方法求得，即令模型於各校正點
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.87
-  \includegraphics[width=0.841\textwidth]{ch3/ch3-1/fig2-1-6_bx_axis.png}
+  \includegraphics[width=\dimexpr 0.982\textwidth * \FigBox / 542 \relax]{ch3/ch3-1/fig2-1-6_bx_axis.png}% 座標框比照圖 3.2（2026-12-15，原 0.841）
   \caption{四種磁極軸線上之磁場 $b_x$：有限元素模擬結果（FEM）與單磁荷模型（Model）之比較，
     (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
   \label{fig:tip-bx}
@@ -256,7 +256,7 @@ $\gchat$ 由大至小依序為圓柱尖錐磁極（\SI[per-mode=symbol]{50.93}{\
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 1.0
-  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-8_b_arrows.png}
+  \includegraphics[width=\dimexpr \textwidth * \FigBox / 462 \relax]{ch3/ch3-1/fig2-1-8_b_arrows.png}% 座標框 46.2 mm → \FigBox（2026-12-15）
   \caption{四種磁極於 $y = 0$ 平面之磁通路徑：箭頭表示磁場之方向，顏色表示其大小 $\|\bvec\|$，粉紅色圓點為磁荷之位置；
     (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
   \label{fig:tip-arrows}
@@ -282,7 +282,7 @@ $\gchat$ 由大至小依序為圓柱尖錐磁極（\SI[per-mode=symbol]{50.93}{\
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 1.0
-  \includegraphics[width=\textwidth]{ch3/ch3-1/fig2-1-10_b_contour_xy_fine_merged_log.png}
+  \includegraphics[width=\dimexpr \textwidth * \FigBox / 462 \relax]{ch3/ch3-1/fig2-1-10_b_contour_xy_fine_merged_log.png}% 座標框 46.2 mm → \FigBox（2026-12-15）
   \caption{四種磁極尖端前方 $xy$ 平面上之磁場大小 $\|\bvec\|$（四者共用色階）；
     (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
   \label{fig:tip-bxy}
@@ -300,7 +300,7 @@ $\gchat$ 由大至小依序為圓柱尖錐磁極（\SI[per-mode=symbol]{50.93}{\
 \begin{figure}[H]
   \centering
   % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm；原值 0.5
-  \includegraphics[width=0.6\textwidth]{ch3/ch3-1/fig2-1-7_bx_norm.png}
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-1/fig2-1-7_bx_norm.png}
   \caption{四種磁極軸線上磁場 $b_x$ 之衰減比較，各磁極之 $b_x$ 皆以其最大值（第一個校正點之磁場）正規化；
     (a)--(d) 對應圖~\ref{fig:tip-cad} 之四種磁極。}
   \label{fig:tip-bx-norm}
@@ -402,15 +402,15 @@ $\gchat$ 由大至小依序為圓柱尖錐磁極（\SI[per-mode=symbol]{50.93}{\
   \centering
 % [2026-12-07 使用者指定] 圖寬規則：單張 0.6\textwidth；多張整組 1.0\textwidth，並排子圖之間留白 3.3 mm（子圖裁至墨跡邊界、\hspace{3.3mm}），2x2 上下留白 5.4 mm
   %   墨跡：左 12.2–791.2 pt、右 866.8–1719.0 pt（原圖 1750.5 x 699.2 pt）；兩子圖等高 174.54 pt
-  \setlength{\subfigH}{174.54pt}
-  \begin{subfigure}[b]{194.47pt}
+  \setlength{\subfigH}{\dimexpr 168.26pt * \FigBox / 542 * \FigThreeEight / 1000 \relax}% ×0.964 座標框比照圖 3.2（2026-12-15，原 174.54pt）
+  \begin{subfigure}[b]{\dimexpr 187.47pt * \FigBox / 542 * \FigThreeEight / 1000 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=12.2pt 0 959.3pt 0, clip]{ch3/ch3-2/fig2-2-2_flux_top.pdf}
     \caption{}
     \label{fig:fem-top-whole}
   \end{subfigure}%
   \hspace{3.3mm}%
-  \begin{subfigure}[b]{212.73pt}
+  \begin{subfigure}[b]{\dimexpr 205.07pt * \FigBox / 542 * \FigThreeEight / 1000 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=866.8pt 0 31.5pt 0, clip]{ch3/ch3-2/fig2-2-2_flux_top.pdf}
     \caption{}
@@ -674,7 +674,7 @@ $3 N_I N_c$ 為磁場分量之總數。
   %   plot_scripts/Matlab/ch3-2/fig3_2_3_rms_sph06.m，FCONS = true；[2026-12-12 使用者] 改用 b_0.02（SRCDATA = 'b002'），畫出全部點）
   %   [2026-12-13 使用者] 改用 0.05 mm 資料（SRCDATA = 'sph1mm_0p05'）；墨跡與舊圖相同，trim 不變
   %   墨跡（bp）：single 63.84–1027.68 / eighteen 30.24–1027.68（橫），兩者縱向 132.96–1017.6；座標框中心 626.4 bp；兩子圖等高，總寬 = \textwidth
-  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 8846 / 19612 * 1000 / 1000 \relax}
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 8846 / 19612 * 1000 / 1000 \relax}% 座標框 50.8 mm：已達版心寬，無法再放大至 \FigBox（2026-12-15）
   \begin{subfigure}[b]{\dimexpr \subfigH * 9638 / 8846 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=63.84bp 26.4bp 16.32bp 132.96bp, clip]{ch3/ch3-2/fig3-2-3_rms_sph1mm_0p05_fcons_single_plain.png}
@@ -768,7 +768,7 @@ $r_w$ 大於 \SI{400}{\micro\meter} 後，兩模型之 $\BgIhat$ 皆隨 $r_w$ �
   % [2026-12-13 使用者] 改用 0.05 mm 資料（DATA sph1mm_0p05_fcons_10pct_step25、RDROP []，畫出 r_w = 25 µm）；墨跡與舊圖相同，trim 不變
   % fig3-2-6_ell_gain_R_b002_10pct_step25.png（4253 x 2430 px @150 dpi；plot_scripts/Matlab/ch3-2/fig3_2_6_ell_gain_R.m，DATA b002_fcons_10pct_step25、RDROP 25、DCW 3.947）
   %   墨跡（px）：x 63–4201、y 243–2411 → bp = px × 0.48；(a)(b) 墨跡間距於 \textwidth 下量得 3.29 mm
-  \includegraphics[width=\textwidth, trim=30.24bp 8.64bp 24.48bp 116.64bp, clip]{ch3/ch3-2/fig3-2-6_ell_gain_R_sph1mm_0p05_10pct_step25.png}
+  \includegraphics[width=\dimexpr 0.977\textwidth * \FigBox / 542 \relax, trim=30.24bp 8.64bp 24.48bp 116.64bp, clip]{ch3/ch3-2/fig3-2-6_ell_gain_R_sph1mm_0p05_10pct_step25.png}
   \caption{多磁荷模型之校正結果隨校正區域半徑 $r_w$ 之變化：(a) 特徵長度 $\ellhat$；(b) 致動增益 $\BgIhat$。
     其中，藍點為單參數模型，紅點為十八參數模型；$r_w = 0$ 之點為校正之初始值。}
   \label{fig:rw-sweep}
@@ -785,7 +785,7 @@ $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點，即較接近
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-2-9_err_hist_r300.png}
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-9_err_hist_r300.png}
   \caption{以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型於 $r \le \SI{300}{\micro\meter}$ 內之模型誤差分布。
     其中，藍色為 $r \le \SI{150}{\micro\meter}$ 之節點，紅色為 $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點；縱軸為占全部模型誤差之百分比。}
   \label{fig:err-hist-r300}
@@ -870,7 +870,7 @@ $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點，即較接近
      94.50 &  17.15 & -47.45 &  -8.86 &  -4.28 & -49.63 \\
      -0.75 &  -0.81 &  84.40 &  14.73 &  -9.60 & -84.90 \\
     100.26 & -14.46 & 100.71 & -18.98 &  -9.44 & 102.47
-  \end{bmatrix} \; \si{\micro\meter}
+  \end{bmatrix} \ (\si{\micro\meter})
   \label{eq:RgaE-um}
 \end{equation}
 
@@ -892,7 +892,7 @@ $[\, -1/2 \;\; \sqrt{3}/2 \;\; 0 \,]^{\mathrm{T}}$ 與 $[\, -\sqrt{3}/2 \;\; -1/
   %   [2026-12-13 使用者] 重畫：藍點改為 0.05 mm 資料單參數 ℓ̂ = 860.87 µm
   %   藍點：沿 y_a 軸、距中心 870.72 µm（單參數 ℓ̂，b_0.02＋約束 N_c = 43；2026-12-12 重畫）
   % [2026-12-09] 規則 3：前頁放不下而留白，整組等比縮為 SCALE/1000（scratchpad 二分搜尋）
-  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1817 / 3927 * 1000 / 1000 \relax}% SCALEMARK
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1817 / 3927 * 959 / 1000 * \FigBox / 542 \relax}% SCALEMARK
   \begin{subfigure}[b]{\dimexpr \subfigH * 1908 / 1817 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=88.8bp 33.6bp 39.4bp 138.2bp, clip]{ch3/ch3-2/fig2-2-8_offset_dir_top.png}
@@ -963,7 +963,7 @@ $[\, -1/2 \;\; \sqrt{3}/2 \;\; 0 \,]^{\mathrm{T}}$ 與 $[\, -\sqrt{3}/2 \;\; -1/
   % [2026-12-13 使用者] 重畫：背景 = 0.05 mm 資料（export\No gap\long_fei_sphere1mm_0p05\p<k>_y0.fld），磁荷 = 0.05 mm 資料 N_c = 43 / 55；墨跡與舊圖相同
   % [2026-12-12 使用者] 重畫：背景 = b_0.02（export\No gap\y0_plane\p<k>_y0.fld），磁荷 = b_0.02＋約束 N_c = 43 / 55
   %   墨跡（px）：左 72–2018、右（含色條）2185–4728、縱 255–2136 → bp = px × 0.48；兩子圖等高，總寬 = \textwidth
-  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1882 / 4491 \relax}
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1882 / 4491 \relax}% 座標框 50.1 mm：已達版心寬，無法再放大至 \FigBox（2026-12-15）
   \begin{subfigure}[b]{\dimexpr \subfigH * 1947 / 1882 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=34.56bp 18.24bp 1411.68bp 122.4bp, clip]{ch3/ch3-2/fig2-2-6_charge_pos.png}
@@ -1059,7 +1059,7 @@ $\Kbarhat$ 之對角元素介於 0.808 至 0.840，且為該行任一非對角�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-2-4_err_hist.png}
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-4_err_hist.png}
   \caption{兩模型於 $r_w = \SI{150}{\micro\meter}$ 內之模型誤差分布。其中，藍色為單參數模型，紅色為十八參數模型。}
   \label{fig:err-hist}
 \end{figure}
@@ -1111,7 +1111,7 @@ $d$ 為自磁極尖端沿錐面至感測器貼附點之距離；$h$ 為感測器
   \centering
   % fig3-2-5_sensor_{p1,p2}.png（2175 x 2175 px @150 dpi；plot_scripts/Matlab/ch3-2/fig3_2_5_sensor_geom.m）
   %   墨跡（px）：P1 x 100–2070、P2 x 142–2072、縱 239–2076 → bp = px × 0.48；兩子圖等高，總寬 = \textwidth，間距 3.3 mm
-  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1838 / 3904 \relax}
+  \setlength{\subfigH}{\dimexpr (\textwidth - 3.3mm) * 1838 / 3904 * 936 / 1000 * \FigBox / 542 \relax}% 座標框比照圖 3.2（2026-12-15）
   \begin{subfigure}[b]{\dimexpr \subfigH * 1971 / 1838 \relax}
     \centering
     \includegraphics[height=\subfigH, trim=48bp 47.04bp 49.92bp 114.72bp, clip]{ch3/ch3-2/fig3-2-5_sensor_p1.png}
@@ -1253,7 +1253,7 @@ $\BgVhat$ 決定磁場之整體大小，$\Mbarhat$ 描述六個感測器電壓�
 \begin{figure}[H]
   \centering
   % fig3-2-11_sensor_field.png 5170 x 2370 px @150 dpi, ink x 100-4748, y 255-2351 -> trimmed to the ink (bp = px x 0.48)
-  \includegraphics[width=\dimexpr \textwidth * 1000 / 1000 \relax, trim=48bp 8.64bp 202.08bp 122.4bp, clip]{ch3/ch3-2/fig3-2-11_sensor_field.png}% SCALEMARK318
+  \includegraphics[width=\textwidth, trim=48bp 8.64bp 202.08bp 122.4bp, clip]{ch3/ch3-2/fig3-2-11_sensor_field.png}% SCALEMARK318
   \caption{感測器配置於 $d = \SI{3}{\milli\meter}$ 時之磁場（$y = 0$ 截面）：(a) 僅 P2 之線圈通以電流；(b) 僅 P1 之線圈通以電流。
     其中，綠色矩形為感測區，紅色箭頭為感測面之單位法向量 $\nhat_k$，箭頭顏色為磁場大小。}
   \label{fig:sensor-field}
@@ -1573,7 +1573,7 @@ $\sigma_n$ 係依據霍爾感測器之規格換算而得：其輸出雜訊電壓
   \centering
   % fig3-2-12_lhat_pdf.png（plot_scripts/Matlab/ch3-2/fig3_2_12_lhat_pdf.m）
   % [2026-12-14] 規則 3：前頁放不下而留白，等比縮為 SCALE/1000（scratchpad fitfig319.py 二分搜尋）
-  \includegraphics[width=\dimexpr 0.6\textwidth * 1000 / 1000 \relax]{ch3/ch3-2/fig3-2-12_lhat_pdf.png}% SCALEMARK319
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-12_lhat_pdf.png}% SCALEMARK319
   \caption{重新校正所得之特徵長度分布與解析預測之比較（$r_w = \SI{150}{\micro\meter}$，$N_c = 43$，$\sigma_n = \SI{0.0128}{\milli\tesla}$）。
     其中，藍色為重新校正所得之 $\ellhat$ 分布，紅線為式~\eqref{eq:noise-gauss} 之高斯函數。}
   \label{fig:noise-lhat-pdf}
@@ -1595,7 +1595,7 @@ $N_c$ 再由 43 增至 295，即增加 252 個校正點，為前者之 7 倍時�
   \centering
   % fig3-2-13_kl_nc.png（plot_scripts/Matlab/ch3-2/fig3_2_13_kl_nc.m；2026-12-14 全為藍點、橫軸加 (N_c)）
   % [2026-12-14] 規則 3：前頁放不下而留白，等比縮為 SCALE/1000（scratchpad fitfig319.py 二分搜尋）
-  \includegraphics[width=\dimexpr 0.6\textwidth * 1000 / 1000 \relax]{ch3/ch3-2/fig3-2-13_kl_nc.png}% SCALEMARK320
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-13_kl_nc.png}% SCALEMARK320
   \caption{$k_{\ell}$ 隨校正點數 $N_c$ 之變化（單參數模型，$r_w = \SI{150}{\micro\meter}$）。}
   \label{fig:noise-kl-nc}
 \end{figure}
@@ -1698,7 +1698,7 @@ $\Iso$ 愈小，各方向上之增益差異愈大，於增益較小之方向須�
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.6\textwidth]{ch3/ch3-2/fig3-3-1_eval_planes.png}
+  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-3-1_eval_planes.png}
   \caption{評估效率指標與等向性指標之三個致動座標平面。}
   \label{fig:eval-planes}
 \end{figure}
@@ -1753,7 +1753,7 @@ $\Iso \ge 0.5$ 之節點占 \SI{25.63}{\percent}，$\Iso \ge 0.8$ 者僅占 \SI{
   \centering
   % [2026-12-14 使用者] 兩張直方圖合併為一張：plot_scripts/Python/ch3-3/fig3_3_3_hist_combine.py（間距於 \textwidth 下為 3.3 mm，(a)(b) 置於座標框正下方）
   % [2026-12-14] 規則 3：總結最後一行被擠到下一頁（第四章須另起新頁），整圖等比縮為 SCALE/1000（scratchpad fitfig323.py）
-  \includegraphics[width=\dimexpr \textwidth * 929 / 1000 \relax]{ch3/ch3-2/fig3-3-3_hist_eff_iso.png}% SCALEMARK323
+  \includegraphics[width=\dimexpr \textwidth * 864 / 1000 * \FigBox / 542 \relax]{ch3/ch3-2/fig3-3-3_hist_eff_iso.png}% 座標框比照圖 3.2（2026-12-15，原 929）% SCALEMARK323
   \caption{$r \le \SI{500}{\micro\meter}$ 內全部有限元素模擬節點之 (a) 效率指標 $\Eff$ 與 (b) 等向性指標 $\Iso$ 之分布。}
   \label{fig:eff-iso-hist}
 \end{figure}
