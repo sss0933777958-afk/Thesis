@@ -31,6 +31,8 @@ thesis/
 
 ## 規則
 
+> **【2026-12-16 使用者指定】完整版與預口試版連動**：`pdf/thesis.pdf`（完整版）與 `pdf/Master’s Thesis Proposal.pdf`（預口試版；2026-12-17 使用者指定檔名，原 thesis_proposal.pdf → proposal.pdf → 此名）共用同一套 .tex；預口試版由 `latex/thesis_proposal.tex`（定義 `\ProposalMode` 後 `\input{main}`）產生，省略授權書 1/3–3/3、指導教授推薦書、考試委員審定書、中英文摘要、致謝、第四、五章及附錄；封面日期為一一五年十二月，學位字樣為「碩士論文提案書／Master’s Thesis Proposal」。**每次編譯完整版後，一律接著編譯預口試版**：在 `latex/` 執行 `latexmk -outdir=build_proposal -auxdir=build_proposal thesis_proposal.tex`，再將 `build_proposal/thesis_proposal.pdf` 複製為 `pdf/Master’s Thesis Proposal.pdf`（不再產生 thesis_proposal.pdf、proposal.pdf）；兩版須同時更新。
+
 > **【2026-12-07 第二章架構變更，使用者指定】** 新增 2.1 前言（介紹本章內容），原 2.1 磁極幾何形狀之設計 → 2.2、原 2.2 多極…多個等效磁荷模型 → 2.3（含 2.3.5 校正結果）、原 2.3/2.4 → 2.4/2.5。
 > 本檔中於此日之前記載之節號（§2.1.x、§2.2.x）皆為**舊編號**，對應新節號 +1；圖檔名與 `figures/ch2/ch2-1/`、`plot_scripts/.../ch2-1/` 依規則 3 不改。
 >
@@ -194,7 +196,7 @@ Multipole Magnetic Tweezers"（改寫版；取代舊投稿版 Lumped parameter m
 | ℰ(**p**) | `\Eff(\pvec)` | 純量 | 效率指標（efficiency index；「指標」= 衡量用之純量，非無因次效率），[σ_1(**p**) σ_2(**p**) σ_3(**p**)]^{1/3}，mT/A，= 與奇異值橢球等體積之球之半徑；論文引數寫 **p**（paper 寫 ℰ(ᴮ**G**_I(**p**))；使用者指定 2026-12-14） | (29)；式 (3.71) |
 | κ(**p**) | `\Iso(\pvec)` | 純量 | 等向性指標（isotropy index），σ_3(**p**)/σ_1(**p**)，0–1；愈接近 1 各方向增益愈均等；論文引數寫 **p**（使用者指定 2026-12-14） | (30)；式 (3.72) |
 | **m** | `\vect{m}` | 3×1 | 磁性材料（磁珠）之總磁矩（magnetic moment），內部所有原子磁矩之向量和，單位 A·m²（第三章，論文新增，使用者同意 2026-12-08） | §3.2 |
-| **m**_α, **m**_{orbital_α}, **m**_{spin_α}, N_a | `\vect{m}_{\alpha}`, `\vect{m}_{\mathrm{orbital}_{\alpha}}` | 3×1 / 純量 | 第 α 個原子之磁矩及其軌道、自旋磁矩；N_a 為原子數（原子編號用 α，避開校正點 i；論文新增，使用者同意 2026-12-08） | 式 (3.1)(3.2) |
+| **m**_α, **m**_{orbital,α}, **m**_{spin,α}, N_a | `\vect{m}_{\alpha}`, `\vect{m}_{\mathrm{orbital},\alpha}` | 3×1 / 純量 | 第 α 個原子之磁矩及其軌道、自旋磁矩；N_a 為原子數（原子編號用 α，避開校正點 i；論文新增，使用者同意 2026-12-08；2026-12-16 下標改為 orbital,α／spin,α（逗號分隔）） | 式 (3.1)(3.2) |
 | V | `V` | 純量 | 磁珠之體積（斜體純量，與電壓矩陣 **V** 以粗細區分；論文新增，使用者同意 2026-12-08） | 式 (3.3) |
 | μ | `\mu` | 純量 | 磁珠之等效磁導率（論文新增，使用者同意 2026-12-08） | 式 (3.3) |
 | ᴹg_B | `\MgB`（= `\lsup{M}{g}_B`） | 純量 | 磁珠之磁化常數 (3V/μ_o)((μ−μ_o)/(μ+2μ_o))，**m** = ᴹg_B **b**，單位 A·µm²/mT（依 FEM_sim unit-reference.md）；左上標 M = 以磁矩為輸出、下標 B = 以磁場為輸入；模型定義不加帽（FEM_sim 寫 ᴹĝ_B 為校正值）（論文新增，使用者同意 2026-12-08） | 式 (3.4)(3.5) |

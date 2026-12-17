@@ -5,3 +5,4 @@ NUL
 ~$*
 # Python 快取
 __pycache__/
+latex/build_proposal/

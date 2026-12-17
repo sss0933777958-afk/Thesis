@@ -311,7 +311,7 @@ $\scvec(\pbar)$ 為僅與磁荷位置及空間位置有關之空間分布項；$
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節依疊加原理，以六個磁極尖端之磁荷描述工作空間內之磁場，並由磁通量與線圈電流之關係，將磁荷表示為線圈電流之函數，同時納入磁荷相對其理想位置之偏移，建立基於電流之多磁荷模型；第 2.2.4 小節則改以霍爾感測器電壓為輸入，建立基於霍爾電壓之多磁荷模型。
 % [2026-12-10] 以下第一部分為舊 §2.3「多極電磁致動器之磁場建模與校正」之開頭段（原 label 保留）
 \phantomsection\label{sec:flux-actuator}
-於多數多極電磁致動器或磁鑷（magnetic tweezers）中，磁極係以成對之方式配置，其原因在於單一磁極對磁性物體之作用力具有方向性之限制。
+於多數多極電磁致動器中，磁極係以成對之方式配置，其原因在於單一磁極對磁性物體之作用力具有方向性之限制。
 置於磁場中之磁性物體（如超順磁珠或磁性微探針）所受之磁力，正比於磁場強度平方之梯度，恆指向磁場較強之區域；
 而單一磁極之磁場於尖端處最強，並隨距離遞減，故無論線圈電流之方向為何，磁性物體皆僅受朝向該磁極尖端之吸引力，而無法被推離。
 換言之，單一磁極僅能產生拉力，而無法產生推力。
@@ -396,7 +396,7 @@ $\Kmat$ 為 $6 \times 6$ 之磁通分配矩陣（flux-distribution matrix），�
 故 $\Kmat$ 之對角元素理論值為 $5/6$，非對角元素為 $-1/6$。
 實際上，漏磁與各磁極幾何之差異將使 $\Kmat$ 偏離此理論值。
 
-將式~\eqref{eq:Phi-I} 代入式~\eqref{eq:Q-Phi}，再代入式~\eqref{eq:multi-charge}，$\muo$ 相互抵消，即得以線圈電流為輸入之多磁荷模型：
+將式~\eqref{eq:Phi-I} 代入式~\eqref{eq:Q-Phi}，再代入式~\eqref{eq:multi-charge}，$\muo$ 相互抵消，即得以電流為輸入之多磁荷模型：
 \begin{equation}
   \bvec(\pvec, \Ivec; \ell) = \left( \frac{\NT}{\Ra} \right) \left( \frac{1}{4\pi} \right) \left( \frac{1}{\ell^{2}} \right) \Smat(\pbar) \, \Kmat \, \Ivec
   \label{eq:multi-charge-current}
@@ -415,9 +415,10 @@ $\Kmat$ 為 $6 \times 6$ 之磁通分配矩陣（flux-distribution matrix），�
 此非線性完全包含於空間分布矩陣 $\Smat(\pbar)$ 中，由磁荷位置 $\bar{\vect{p}}_{c_i}$ 與特徵長度 $\ell$ 決定。
 因此，式~\eqref{eq:multi-charge-current} 將磁場拆分為與位置有關之空間分布項 $\Smat(\pbar)$，
 以及與位置無關之強度項 $(\NT/\Ra)(1/4\pi)(1/\ell^{2})\,\Kmat\,\Ivec$。
-藉此，磁場遍及整個空間、六輸入之分布參數（distributed-parameter）非線性致動器，
-得以表示為由六個磁荷構成之集總參數（lumped-parameter）系統；
-其工作空間內之磁場，僅需以 $\NT/\Ra$、$\Kmat$、$\ell$ 與各磁荷位置等少數參數描述。
+% [2026-12-16 使用者確認] 分布參數／集總參數改寫為兩句
+六極電磁致動器之磁場遍及整個空間，原須以場方程式或有限元素模擬求得各點之磁場，屬於分布參數（distributed-parameter）系統。
+藉由式~\eqref{eq:multi-charge-current}，此系統得以簡化為由六個磁荷構成之集總參數（lumped-parameter）系統：
+工作空間內之磁場，僅需以 $\NT/\Ra$、$\Kmat$、$\ell$ 與各磁荷位置等少數參數描述。
 
 % [2026-12-10] 以下為舊 §2.3.3「磁荷之偏移」（併入本小節；原 label 保留）
 \phantomsection\label{sec:flux-offset}
@@ -573,7 +574,7 @@ $\langle \cdot \rangle_k$ 表示於第 $k$ 個感測器之感測面上取平均�
   \Mbar = \left( \frac{5}{6\,|m_{11}|} \right) \Mmat
   \label{eq:Mbar}
 \end{equation}
-則式~\eqref{eq:multi-charge-voltage-raw} 可改寫為
+則式~\eqref{eq:multi-charge-voltage-raw} 可改寫為以霍爾電壓為輸入之多磁荷模型：
 \begin{equation}
   \bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec
   \label{eq:multi-charge-voltage}
@@ -602,10 +603,10 @@ $\Mbar$ 描述各磁極之磁通量與六個感測器電壓之關係。
 由於電子帶負電，其等效電流之方向與電子之運動方向相反，故兩者之磁矩方向皆與依電子運動方向以右手定則所得者相反。
 將原子內所有電子之軌道磁矩與自旋磁矩分別加總，第 $\alpha$ 個原子之磁矩可表示為
 \begin{equation}
-  \vect{m}_{\alpha} = \vect{m}_{\mathrm{orbital}_{\alpha}} + \vect{m}_{\mathrm{spin}_{\alpha}}
+  \vect{m}_{\alpha} = \vect{m}_{\mathrm{orbital},\alpha} + \vect{m}_{\mathrm{spin},\alpha}
   \label{eq:moment-atom}
 \end{equation}
-其中，$\vect{m}_{\mathrm{orbital}_{\alpha}}$ 與 $\vect{m}_{\mathrm{spin}_{\alpha}}$ 分別為第 $\alpha$ 個原子內所有電子之軌道磁矩與自旋磁矩之向量和。
+其中，$\vect{m}_{\mathrm{orbital},\alpha}$ 與 $\vect{m}_{\mathrm{spin},\alpha}$ 分別為第 $\alpha$ 個原子內所有電子之軌道磁矩與自旋磁矩之向量和。
 對於一磁性材料，將其內部所有原子之磁矩以向量方式相加，即得該材料之總磁矩：
 \begin{equation}
   \vect{m} = \sum_{\alpha=1}^{N_a} \vect{m}_{\alpha}

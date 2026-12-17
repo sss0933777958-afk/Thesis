@@ -36,6 +36,14 @@
 
 \newcommand{\degreeZH}{碩}  % 畢業學位，碩 for masters 或 博 for PHD
 \newcommand{\degreeEN}{Master's Thesis}  %  Fill in your degree "Master's Thisis" for masters 或 "Doctoral Dissertation" for PHD
+% [2026-12-17 使用者指定] 封面學位字樣：預口試版為「碩士論文提案書／Master’s Thesis Proposal」
+\ifdefined\ProposalMode
+  \hypersetup{pdftitle={Master’s Thesis Proposal}}   % PDF 文件標題（檢視器標題列；2026-12-17）
+  \renewcommand{\degreeEN}{Master's Thesis Proposal}
+  \newcommand{\degreeLineZH}{\degreeZH~~士~~論~~文~~提~~案~~書}
+\else
+  \newcommand{\degreeLineZH}{\degreeZH~~~士~~~論~~~文}
+\fi
 \newcommand{\titleZH}{六極電磁致動器建模、校正\\與性能評估之量化架構} % 此括弧內填入論文中文標題Chinese title here
 \newcommand{\titleEN}{A Quantitative Framework for Modeling, Calibration, and Performance Evaluation of Hexapole Electromagnetic Actuators} % 此括弧內填入論文英文標題
 \newcommand{\instituteZH}{動力機械工程學系} % 此括弧內填入畢業生所屬學系班
@@ -45,10 +53,17 @@
 \newcommand{\studentEN}{Chien-Chi Kuo} %此括弧內填入畢業生的英文姓名 Graduate's Eng. Name here
 \newcommand{\advisorZH}{李昇憲} %此括弧內填入指導教授的中文名字，如有兩個，請自行增加
 \newcommand{\advisorEN}{Dr. Sheng-Shian Li} % 此括弧內填入 advisor's English Name
+\ifdefined\ProposalMode % 預口試版封面日期：一一五年十二月（2026-12-16 使用者指定；完整版不變）
+\newcommand{\yearZH}{115}
+\newcommand{\monthZH}{12}
+\newcommand{\yearEN}{2026}
+\newcommand{\monthEN}{December}
+\else
 \newcommand{\yearZH}{116} %此括弧內填入畢業年(民國) Year of ROC  ，就是口試日期的那個月
 \newcommand{\monthZH}{8} % Graduation (Oral exam) month of ROC 
 \newcommand{\yearEN}{2027} % Graduation (oral exam) Year  
 \newcommand{\monthEN}{August} % Graduation (oral Exam) month
+\fi
 
 
 \input{2025Titlepage}
@@ -65,6 +80,8 @@
 %\restoregeometry  %back to NTHU required geometry setting
 
 % 學校條例第六點：目次不列授權書/推薦書/審定書
+% [2026-12-16 使用者指定] 預口試版（thesis_proposal.pdf）：定義 \ProposalMode 時省略授權書、推薦書、審定書、摘要與致謝
+\ifdefined\ProposalMode\else
 % (四) 學位論文授權書
 
 \includepdf[pages=1-3, fitpaper=true,
@@ -84,7 +101,9 @@
        keepaspectratio, pagecommand={{\thispagestyle{empty}}},offset=-0.0cm 0.0cm]{./front/Thesis Review Form.pdf} %offset=+right +up
 
 
+\fi
 \frontmatter %Use for book class 
+\ifdefined\ProposalMode\else
 
 %%% Necessary 中文摘要%%%
 \chapter*{摘要}
@@ -104,6 +123,7 @@
 \addcontentsline{toc}{chapter}{致謝}
 \input{front/acknowledgement}       % 致謝（Acknowledgement）
 \clearpage
+\fi
 
 % 生成目錄與符號列表
 % generate Contents of Tables, lists of figures, tables, 
@@ -133,8 +153,10 @@
 \input{contents/chapter01}
 \input{contents/chapter02}
 \input{contents/chapter03}
+\ifdefined\ProposalMode\else % 預口試版不含第四、五章（2026-12-16 使用者指定）
 \input{contents/chapter04}
 \input{contents/chapter05}
+\fi
 
 % 參考文獻  References
 
@@ -146,6 +168,7 @@
 
 % 附錄 如果沒有附錄，可以刪除這整段
 % Appendices  if no appendix, this section can be deleted
+\ifdefined\ProposalMode\else % 預口試版不含附錄（2026-12-17 使用者指定）
 \renewcommand*\appendixname{附錄}
 \appendix   % Signal the start of the appendix section
 
@@ -154,6 +177,7 @@
 
 \input{back/appendix01}
 \input{back/appendix02}
+\fi
 
 \end{document}
 

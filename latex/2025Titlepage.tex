@@ -7,7 +7,7 @@
         國\hspace{1em}立\hspace{1em}清\hspace{1em}華\hspace{1em}大\hspace{1em}學\\
         National Tsing Hua University\\
         \vspace{1.0 cm}
-        \degreeZH~~~士~~~論~~~文\\
+        \degreeLineZH\\ % [thesis 修改 2026-12-17] 學位字樣改由 main.tex 之 \degreeLineZH 提供（預口試版為「碩士論文提案書」）
         \degreeEN 
    
     \vfill  %for controlling veretical space
@@ -31,7 +31,7 @@
     
    \vfill
            
-    中~~華~~民~~國~~\zhdigits{\yearZH}~年~~\zhdigits{\monthZH}~月\\
+    中~~華~~民~~國~~\zhdigits{\yearZH}~年~~\zhnumber{\monthZH}~月\\ % [thesis 修改 2026-12-16] 月份用 \zhnumber（12 → 十二，\zhdigits 會成一二）
     \monthEN~\yearEN
 
 \end{spacing}
