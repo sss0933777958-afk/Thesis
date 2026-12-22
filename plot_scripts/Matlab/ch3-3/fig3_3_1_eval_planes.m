@@ -12,13 +12,13 @@ HERE   = fileparts(mfilename('fullpath'));
 THESIS = fileparts(fileparts(fileparts(HERE)));
 OUTDIR = fullfile(THESIS, 'figures', 'ch3', 'ch3-2');
 
-RW = 0.5;                                            % [2026-12-14 user] evaluation radius 500 um (= l_o) [mm] (was r_w = 0.15)
+RW = 0.15;                                           % [2026-12-22 user] evaluation radius = workspace 150 um [mm] (2026-12-14 was 0.5)
 % ---- style (figure-style.md) ----
 FS = 60;  FSLAB = FS;  LWBOX = 5.0;  W = 14.5;
 CB = [0.05 0.10 0.95];  CR = [0.85 0.10 0.10];  CG = [0.05 0.55 0.20];
 FA = 0.35;  LWP = 3.0;                               % plane face alpha, plane outline width
-LIM = 0.6;  TK = [-0.5 0 0.5];
-XLP = [0.12 -0.87 -0.81];  YLP = [0.75 -0.06 -0.81];   % scaled x3 with LIM
+LIM = 0.2;  TK = [-0.15 0 0.15];                     % [2026-12-22] scaled with RW (was LIM 0.6, TK +-0.5)
+XLP = [0.04 -0.29 -0.27];  YLP = [0.25 -0.02 -0.27];   % [2026-12-22] scaled with LIM 0.2 (was x3 for LIM 0.6)
 VIEW = [64 25];
 FSLEG = 45;
 s23 = sqrt(2/3);  r3 = 1/sqrt(3);

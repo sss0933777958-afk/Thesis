@@ -13,19 +13,27 @@
 %   Style : FEM_sim figure-style.md (FS 60, LWBOX 5, square panels).
 %   Output: thesis/figures/ch3/ch3-2/fig3-3-2_eff_iso_planes.png (folder chosen by the user)
 
-clear; clc;
+clearvars -except MODEL; clc;
 HERE   = fileparts(mfilename('fullpath'));
 THESIS = fileparts(fileparts(fileparts(HERE)));
 OUTDIR = fullfile(THESIS, 'figures', 'ch3', 'ch3-2');
-MATF   = ['G:\my_workspace\FEM_sim\magnetic_sim\ANSYS\main\matlab\Flux\Maxwell\data\long2016_hexapole_halfcut\.mat\' ...
-          'calib_current_maxwell_sph1mm_0p05_fcons_axshN43_R150_single.mat'];   % [2026-12-14 user] single-parameter (was ..._axshN55_R150_eighteen.mat)
+% [2026-12-22 user] MODEL switch: 'single' (N_c = 43) -> fig3-3-2_eff_iso_planes.png;
+%                                'eighteen' (N_c = 55) -> fig3-3-2_eff_iso_planes_eighteen.png
+if ~exist('MODEL', 'var'), MODEL = 'single'; end
+MDIR = 'G:\my_workspace\FEM_sim\magnetic_sim\ANSYS\main\matlab\Flux\Maxwell\data\long2016_hexapole_halfcut\.mat\';
+switch MODEL
+    case 'single',   MATF = [MDIR 'calib_current_maxwell_sph1mm_0p05_fcons_axshN43_R150_single.mat'];  SUF = '';
+    case 'eighteen', MATF = [MDIR 'calib_current_maxwell_sph1mm_0p05_fcons_axshN55_R150_eighteen.mat']; SUF = '_eighteen';
+end
 
-RW = 0.5;  GRID = 0.004;                             % [2026-12-14 user] evaluation radius 500 um, grid step [mm]
+RW = 0.15;  GRID = 0.0012;                           % [2026-12-22 user] evaluation radius = workspace 150 um, grid step [mm] (2026-12-14: 0.5 / 0.004)
 % ---- style (figure-style.md) ----
 FS = 60;  FSLAB = FS;  LWBOX = 5.0;  FSP = 50;       % FSP: pole labels
 W = 14.5;                                            % one square panel [in]
-LIM = 0.62;  RP = 0.565;  CRED = [0.85 0.10 0.10];   % view half-width, pole-label radius [mm], label colour (rule 11 red)
-RG = [0.125 0.25 0.375];  AL = 0.13;  FSAX = 85;   % [2026-12-14 user] larger x_a / y_a / z_a labels                % polar-grid circles [mm], actuator-arrow length [mm]
+LIM = 0.186;  RP = 0.1695;                           % [2026-12-22] x0.3 with RW (was 0.62 / 0.565)
+  CRED = [0.85 0.10 0.10];   % view half-width, pole-label radius [mm], label colour (rule 11 red)
+RG = [0.0375 0.075 0.1125];  AL = 0.039;             % [2026-12-22] x0.3 with RW (was [0.125 0.25 0.375] / 0.13)
+  FSAX = 85;   % [2026-12-14 user] larger x_a / y_a / z_a labels                % polar-grid circles [mm], actuator-arrow length [mm]
 
 % ---- model ----
 M = load(MATF, 'l_hat', 'e', 'gI_hat', 'KI_bar');
@@ -78,13 +86,13 @@ for c = 1:2
         for th = (0:45:315) * pi/180
             plot(ax, [0 RW*cos(th)], [0 RW*sin(th)], '-', 'Color', [0.25 0.25 0.25], 'LineWidth', 1.5);
         end
-        plot(ax, RW*cos(t), RW*sin(t), 'k-', 'LineWidth', LWBOX);       % workspace boundary r = 500 um
+        plot(ax, RW*cos(t), RW*sin(t), 'k-', 'LineWidth', LWBOX);       % workspace boundary r = 150 um
         % actuator-frame arrows at the centre
         quiver(ax, 0, 0, AL, 0, 0, 'k', 'LineWidth', 4, 'MaxHeadSize', 0.6);
         quiver(ax, 0, 0, 0, AL, 0, 'k', 'LineWidth', 4, 'MaxHeadSize', 0.6);
-        text(ax, AL + 0.015, -0.045, sprintf('$%s_a$', PL{k,3}{1}), 'Interpreter', 'latex', 'FontSize', FSAX, ...
+        text(ax, AL + 0.0045, -0.0135, sprintf('$%s_a$', PL{k,3}{1}), 'Interpreter', 'latex', 'FontSize', FSAX, ...
              'HorizontalAlignment', 'left', 'VerticalAlignment', 'middle');
-        text(ax, -0.035, AL + 0.015, sprintf('$%s_a$', PL{k,3}{2}), 'Interpreter', 'latex', 'FontSize', FSAX, ...
+        text(ax, -0.0105, AL + 0.0045, sprintf('$%s_a$', PL{k,3}{2}), 'Interpreter', 'latex', 'FontSize', FSAX, ...
              'HorizontalAlignment', 'right', 'VerticalAlignment', 'bottom');
         % pole labels (red) outside the workspace boundary
         pos = [RP 0; -RP 0; 0 RP; 0 -RP];  ha = {'left','right','center','center'};  va = {'middle','middle','bottom','top'};
@@ -106,7 +114,7 @@ for c = 1:2
     fprintf('column %d colour bar [%g %g], ticks %s\n', c, cl, mat2str(ct));
 end
 fig.PaperUnits = 'inches';  fig.PaperSize = [FW FH];  fig.PaperPosition = [0 0 FW FH];
-out = fullfile(OUTDIR, 'fig3-3-2_eff_iso_planes.png');
+out = fullfile(OUTDIR, ['fig3-3-2_eff_iso_planes' SUF '.png']);
 print(fig, out, '-dpng', '-r100');  close(fig);
 fprintf('wrote %s\n', out);
 
