@@ -22,7 +22,7 @@ thesis/
    │   ├─ C_Abstract.tex / Eng_Abstract.tex   中/英文摘要
    │   ├─ acknowledgement.tex                 致謝
    │   └─ *.pdf          授權書/指導教授推薦書/考試委員審定書（簽名後掃描替換）
-   ├─ contents/         正文：chapter01.tex ~ chapter06.tex，一章一檔（2026-12-22 新增第五章軟體，結論移至第六章）（增減章在 main.tex 改）
+   ├─ contents/         正文：chapter01.tex ~ chapter05.tex，一章一檔（2026-12-22 曾增第五章軟體，同日取消，結論仍為第五章）（增減章在 main.tex 改）
    ├─ back/             appendix01.tex, appendix02.tex 附錄 + references.bib 參考文獻庫
    ├─ figures/          （範本預留；論文圖實際放在 thesis/figures/，見上）
    ├─ fonts/            範本附字型；中文用 fonts/chinese/BiauKai.ttf（標楷體 DFKai-SB）
@@ -31,7 +31,7 @@ thesis/
 
 ## 規則
 
-> **【2026-12-16 使用者指定】完整版與預口試版連動**：`pdf/thesis.pdf`（完整版）與 `pdf/Master’s Thesis Proposal.pdf`（預口試版；2026-12-17 使用者指定檔名，原 thesis_proposal.pdf → proposal.pdf → 此名）共用同一套 .tex；預口試版由 `latex/thesis_proposal.tex`（定義 `\ProposalMode` 後 `\input{main}`）產生，省略授權書 1/3–3/3、指導教授推薦書、考試委員審定書、中英文摘要、致謝及附錄（第四至六章自 2026-12-21 起改為納入，目前僅標題，使目錄列出其章節與頁碼；第五章為「致動器設計評估軟體之開發」（2026-12-22 使用者指定，指導教授要求將第三章以前之流程做成供使用者評估不同磁極設計之自動化軟體）；結論為第六章，章名於預口試版為「結論與未來研究」，完整版為「結論與未來展望」，由 main.tex 之 `\chConclTitle` 切換；tools/split.py 輸出 ch1–ch6、ch7_back）；封面日期為一一五年十二月，學位字樣為「碩士論文提案書／Master’s Thesis Proposal」。**每次編譯完整版後，一律接著編譯預口試版**：在 `latex/` 執行 `latexmk -outdir=build_proposal -auxdir=build_proposal thesis_proposal.tex`，再將 `build_proposal/thesis_proposal.pdf` 複製為 `pdf/Master’s Thesis Proposal.pdf`（不再產生 thesis_proposal.pdf、proposal.pdf）；兩版須同時更新。
+> **【2026-12-16 使用者指定】完整版與預口試版連動**：`pdf/thesis.pdf`（完整版）與 `pdf/Master’s Thesis Proposal.pdf`（預口試版；2026-12-17 使用者指定檔名，原 thesis_proposal.pdf → proposal.pdf → 此名）共用同一套 .tex；預口試版由 `latex/thesis_proposal.tex`（定義 `\ProposalMode` 後 `\input{main}`）產生，省略授權書 1/3–3/3、指導教授推薦書、考試委員審定書、中英文摘要、致謝及附錄（第四、五章自 2026-12-21 起改為納入，使目錄列出其章節與頁碼；第四章未完成之節以「本節預計……」摘要；結論為第五章，章名於預口試版為「結論與未來研究」，完整版為「結論與未來展望」，由 main.tex 之 `\chConclTitle` 切換；2026-12-22 曾新增「致動器設計評估軟體之開發」章，同日使用者取消；tools/split.py 輸出 ch1–ch5、ch6_back）；封面日期為一一五年十二月，學位字樣為「碩士論文提案書／Master’s Thesis Proposal」。**每次編譯完整版後，一律接著編譯預口試版**：在 `latex/` 執行 `latexmk -outdir=build_proposal -auxdir=build_proposal thesis_proposal.tex`，再將 `build_proposal/thesis_proposal.pdf` 複製為 `pdf/Master’s Thesis Proposal.pdf`（不再產生 thesis_proposal.pdf、proposal.pdf）；兩版須同時更新。
 
 > **【2026-12-07 第二章架構變更，使用者指定】** 新增 2.1 前言（介紹本章內容），原 2.1 磁極幾何形狀之設計 → 2.2、原 2.2 多極…多個等效磁荷模型 → 2.3（含 2.3.5 校正結果）、原 2.3/2.4 → 2.4/2.5。
 > 本檔中於此日之前記載之節號（§2.1.x、§2.2.x）皆為**舊編號**，對應新節號 +1；圖檔名與 `figures/ch2/ch2-1/`、`plot_scripts/.../ch2-1/` 依規則 3 不改。
