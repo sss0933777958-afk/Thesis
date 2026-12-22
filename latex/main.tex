@@ -44,6 +44,12 @@
 \else
   \newcommand{\degreeLineZH}{\degreeZH~~~士~~~論~~~文}
 \fi
+% [2026-12-21 使用者指定] 第五章章名：預口試版為「結論與未來研究」，完整版維持「結論與未來展望」
+\ifdefined\ProposalMode
+  \newcommand{\chFiveTitle}{結論與未來研究}
+\else
+  \newcommand{\chFiveTitle}{結論與未來展望}
+\fi
 \newcommand{\titleZH}{六極電磁致動器建模、校正\\與性能評估之量化架構} % 此括弧內填入論文中文標題Chinese title here
 \newcommand{\titleEN}{A Quantitative Framework for Modeling, Calibration, and Performance Evaluation of Hexapole Electromagnetic Actuators} % 此括弧內填入論文英文標題
 \newcommand{\instituteZH}{動力機械工程學系} % 此括弧內填入畢業生所屬學系班
@@ -53,6 +59,8 @@
 \newcommand{\studentEN}{Chien-Chi Kuo} %此括弧內填入畢業生的英文姓名 Graduate's Eng. Name here
 \newcommand{\advisorZH}{李昇憲} %此括弧內填入指導教授的中文名字，如有兩個，請自行增加
 \newcommand{\advisorEN}{Dr. Sheng-Shian Li} % 此括弧內填入 advisor's English Name
+\newcommand{\coadvisorZH}{孟嘉祥} % [thesis 修改 2026-12-21] 共同指導教授中文名字
+\newcommand{\coadvisorEN}{Dr. Chia-Hsiang Menq} % [thesis 修改 2026-12-21] co-advisor's English Name
 \ifdefined\ProposalMode % 預口試版封面日期：一一五年十二月（2026-12-16 使用者指定；完整版不變）
 \newcommand{\yearZH}{115}
 \newcommand{\monthZH}{12}
@@ -153,10 +161,9 @@
 \input{contents/chapter01}
 \input{contents/chapter02}
 \input{contents/chapter03}
-\ifdefined\ProposalMode\else % 預口試版不含第四、五章（2026-12-16 使用者指定）
+% [2026-12-21 使用者指定] 預口試版亦含第四、五章（目前僅標題），使目錄列出其章節與頁碼（原 2026-12-16 為不含）
 \input{contents/chapter04}
 \input{contents/chapter05}
-\fi
 
 % 參考文獻  References
 

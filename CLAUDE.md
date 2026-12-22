@@ -15,7 +15,7 @@ thesis/
 └─ latex/               論文本體，可獨立編譯的 LaTeX 專案
    ├─ main.tex          主檔：填基本資料（題目/姓名/學號/口試年月）+ 依序 \input 各部分；不寫內文
    ├─ nthu_thesis.cls   學校文件類別（版面/字型/行距/章節樣式）；僅改字型兩處，標 [thesis 修改]
-   ├─ 2025Titlepage.tex 封面/書名頁版面（main.tex 引入兩次），不動
+   ├─ 2025Titlepage.tex 封面/書名頁版面（main.tex 引入兩次），不動；唯 2026-12-21 使用者指定加「共同指導教授 Co-advisor」一行（\coadvisorZH/EN 定義於 main.tex）
    ├─ notation.tex      符號巨集（規則 1 的唯一實作），main.tex 前言 \input
    ├─ .latexmkrc        編譯設定（xelatex、輸出到 build/、nomencl/glossaries 規則）
    ├─ front/            正文前頁面
@@ -31,7 +31,7 @@ thesis/
 
 ## 規則
 
-> **【2026-12-16 使用者指定】完整版與預口試版連動**：`pdf/thesis.pdf`（完整版）與 `pdf/Master’s Thesis Proposal.pdf`（預口試版；2026-12-17 使用者指定檔名，原 thesis_proposal.pdf → proposal.pdf → 此名）共用同一套 .tex；預口試版由 `latex/thesis_proposal.tex`（定義 `\ProposalMode` 後 `\input{main}`）產生，省略授權書 1/3–3/3、指導教授推薦書、考試委員審定書、中英文摘要、致謝、第四、五章及附錄；封面日期為一一五年十二月，學位字樣為「碩士論文提案書／Master’s Thesis Proposal」。**每次編譯完整版後，一律接著編譯預口試版**：在 `latex/` 執行 `latexmk -outdir=build_proposal -auxdir=build_proposal thesis_proposal.tex`，再將 `build_proposal/thesis_proposal.pdf` 複製為 `pdf/Master’s Thesis Proposal.pdf`（不再產生 thesis_proposal.pdf、proposal.pdf）；兩版須同時更新。
+> **【2026-12-16 使用者指定】完整版與預口試版連動**：`pdf/thesis.pdf`（完整版）與 `pdf/Master’s Thesis Proposal.pdf`（預口試版；2026-12-17 使用者指定檔名，原 thesis_proposal.pdf → proposal.pdf → 此名）共用同一套 .tex；預口試版由 `latex/thesis_proposal.tex`（定義 `\ProposalMode` 後 `\input{main}`）產生，省略授權書 1/3–3/3、指導教授推薦書、考試委員審定書、中英文摘要、致謝及附錄（第四、五章自 2026-12-21 起改為納入，目前僅標題，使目錄列出其章節與頁碼；第五章章名於預口試版為「結論與未來研究」，完整版為「結論與未來展望」，由 main.tex 之 `\chFiveTitle` 切換）；封面日期為一一五年十二月，學位字樣為「碩士論文提案書／Master’s Thesis Proposal」。**每次編譯完整版後，一律接著編譯預口試版**：在 `latex/` 執行 `latexmk -outdir=build_proposal -auxdir=build_proposal thesis_proposal.tex`，再將 `build_proposal/thesis_proposal.pdf` 複製為 `pdf/Master’s Thesis Proposal.pdf`（不再產生 thesis_proposal.pdf、proposal.pdf）；兩版須同時更新。
 
 > **【2026-12-07 第二章架構變更，使用者指定】** 新增 2.1 前言（介紹本章內容），原 2.1 磁極幾何形狀之設計 → 2.2、原 2.2 多極…多個等效磁荷模型 → 2.3（含 2.3.5 校正結果）、原 2.3/2.4 → 2.4/2.5。
 > 本檔中於此日之前記載之節號（§2.1.x、§2.2.x）皆為**舊編號**，對應新節號 +1；圖檔名與 `figures/ch2/ch2-1/`、`plot_scripts/.../ch2-1/` 依規則 3 不改。
@@ -45,6 +45,8 @@ thesis/
 > 本檔中 2026-12-10 之前之節號（含上方 2026-12-07 之說明）皆為舊架構；舊 label 全部保留（併入處以 `\phantomsection\label{...}`）。各節之「目的與銜接」以註解 `% [架構 2026-12-10 …]` 置於節首。
 
 > **【2026-12-15 使用者指定】§2.2.2 依預口試投影片 slide 9 改寫**：新增式 (2.6)–(2.9)（無旋場與純量位）、(2.10) 點磁荷 **H**、(2.12)–(2.14) 磁極球面之磁通守恆、(2.17) μ_o q = Φ；原 (2.6) 磁荷磁場 → (2.11)、原 (2.7)(2.8) 球面積分 → (2.15)(2.16)、原 (2.9) q = Φ/μ_o 起（含霍普金森定律、單磁荷模型及其後第二章全部式子）一律 +9（以 .tex 之 label 為準）。下表第二章式號多為舊號，引用前以 PDF 核對。圖 2.3 (a) 點電荷、(b) 磁極（對調），加半徑 r 之虛線圓。
+>
+> **【2026-12-21 使用者指定（指導教授要求 “voltage measure direct”）】** 模型名稱「基於霍爾電壓」→「**基於直接量測電壓**」（§2.2.4、§2.3.2、§3.2.4 標題及全書內文）；「以霍爾感測器電壓為輸入」→「以直接量測電壓為輸入」；§2.2.4 定義處寫「以感測器直接量測之電壓（directly measured voltage）為輸入」。硬體名「霍爾感測器」、霍爾效應物理說明、變數用之「感測器電壓」、符號與英文矩陣名不變。本檔較早記載之「基於霍爾電壓」皆為舊名。
 >
 ### 規則 1：Notation 一律依照 `reference/CalibrationPerformanceMeasure_rewrite.pdf`
 
@@ -110,7 +112,7 @@ Multipole Magnetic Tweezers"（改寫版；取代舊投稿版 Lumped parameter m
 | **p** | `\mathbf{p}` | 3×1 | 工作空間任一點位置 | §II-B |
 | **p**_c, **p**_{c_i} | `\mathbf{p}_c`, `\vect{p}_{c_i}` | 3×1 | 磁荷位置（第 i 極；編號在下一層） | §II-B |
 | ℓ | `\ell` | 純量 | characteristic length（正規化尺度） | §II-B |
-| ℓ_o | `\ell_o` | 純量 | 工作空間設計尺寸：工作空間中心至磁極尖端距離（= 500 µm；與 ℓ = 中心至磁荷距離不同，ℓ̂ > ℓ_o；使用者指定 2026-12-04，§2.2.1） | §II-C |
+| ℓ_o | `\ell_o` | 純量 | 致動器之設計半徑（2026-12-21 由「工作空間設計尺寸」改；工作空間 = 半徑 150 µm 之球形區域）：工作空間中心至磁極尖端距離（= 500 µm；與 ℓ = 中心至磁荷距離不同，ℓ̂ > ℓ_o；使用者指定 2026-12-04，§2.2.1） | §II-C |
 | ĝ_c | `\gchat` | 純量 | 單磁荷模型增益 = (N_T/ℛ_a)(1/4π)(1/ℓ̂²)（論文新增） | 式 (2.14) |
 | I | `I` | 純量 | 單一線圈電流（斜體純量；與 6×1 電流向量 **I** 以粗細區分；論文新增） | 式 (2.10) |
 | **p̄**, **p̄**_c | `\bar{\mathbf{p}}` | 3×1 | 無因次位置，**p̄** = **p**/ℓ | §II-B |

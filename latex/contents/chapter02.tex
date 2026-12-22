@@ -21,9 +21,9 @@
 本章之內容安排如下。
 第~\ref{sec:flux-model}~節建立磁場模型：先由庫侖定律說明點電荷之電場，再將單一磁極尖端之磁場以一磁荷描述，建立單磁荷模型；
 接著以多個磁荷之疊加描述工作空間內之磁場，並將磁荷表示為線圈電流之函數，同時納入磁荷相對其理想位置之偏移，建立基於電流之多磁荷模型；
-最後以霍爾感測器量測各磁極之磁通量，建立基於霍爾電壓之多磁荷模型。
+最後以霍爾感測器量測各磁極之磁通量，建立基於直接量測電壓之多磁荷模型。
 第~\ref{sec:force-model}~節則以磁珠於外加磁場中之磁化特性為基礎，將上述兩種磁場模型代入磁珠所受之磁力，
-分別建立基於電流與基於霍爾電壓之磁力模型。
+分別建立基於電流與基於直接量測電壓之磁力模型。
 本章所建立之模型參數，將於第三章以有限元素模擬結果加以校正。
 
 \section{磁場模型之建立}
@@ -518,7 +518,7 @@ $\BgI$ 將線圈匝數、集總磁阻、特徵長度及 $\Kmat$ 原有之大小�
 即位於以工作空間中心為球心、半徑 $\ell$ 之球面上，此球面稱為磁荷球面（charge sphere），
 式~\eqref{eq:multi-charge-offset} 之空間分布即簡化為僅由單一幾何參數 $\ell$ 決定。
 
-\subsection{基於霍爾電壓之多磁荷模型之建立}
+\subsection{基於直接量測電壓之多磁荷模型之建立}
 \label{sec:flux-voltage}
 
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節以設置於各磁極之霍爾感測器量測磁通量，建立磁荷與感測器電壓之關係，並沿用第 2.2.3 小節之空間分布與磁荷偏移，建立基於霍爾電壓之多磁荷模型；第 2.3 節即以本節所建立之兩種磁場模型為基礎，分別建立基於電流與基於霍爾電壓之磁力模型。
@@ -532,7 +532,7 @@ $\BgI$ 將線圈匝數、集總磁阻、特徵長度及 $\Kmat$ 原有之大小�
 另一方面，工作空間內之磁場實際上係由六個磁極尖端之磁通量所決定；若能直接量測各磁極之磁通量，並以之作為模型之輸入，即可避開線圈電流與磁通量間之遲滯關係。
 
 然而，磁極尖端之磁通量無法直接量測。
-為此，本研究於各磁極尖端附近之表面配置霍爾感測器，量測通過該處之局部磁場，並以其輸出電壓求得各磁極之磁通量，據此建立以霍爾感測器電壓為輸入之多磁荷模型。
+為此，本研究於各磁極尖端附近之表面配置霍爾感測器，量測通過該處之局部磁場，並以其輸出電壓求得各磁極之磁通量，據此建立以感測器直接量測之電壓（directly measured voltage）為輸入之多磁荷模型。
 本研究著重於此模型之建立及其校正方法，其對遲滯之改善效果，則有待後續以實驗加以驗證。
 
 % 2.2.4 推導（使用者確認 2026-12-10）：v_k = s_H ⟨n̂_k·b⟩_k（感測面平均，同 FEM_sim build_V_matrix：中心面法向磁場平均 × S_hall）；
@@ -574,12 +574,12 @@ $\langle \cdot \rangle_k$ 表示於第 $k$ 個感測器之感測面上取平均�
   \Mbar = \left( \frac{5}{6\,|m_{11}|} \right) \Mmat
   \label{eq:Mbar}
 \end{equation}
-則式~\eqref{eq:multi-charge-voltage-raw} 可改寫為以霍爾電壓為輸入之多磁荷模型：
+則式~\eqref{eq:multi-charge-voltage-raw} 可改寫為以直接量測電壓為輸入之多磁荷模型：
 \begin{equation}
   \bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec
   \label{eq:multi-charge-voltage}
 \end{equation}
-其中，$\BgV = (1/4\pi)(1/\ell^{2})(6|m_{11}|/5)$ 為基於霍爾電壓之致動增益，單位為 \si[per-mode=symbol]{\milli\tesla\per\milli\volt}；
+其中，$\BgV = (1/4\pi)(1/\ell^{2})(6|m_{11}|/5)$ 為基於直接量測電壓之致動增益，單位為 \si[per-mode=symbol]{\milli\tesla\per\milli\volt}；
 $\Mbar$ 描述各磁極之磁通量與六個感測器電壓之關係。
 
 比較式~\eqref{eq:multi-charge-voltage} 與式~\eqref{eq:multi-charge-offset} 可知，
@@ -822,13 +822,13 @@ $\vect{L}_k(\pbar, \evec)$ 則僅與位置及磁荷之位置有關，描述磁�
 $\FgI$ 則由磁珠之磁化常數 $\MgB$、特徵長度 $\ell$ 與致動增益 $\BgI$ 組成。
 % [2026-12-11 使用者指定] 2.3.2 自新頁開始
 \clearpage
-\subsection{基於霍爾電壓之磁力模型}
+\subsection{基於直接量測電壓之磁力模型}
 \label{sec:force-voltage}
 
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節將第 2.2.4 小節之基於霍爾電壓之多磁荷模型代入磁珠所受之磁力，使磁力表示為霍爾感測器電壓之函數，建立基於霍爾電壓之磁力模型；本章所建立之磁場與磁力模型中，特徵長度、磁荷偏移與增益等參數皆待校正，第三章即以有限元素模擬結果校正磁場模型之參數。
 % 2.3.2（使用者確認 2026-12-11）：理論代入寫法（M̄、ᶠg_V = (ᴹg_B/2ℓ)(ᴮg_V)²），未採參考 Force_CHM.pdf 之獨立 D̄；新符號 ᶠg_V（pN/mV²）
-將第~\ref{sec:flux-voltage}~小節之基於霍爾電壓之多磁荷模型，即式~\eqref{eq:multi-charge-voltage} 之 $\bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec$，
-代入式~\eqref{eq:force-bead}，即可建立以霍爾感測器電壓為輸入之磁力模型。
+將第~\ref{sec:flux-voltage}~小節之基於直接量測電壓之多磁荷模型，即式~\eqref{eq:multi-charge-voltage} 之 $\bvec(\pvec, \vvec; \ell, \evec) = \BgV \, \Smat(\pbar, \evec) \, \Mbar \, \vvec$，
+代入式~\eqref{eq:force-bead}，即可建立以直接量測電壓為輸入之磁力模型。
 式~\eqref{eq:multi-charge-voltage} 與式~\eqref{eq:multi-charge-offset} 之空間分布矩陣 $\Smat(\pbar, \evec)$ 相同，且 $\BgV$、$\Mbar$ 與 $\vvec$ 皆與位置無關。
 依式~\eqref{eq:bb-current} 至式~\eqref{eq:force-current} 之相同步驟，磁珠所受磁力之 $k$ 分量可表示為
 \begin{equation}
@@ -841,9 +841,9 @@ $\FgI$ 則由磁珠之磁化常數 $\MgB$、特徵長度 $\ell$ 與致動增益 
   \label{eq:force-voltage}
 \end{equation}
 其中，$\vect{L}_k(\pbar, \evec)$ 與式~\eqref{eq:Lk} 相同；
-$\FgV = (\MgB/2\ell)(\BgV)^{2}$ 為基於霍爾電壓之磁力增益，單位為 \si[per-mode=symbol]{\pico\newton\per\milli\volt\squared}；
-左上標 $F$ 表示以磁力為輸出，下標 $V$ 表示以霍爾感測器電壓為輸入。
-式~\eqref{eq:force-voltage} 即為基於霍爾電壓之磁力模型。
+$\FgV = (\MgB/2\ell)(\BgV)^{2}$ 為基於直接量測電壓之磁力增益，單位為 \si[per-mode=symbol]{\pico\newton\per\milli\volt\squared}；
+左上標 $F$ 表示以磁力為輸出，下標 $V$ 表示以直接量測電壓為輸入。
+式~\eqref{eq:force-voltage} 即為基於直接量測電壓之磁力模型。
 
 式~\eqref{eq:force-voltage} 與式~\eqref{eq:force-current} 之空間分布 $\vect{L}_k(\pbar, \evec)$ 相同，兩者之差異在於：
 前者以 $\Mbar$ 由感測器電壓求得各磁極之磁通量，後者則以 $\Kbar$ 由線圈電流求得。
