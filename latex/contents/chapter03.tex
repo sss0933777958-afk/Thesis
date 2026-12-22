@@ -754,10 +754,10 @@ $\BgIhat$ 由 \SI[per-mode=symbol]{10.805}{\milli\tesla\per\ampere} 變為 \SI[p
 兩參數之性質不同。$\BgIhat$ 為致動器將線圈電流轉換為磁場之增益，反映致動器本身之特性，理應與校正區域之大小無關；
 $\ellhat$ 則描述等效磁荷之位置，為依校正區域而定之等效值。因此，本研究以 $\BgIhat$ 是否隨 $r_w$ 改變，判斷校正所得之參數是否可靠。
 由圖~\ref{fig:rw-sweep}(a) 可見，兩模型所得之 $\ellhat$ 於各 $r_w$ 下皆相符，並於 $r_w$ 大於 \SI{75}{\micro\meter} 後隨 $r_w$ 增加而遞減，符合其等效值之性質。
-由圖~\ref{fig:rw-sweep}(b) 可見，$r_w$ 介於 \SI{75}{\micro\meter} 至 \SI{400}{\micro\meter} 時，兩模型之 $\BgIhat$ 變化皆不超過 \SI{1.77}{\percent}，
+由圖~\ref{fig:rw-sweep}(b) 可見，$r_w$ 介於 \SI{75}{\micro\meter} 至 \SI{400}{\micro\meter} 時，兩模型之 $\BgIhat$ 幾乎不隨 $r_w$ 改變，單參數模型與十八參數模型之變化率分別不超過 \SI{1.77}{\percent} 與 \SI{1.41}{\percent}，
 且十八參數模型恆較單參數模型高 \SI{6.1}{\percent} 至 \SI{8.1}{\percent}；
 $r_w$ 大於 \SI{400}{\micro\meter} 後，兩模型之 $\BgIhat$ 皆隨 $r_w$ 增加而下降，於 $r_w$ 接近 \SI{500}{\micro\meter} 時分別降至 \SI[per-mode=symbol]{5.445}{\milli\tesla\per\ampere} 與 \SI[per-mode=symbol]{6.079}{\milli\tesla\per\ampere}。
-故校正所得之參數於 $r_w \le \SI{400}{\micro\meter}$ 時可靠，$r_w$ 大於 \SI{400}{\micro\meter} 時則不可靠。
+故校正所得之參數於 $r_w$ 介於 \SI{75}{\micro\meter} 至 \SI{400}{\micro\meter} 時可靠，$r_w$ 大於 \SI{400}{\micro\meter} 時則不可靠。
 
 \begin{figure}[H]
   \centering
@@ -770,28 +770,40 @@ $r_w$ 大於 \SI{400}{\micro\meter} 後，兩模型之 $\BgIhat$ 皆隨 $r_w$ �
   \label{fig:rw-sweep}
 \end{figure}
 
+% [2026-12-22 使用者] 刪除圖 fig:err-hist-r300（r_w = 300 µm 誤差分布）與準確度比較段；改以圖 fig:rw-sweep 說明 r_w = 150 µm 之可靠性（變化率：rms_ladder_R_sph1mm_0p05_fcons_10pct_step25.mat，75–400 µm，(max−min)/min：單 1.773 %、十八 1.409 %）
 $r_w = \SI{400}{\micro\meter}$ 時，最外層校正點與磁極尖端之距離為 \SI{100}{\micro\meter}。
-磁荷模型以點源描述各磁極之磁通量，校正點愈接近磁極尖端，此近似愈不成立，模型對該處磁場之描述誤差愈大。
-此一趨勢可由圖~\ref{fig:err-hist-r300} 看出。圖~\ref{fig:err-hist-r300} 為以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型，
-於 $r \le \SI{300}{\micro\meter}$ 內全部有限元素模擬節點之模型誤差，即有限元素模擬所得之磁場與模型預測之磁場之差之大小，依節點與工作空間中心之距離 $r$ 分為兩組：
-$r \le \SI{150}{\micro\meter}$ 之節點，模型誤差之平均值為 \SI{0.1302}{\milli\tesla}；
-$\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點，即較接近磁極尖端者，則為 \SI{0.3182}{\milli\tesla}，為前者之 2.44 倍。
-當 $r_w$ 大於 \SI{400}{\micro\meter}，即校正點與磁極尖端之距離小於 \SI{100}{\micro\meter} 時，此誤差已大至模型無法描述該處之磁場；
+磁荷模型以點源描述各磁極之磁通量，校正點愈接近磁極尖端，此近似愈不成立；
+當 $r_w$ 大於 \SI{400}{\micro\meter}，即校正點與磁極尖端之距離小於 \SI{100}{\micro\meter} 時，
 校正時為使模型吻合這些校正點，$\BgIhat$ 隨之偏移，不再代表致動器之特性，即為參數不可靠之原因。
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-9_err_hist_r300.png}
-  \caption{以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型於 $r \le \SI{300}{\micro\meter}$ 內之模型誤差分布。
-    其中，藍色為 $r \le \SI{150}{\micro\meter}$ 之節點，紅色為 $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點；縱軸為占全部模型誤差之百分比。}
-  \label{fig:err-hist-r300}
-\end{figure}
+由圖~\ref{fig:rw-sweep}(b) 可知，$r_w = \SI{150}{\micro\meter}$ 位於參數可靠之 \SI{75}{\micro\meter} 至 \SI{400}{\micro\meter} 範圍內；
+故本研究之工作空間取為半徑 \SI{150}{\micro\meter} 之球形區域，並以之作為校正區域，所校正得之參數皆位於可靠之範圍內。
+後文即採用 $r_w = \SI{150}{\micro\meter}$ 及上述校正點數下之參數。
 
-於可靠之範圍內，校正區域之大小雖不影響 $\BgIhat$，卻影響模型之準確度。
-由圖~\ref{fig:err-hist-r300} 可見，以 $r_w = \SI{300}{\micro\meter}$ 校正之模型，於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之模型誤差平均值為 \SI{0.1302}{\milli\tesla}；
-以 $r_w = \SI{150}{\micro\meter}$ 校正之模型，於同一工作空間內則為 \SI{0.0386}{\milli\tesla}（見圖~\ref{fig:err-hist}），前者為後者之 3.37 倍。
-換言之，擴大校正區域雖可使模型涵蓋較大之工作空間，卻降低模型於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之準確度。
-因此，本研究取 $r_w = \SI{150}{\micro\meter}$，以兼顧參數之可靠性與模型之準確度；後文即採用 $r_w = \SI{150}{\micro\meter}$ 及上述校正點數下之參數。
+% ===== 以下為刪除之原文（2026-12-22） =====
+% $r_w = \SI{400}{\micro\meter}$ 時，最外層校正點與磁極尖端之距離為 \SI{100}{\micro\meter}。
+% 磁荷模型以點源描述各磁極之磁通量，校正點愈接近磁極尖端，此近似愈不成立，模型對該處磁場之描述誤差愈大。
+% 此一趨勢可由圖~\ref{fig:err-hist-r300} 看出。圖~\ref{fig:err-hist-r300} 為以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型，
+% 於 $r \le \SI{300}{\micro\meter}$ 內全部有限元素模擬節點之模型誤差，即有限元素模擬所得之磁場與模型預測之磁場之差之大小，依節點與工作空間中心之距離 $r$ 分為兩組：
+% $r \le \SI{150}{\micro\meter}$ 之節點，模型誤差之平均值為 \SI{0.1302}{\milli\tesla}；
+% $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點，即較接近磁極尖端者，則為 \SI{0.3182}{\milli\tesla}，為前者之 2.44 倍。
+% 當 $r_w$ 大於 \SI{400}{\micro\meter}，即校正點與磁極尖端之距離小於 \SI{100}{\micro\meter} 時，此誤差已大至模型無法描述該處之磁場；
+% 校正時為使模型吻合這些校正點，$\BgIhat$ 隨之偏移，不再代表致動器之特性，即為參數不可靠之原因。
+% 
+% \begin{figure}[H]
+%   \centering
+%   \includegraphics[width=\dimexpr 0.6\textwidth * \FigBox / 542 \relax]{ch3/ch3-2/fig3-2-9_err_hist_r300.png}
+%   \caption{以 $r_w = \SI{300}{\micro\meter}$ 校正之十八參數模型於 $r \le \SI{300}{\micro\meter}$ 內之模型誤差分布。
+%     其中，藍色為 $r \le \SI{150}{\micro\meter}$ 之節點，紅色為 $\SI{150}{\micro\meter} < r \le \SI{300}{\micro\meter}$ 之節點；縱軸為占全部模型誤差之百分比。}
+%   \label{fig:err-hist-r300}
+% \end{figure}
+% 
+% 於可靠之範圍內，校正區域之大小雖不影響 $\BgIhat$，卻影響模型之準確度。
+% 由圖~\ref{fig:err-hist-r300} 可見，以 $r_w = \SI{300}{\micro\meter}$ 校正之模型，於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之模型誤差平均值為 \SI{0.1302}{\milli\tesla}；
+% 以 $r_w = \SI{150}{\micro\meter}$ 校正之模型，於同一工作空間內則為 \SI{0.0386}{\milli\tesla}（見圖~\ref{fig:err-hist}），前者為後者之 3.37 倍。
+% 換言之，擴大校正區域雖可使模型涵蓋較大之工作空間，卻降低模型於 $r \le \SI{150}{\micro\meter}$ 之工作空間內之準確度。
+% 因此，本研究取 $r_w = \SI{150}{\micro\meter}$，以兼顧參數之可靠性與模型之準確度；後文即採用 $r_w = \SI{150}{\micro\meter}$ 及上述校正點數下之參數。
+
 
 
 % 單參數模型之校正結果（使用者確認 2026-12-09）。資料：FEM_sim Flux/Maxwell data/long2016_hexapole_halfcut/.mat/
