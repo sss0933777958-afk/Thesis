@@ -44,11 +44,11 @@
 \else
   \newcommand{\degreeLineZH}{\degreeZH~~~士~~~論~~~文}
 \fi
-% [2026-12-21 使用者指定] 第五章章名：預口試版為「結論與未來研究」，完整版維持「結論與未來展望」
+% [2026-12-21 使用者指定] 結論章章名：預口試版為「結論與未來研究」，完整版維持「結論與未來展望」（2026-12-22 結論改為第六章，巨集由 \chFiveTitle 改名 \chConclTitle）
 \ifdefined\ProposalMode
-  \newcommand{\chFiveTitle}{結論與未來研究}
+  \newcommand{\chConclTitle}{結論與未來研究}
 \else
-  \newcommand{\chFiveTitle}{結論與未來展望}
+  \newcommand{\chConclTitle}{結論與未來展望}
 \fi
 \newcommand{\titleZH}{六極電磁致動器建模、校正\\與性能評估之量化架構} % 此括弧內填入論文中文標題Chinese title here
 \newcommand{\titleEN}{A Quantitative Framework for Modeling, Calibration, and Performance Evaluation of Hexapole Electromagnetic Actuators} % 此括弧內填入論文英文標題
@@ -164,6 +164,7 @@
 % [2026-12-21 使用者指定] 預口試版亦含第四、五章（目前僅標題），使目錄列出其章節與頁碼（原 2026-12-16 為不含）
 \input{contents/chapter04}
 \input{contents/chapter05}
+\input{contents/chapter06} % [2026-12-22 使用者] 第五章改為致動器設計評估軟體之開發，結論移至第六章
 
 % 參考文獻  References
 

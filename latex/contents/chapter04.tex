@@ -6,18 +6,104 @@
 \section{引言}
 \label{sec:inv-intro}
 
-% 待撰寫
+% [2026-12-22 使用者確認] 第四章引言：設計階段（第二、三章）→ 製作後以實驗校正磁力模型 → 校正需閉迴路控制 → 磁通分配問題須即時逆模型；
+%   逆模型架構由本研究建立，以第三章參數評估其準確度與磁力產生性能；最後以實驗校正（參考 Fei Long 博士論文 §4.4.2）。
+第二、三章係於設計階段，在致動器實體製作之前，以有限元素模擬產生之磁場作為量測資料，校正磁場模型並評估致動器產生磁場之性能。
+致動器製作完成後，則可直接以實驗校正磁力模型之參數，使模型反映實際之致動器：以閉迴路控制使磁珠沿指定之軌跡運動，並由其運動求得磁珠所受之磁力。
+然而，閉迴路控制須於給定位置與期望磁力下，求得產生該磁力所需之各磁極磁通量，此即磁通分配問題。
+由於磁力為磁通量之二次式，且六個磁極之磁通量對應三個磁力分量，產生同一磁力之磁通量並不唯一，須訂定一準則以決定所採用之解；本研究以磁通量之範數最小為準則。
+此問題為非線性最佳化問題，以數值最佳化求解所需之運算時間，難以滿足閉迴路控制之即時性。
+因此，進行實驗校正之前，須先建立可即時運算之逆模型。
+
+逆模型之架構由本研究建立；將第三章由有限元素模擬校正所得之參數代入磁力模型，即可評估逆模型之準確度。
+逆模型所求得之磁通量，即為致動器產生期望磁力時所需之輸入；故比照第三章評估磁場之產生，亦可據以評估致動器產生磁力之性能。
+
+據此，本章先建立逆模型，並以第三章所得之參數評估逆模型之準確度，以及六極致動器產生磁力之性能；再將逆模型應用於磁珠之閉迴路控制，以實驗校正磁力模型之參數。
+本章之內容安排如下。
+第~\ref{sec:inv-model}~節建立逆模型：先定義磁通分配問題，將期望磁力分解為大小與方向，轉換為產生單位磁力且範數最小之單位磁通量問題，並以數值最佳化求得其全域解；
+再分別以雙線性內插、二維傅立葉級數與神經網路建立逆模型，並比較三者之磁力誤差、單位磁通量隨方向變化之平滑性，以及其範數相對於全域解之比值。
+第~\ref{sec:force-metrics}~節以二維傅立葉級數與神經網路兩種逆模型所得之解，評估六極致動器於工作空間內產生磁力之性能。
+第~\ref{sec:force-calib}~節則於致動器製作完成後，將第~\ref{sec:inv-model}~節之逆模型應用於閉迴路控制，使磁珠沿指定之軌跡運動，
+同步量測其位置與感測器電壓，由磁珠之運動方程式自位置求得磁力，據以校正磁力模型之參數。
 
 \section{逆模型之建立}
 \label{sec:inv-model}
 
-% 待撰寫（4.2 導言段）
+% 待撰寫（4.3 導言段）
 
 \subsection{磁通分配問題之定義}
 \label{sec:inv-problem}
 
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節定義磁力逆問題，即於給定位置與期望磁力下，求得產生該磁力之線圈電流；並將期望磁力分解為大小與方向，將其轉換為產生單位磁力且範數最小之單位磁通量問題，以數值最佳化求得其全域解；第 4.2.2 小節即以此全域解為基礎，建立基於雙線性內插之逆模型。
-% 待撰寫
+% [2026-12-22 使用者] 依 FEM_sim doc/pdf/2026-12-17_zh.pdf「II. 逆模型 i. 逆問題」之架構；r̂(θ, φ) 定義同該文件式 (4)（θ 極角自 +z_a、φ 方位角自 +x_a）。
+於磁珠之閉迴路控制中，控制器依磁珠之位置誤差計算其所需之磁力，即期望磁力；致動器則須依此期望磁力，將電流分配至六組線圈，以產生期望磁力。
+於空間中，期望磁力 $\vect{f}_d$ 可分解為大小與方向：
+\begin{equation}
+  \vect{f}_d(\theta, \phi) = \|\vect{f}_d\| \, \hat{\vect{r}}(\theta, \phi), \qquad
+  \hat{\vect{r}}(\theta, \phi) = \left[\, \sin\theta \cos\phi \;\; \sin\theta \sin\phi \;\; \cos\theta \,\right]^{\mathrm{T}}
+  \label{eq:force-direction}
+\end{equation}
+其中，$\|\vect{f}_d\|$ 為期望磁力之大小；$\hat{\vect{r}}(\theta, \phi)$ 為期望磁力之單位方向向量，以致動器座標系表示，
+$\theta \in [\SI{0}{\degree}, \SI{180}{\degree}]$ 為自 $z_a$ 軸起算之極角，$\phi \in [\SI{0}{\degree}, \SI{360}{\degree})$ 為自 $x_a$ 軸繞 $z_a$ 軸起算之方位角，如圖~\ref{fig:force-direction} 所示。
+
+\begin{figure}[H]
+  \centering
+  % plot_scripts/Python/ch4-2/fig4_2_1_force_direction.py
+  \includegraphics[width=0.45\textwidth]{ch4/ch4-2/fig4-2-1_force_direction.png}
+  \caption{期望磁力 $\vect{f}_d$ 之大小與方向（致動器座標系）。}
+  \label{fig:force-direction}
+\end{figure}
+
+為使致動器所產生之磁力符合期望磁力，於給定之位置 $\pvec$，線圈電流 $\Ivec$ 須滿足
+\begin{equation}
+  \vect{f}(\pvec, \Ivec; \ellhat, \ehat) = \vect{f}_d(\theta, \phi)
+  \label{eq:force-condition}
+\end{equation}
+其中，位置 $\pvec$ 與期望磁力 $\vect{f}_d$ 為已知，線圈電流 $\Ivec$ 為待求之未知數。
+將第~\ref{sec:force-current}~小節之基於電流之磁力模型代入，逐分量寫為
+\begin{equation}
+  \FgI \, \Ivec^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \ehat) \, \Kbar \, \Ivec = \|\vect{f}_d\| \, \hat{r}_k(\theta, \phi),
+  \quad k = x, y, z
+  \label{eq:force-condition-k}
+\end{equation}
+此即磁通分配問題所須滿足之磁力條件。
+上式共有三條方程式，未知之線圈電流則有六個，故滿足此條件之線圈電流並不唯一。
+
+由於磁力為線圈電流之二次式，可將線圈電流寫為
+\begin{equation}
+  \Ivec = s \, \hat{\Ivec}
+  \label{eq:I-scale}
+\end{equation}
+其中，$s$ 為純量，$\hat{\Ivec}$ 為正規化之線圈電流。將其代入式~\eqref{eq:force-condition-k}，得
+\begin{equation}
+  \FgI \, s^{2} \, \hat{\Ivec}^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \ehat) \, \Kbar \, \hat{\Ivec} = \|\vect{f}_d\| \, \hat{r}_k(\theta, \phi),
+  \quad k = x, y, z
+\end{equation}
+令兩邊之大小與方向分別對應，即
+\begin{equation}
+  \hat{\Ivec}^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \ehat) \, \Kbar \, \hat{\Ivec} = \hat{r}_k(\theta, \phi), \quad k = x, y, z, \qquad
+  s = \sqrt{\frac{\|\vect{f}_d\|}{\FgI}}
+  \label{eq:unit-force}
+\end{equation}
+其中，$\hat{\Ivec}$ 為無因次，所產生之力之大小為 1、方向為 $\hat{\vect{r}}(\theta, \phi)$，故稱為單位力電流；$s$ 之單位為 \si{\ampere}，決定 $\hat{\Ivec}$ 之放大倍數。
+據此，$s$ 僅取決於期望磁力之大小，$\hat{\Ivec}$ 則僅取決於期望磁力之方向；給定位置 $\pvec$ 與方向 $(\theta, \phi)$ 求得 $\hat{\Ivec}$ 後，乘上 $s$，即得產生期望磁力之線圈電流：
+\begin{equation}
+  \Ivec = \sqrt{\frac{\|\vect{f}_d\|}{\FgI}} \, \hat{\Ivec}
+  \label{eq:I-unit}
+\end{equation}
+由此，磁通分配問題之輸入僅剩位置與方向 $(\pvec, \theta, \phi)$，且與磁力增益 $\FgI$ 無關。
+
+由式~\eqref{eq:unit-force} 可知，單位力電流 $\hat{\Ivec}$ 共有六個分量，卻僅受三條方程式之限制，故滿足此條件之 $\hat{\Ivec}$ 仍不唯一，須訂定一準則以決定所採用之解。
+單位力電流之範數愈小，於相同之線圈電流上限下，所能產生之磁力愈大；故本研究以單位力電流之範數最小為準則。
+又由式~\eqref{eq:I-scale}，$\|\Ivec\|^{2} = s^{2} \|\hat{\Ivec}\|^{2}$，其中 $s$ 由期望磁力之大小給定，故使 $\|\Ivec\|$ 最小即等同於使 $\|\hat{\Ivec}\|$ 最小。
+據此，磁通分配問題定義為：於給定之位置 $\pvec$ 與方向 $(\theta, \phi)$ 下，求得
+\begin{equation}
+  \hat{\Ivec}^{*} = \arg\min_{\hat{\Ivec}} \|\hat{\Ivec}\|^{2} \qquad \text{s.t.} \qquad
+  \hat{\Ivec}^{\mathrm{T}} \Kbar^{\mathrm{T}} \, \vect{L}_k(\pbar, \ehat) \, \Kbar \, \hat{\Ivec} = \hat{r}_k(\theta, \phi), \quad k = x, y, z
+  \label{eq:flux-allocation}
+\end{equation}
+再由式~\eqref{eq:I-unit}，得產生期望磁力之線圈電流 $\Ivec^{*} = \sqrt{\|\vect{f}_d\|/\FgI} \, \hat{\Ivec}^{*}$。
+
 
 \subsection{基於雙線性內插之逆模型}
 \label{sec:inv-bilinear}
@@ -37,7 +123,7 @@
 % [架構 2026-12-10，doc/Thesis structure.docx] 本小節依磁力為磁通量二次式之特性設計網路架構，並以正向網路驗證後，以相同架構建立以方向與位置為輸入、單位磁通量為輸出之反向網路，且以磁力模型作為訓練之依據，建立基於神經網路之逆模型；第 4.3 節即比較本節所建立之三種逆模型。
 % 待撰寫
 
-\section{逆模型之比較}
+\subsection{逆模型之比較} % [2026-12-22 使用者] 由節（4.4）改為小節 4.3.5
 \label{sec:inv-compare}
 
 % [架構 2026-12-10，doc/Thesis structure.docx] 本節以磁力誤差、所得單位磁通量隨方向變化之平滑性，以及其範數相對於全域最佳解之比值，比較三種逆模型；第 4.4 節即以本研究所提出之兩種逆模型所得之解，評估其磁力產生性能。
@@ -49,3 +135,12 @@
 % [架構 2026-12-10，doc/Thesis structure.docx] 本節以本研究所提出之二維傅立葉級數與神經網路兩種逆模型所得之解，評估其於工作空間中產生磁力之性能。
 % 待撰寫
 
+\section{磁力模型之校正}
+\label{sec:force-calib}
+
+% [2026-12-22 使用者] 新增；順序定為 4.2 逆模型 → 4.3 磁力產生之性能評估 → 4.4 磁力模型之校正（以 4.2 之逆模型控制磁珠進行實驗）。參考 Fei Long 博士論文 §4.4.2（PDF p. 99–104）：
+%   磁珠於水中以閉迴路位置控制沿 3-D 圓形軌跡運動，同步記錄位置 P_m 與霍爾電壓 v；
+%   Langevin 方程（忽略慣性）γ dp/dt = F_MT + F_T，量測 P_m = P + N；γ 先以定點捕捉之 PSD 校正（Long §3.5）；
+%   F_MT 估計 = γ s/(τs+1) P_m（低通濾波抑制熱擾動力與量測雜訊，Long Fig. 4.9–4.10）；
+%   以最小平方 J = Σ_j ‖F_MT(j) − 模型(p(j), v(j))‖² 校正 ᶠg_V、M̄（及磁荷偏移），量測力與模型力經相同低通濾波（Long 式 (4.10)）。
+% 待撰寫
