@@ -65,5 +65,36 @@
 \subsection{致動器設計評估軟體之開發}
 \label{sec:future-software}
 
+% [2026-12-24 使用者確認] 軟體之概念架構（資料來源不限，校正僅需激發與量測）；圖為 software/Acuator_software/flow_structure_en_a4.pdf 之複本
 本研究所建立之建模、校正與性能評估流程，可適用於不同之磁極設計。
-未來將此流程實作為自動化軟體，使用者僅需提供所設計之致動器，並設定相關之參數，即可求得其集總參數模型之參數與性能指標，並產生相關之分析圖表，以比較與選擇不同之磁極設計。
+未來將此流程實作為自動化軟體，其架構如圖~\ref{fig:software-flow} 所示，分為資料來源、擬合模組與後處理模組三部分。
+由於校正僅需激發與量測兩項要素，不論其由何種方式產生，皆可據以校正模型；
+故資料來源之產生方式不限，例如於設計階段，可由 ANSYS、COMSOL 等有限元素分析軟體依致動器之幾何與模擬設定產生，亦可由實際致動器之實驗取得。
+擬合模組則以相同之方法，由激發與量測資料校正集總參數模型，求得特徵長度、磁荷偏移、致動增益、正規化磁通分配矩陣與正規化量測矩陣等參數。
+後處理模組再依使用者之設定，由校正所得之參數產生性能指標與分析圖表，並輸出圖表與資料。
+藉此，使用者僅需提供激發與量測資料，即可完成模型之校正與性能之評估，以比較與選擇不同之磁極設計。
+
+% [2026-12-24 使用者] 圖拆為兩頁（software/Acuator_software/flow_structure_en_a4_2page.drawio，字級放大、重排）：(a) 置於 5.2.4 文字後，(b) 於次頁（\ContinuedFloat）
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=0.869\textwidth]{ch5/ch5-2/fig5-2-1_software_flow_a.pdf}
+    \caption{}
+    \label{fig:software-flow-source}
+  \end{subfigure}
+  \caption{致動器設計評估軟體之架構：(a) 資料來源，其中虛線框為可相互替換之資料來源；(b) 擬合模組與後處理模組。}
+  \label{fig:software-flow}
+\end{figure}
+
+\begin{figure}[H]
+  \ContinuedFloat
+  \centering
+  \begin{subfigure}[b]{\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{ch5/ch5-2/fig5-2-1_software_flow_b.pdf}
+    \caption{}
+    \label{fig:software-flow-fit}
+  \end{subfigure}
+  \caption*{圖~\ref{fig:software-flow}（續）}
+\end{figure}
