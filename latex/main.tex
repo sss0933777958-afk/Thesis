@@ -44,6 +44,12 @@
 \else
   \newcommand{\degreeLineZH}{\degreeZH~~~士~~~論~~~文}
 \fi
+% [2026-12-24] 英文摘要開頭：預口試版 This proposal，完整版 This thesis
+\ifdefined\ProposalMode
+  \newcommand{\docKindEN}{proposal}
+\else
+  \newcommand{\docKindEN}{thesis}
+\fi
 % [2026-12-21 使用者指定] 結論章章名：預口試版為「結論與未來研究」，完整版維持「結論與未來展望」（2026-12-22 結論改為第六章，巨集由 \chFiveTitle 改名 \chConclTitle）
 \ifdefined\ProposalMode
   \newcommand{\chConclTitle}{結論與未來研究}
@@ -111,7 +117,7 @@
 
 \fi
 \frontmatter %Use for book class 
-\ifdefined\ProposalMode\else
+% [2026-12-24 使用者指定] 中英文摘要於預口試版亦納入（原 2026-12-16 為省略）；致謝仍僅完整版
 
 %%% Necessary 中文摘要%%%
 \chapter*{摘要}
@@ -124,6 +130,8 @@
 \addcontentsline{toc}{chapter}{Abstract}
 \input{front/Eng_Abstract}       % 插入英文摘要於此 Insert English Abstract
 \clearpage
+
+\ifdefined\ProposalMode\else
 
 
 %\pagenumbering{roman} %set lowercase Roman numerals for page numbers if set article class

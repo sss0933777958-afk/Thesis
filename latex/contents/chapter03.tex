@@ -153,21 +153,21 @@ $\gc$ 決定 $b_x$ 之大小，$\ell$ 則決定 $b_x$ 隨 $x$ 衰減之快慢，
 $\ellhat$ 與 $\gchat$ 係以最小平方法求得，即令模型於各校正點之磁場與有限元素模擬結果之差值平方和為最小，
 其成本函數（cost function）定義為
 \begin{equation}
-  J(\gchat, \ellhat) = \sum_{i=1}^{N_c} \left[ b_{\mathrm{FEM},x_i} - \frac{\gchat\, I}{(1 + x_i/\ellhat)^{2}} \right]^{2}
+  J(\gchat, \ellhat) = \sum_{i=1}^{N_c} \left[ b_{\mathrm{FEM}x_i} - \frac{\gchat\, I}{(1 + x_i/\ellhat)^{2}} \right]^{2}
   \label{eq:tip-cost}
 \end{equation}
-其中，$b_{\mathrm{FEM},x_i}$ 為有限元素模擬所得第 $i$ 個校正點之磁場 $x$ 分量。
+其中，$b_{\mathrm{FEM}x_i}$ 為有限元素模擬所得第 $i$ 個校正點之磁場 $x$ 分量。
 由於式~\eqref{eq:tip-1d} 之模型對 $\gchat$ 為線性，成本函數 $J$ 為 $\gchat$ 之二次函數，
 故對於給定之 $\ellhat$，令 $\partial J/\partial \gchat = 0$，即可得 $\gchat$ 之唯一閉式解：
 \begin{equation}
   \gchat(\ellhat) = \frac{1}{I}\,
-    \frac{\sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}/(1 + x_i/\ellhat)^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
+    \frac{\sum_{i=1}^{N_c} b_{\mathrm{FEM}x_i}/(1 + x_i/\ellhat)^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
   \label{eq:tip-gc}
 \end{equation}
 將式~\eqref{eq:tip-gc} 代回式~\eqref{eq:tip-cost}，$\gchat$ 與 $I$ 隨之消去，成本函數即化簡為僅含 $\ellhat$ 之函數：
 \begin{equation}
-  J(\ellhat) = \sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}^{2}
-    - \frac{\big[\sum_{i=1}^{N_c} b_{\mathrm{FEM},x_i}/(1 + x_i/\ellhat)^{2}\big]^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
+  J(\ellhat) = \sum_{i=1}^{N_c} b_{\mathrm{FEM}x_i}^{2}
+    - \frac{\big[\sum_{i=1}^{N_c} b_{\mathrm{FEM}x_i}/(1 + x_i/\ellhat)^{2}\big]^{2}}{\sum_{i=1}^{N_c} 1/(1 + x_i/\ellhat)^{4}}
   \label{eq:tip-cost-l}
 \end{equation}
 式~\eqref{eq:tip-cost-l} 之第一項與 $\ellhat$ 無關，故使 $J$ 最小即等同於使第二項最大。
@@ -177,7 +177,7 @@ $\ellhat$ 與 $\gchat$ 係以最小平方法求得，即令模型於各校正點
 
 為評估單磁荷模型對有限元素模擬結果之描述能力，以正規化均方根誤差（normalized root-mean-square error, NRMSE）作為指標，定義為
 \begin{equation}
-  \mathrm{NRMSE} = \frac{\sqrt{J(\gchat, \ellhat)/N_c}}{\max b_{\mathrm{FEM},x_i} - \min b_{\mathrm{FEM},x_i}} \times 100\%
+  \mathrm{NRMSE} = \frac{\sqrt{J(\gchat, \ellhat)/N_c}}{\max b_{\mathrm{FEM}x_i} - \min b_{\mathrm{FEM}x_i}} \times 100\%
   \label{eq:tip-nrmse}
 \end{equation}
 其中，$J(\gchat, \ellhat)$ 為將校正所得之 $\gchat$ 與 $\ellhat$ 代入式~\eqref{eq:tip-cost} 之成本函數值，即各校正點殘差之平方和，
@@ -1430,20 +1430,20 @@ $\Mbarhat$ 之元素亦隨之改變，如式~\eqref{eq:Mbar-d3} 與式~\eqref{eq
 將 $\Smat_i$ 與 $\Wmat^{-1}$ 於 $\ellhat_o$ 附近對 $\delta\ellhat$ 展開至二階：
 \begin{equation}
   \begin{aligned}
-    \Smat\!\left( \vect{p}_i/(\ellhat_o + \delta\ellhat) \right) &\approx \Smat_{o,i} + \delta\ellhat \, \Smat'_{o,i} + \tfrac{1}{2} (\delta\ellhat)^{2} \, \Smat''_{o,i} \\
+    \Smat\!\left( \vect{p}_i/(\ellhat_o + \delta\ellhat) \right) &\approx \Smat_{oi} + \delta\ellhat \, \Smat'_{oi} + \tfrac{1}{2} (\delta\ellhat)^{2} \, \Smat''_{oi} \\
     \Wmat^{-1}(\ellhat_o + \delta\ellhat) &\approx \Wmat_o^{-1} - \delta\ellhat \, \vect{D}_o + \tfrac{1}{2} (\delta\ellhat)^{2} \, \vect{Z}_o
   \end{aligned}
   \label{eq:noise-expand}
 \end{equation}
-其中，$\Smat_{o,i} = \Smat(\vect{p}_i/\ellhat_o)$，$\Smat'_{o,i}$ 與 $\Smat''_{o,i}$ 為 $\Smat(\vect{p}_i/\ellhat)$ 對 $\ellhat$ 之一階與二階導數於 $\ellhat_o$ 之值；
+其中，$\Smat_{oi} = \Smat(\vect{p}_i/\ellhat_o)$，$\Smat'_{oi}$ 與 $\Smat''_{oi}$ 為 $\Smat(\vect{p}_i/\ellhat)$ 對 $\ellhat$ 之一階與二階導數於 $\ellhat_o$ 之值；
 $\Wmat_o^{-1} = \Wmat^{-1}(\ellhat_o)$；
 $\vect{D}_o = \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1}$ 與 $\vect{Z}_o = 2 \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1} \Wmat'_o \Wmat_o^{-1} - \Wmat_o^{-1} \Wmat''_o \Wmat_o^{-1}$
 分別為 $-\partial \Wmat^{-1}/\partial \ellhat$ 與 $\partial^{2} \Wmat^{-1}/\partial \ellhat^{2}$ 於 $\ellhat_o$ 之值，
-而 $\Wmat'_o = \sum_{i=1}^{N_c} [ (\Smat'_{o,i})^{\mathrm{T}} \Smat_{o,i} + \Smat_{o,i}^{\mathrm{T}} \Smat'_{o,i} ]$，
-$\Wmat''_o = \sum_{i=1}^{N_c} [ (\Smat''_{o,i})^{\mathrm{T}} \Smat_{o,i} + 2 (\Smat'_{o,i})^{\mathrm{T}} \Smat'_{o,i} + \Smat_{o,i}^{\mathrm{T}} \Smat''_{o,i} ]$。
+而 $\Wmat'_o = \sum_{i=1}^{N_c} [ (\Smat'_{oi})^{\mathrm{T}} \Smat_{oi} + \Smat_{oi}^{\mathrm{T}} \Smat'_{oi} ]$，
+$\Wmat''_o = \sum_{i=1}^{N_c} [ (\Smat''_{oi})^{\mathrm{T}} \Smat_{oi} + 2 (\Smat'_{oi})^{\mathrm{T}} \Smat'_{oi} + \Smat_{oi}^{\mathrm{T}} \Smat''_{oi} ]$。
 將式~\eqref{eq:noise-expand} 代入，並令
 \begin{equation}
-  \vect{s}_j = \sum_{i=1}^{N_c} \left( \Smat_{o,i} + \delta\ellhat \, \Smat'_{o,i} + \tfrac{1}{2} (\delta\ellhat)^{2} \, \Smat''_{o,i} \right)^{\mathrm{T}} (\vect{b}_{ij} + \vect{n}_{ij})
+  \vect{s}_j = \sum_{i=1}^{N_c} \left( \Smat_{oi} + \delta\ellhat \, \Smat'_{oi} + \tfrac{1}{2} (\delta\ellhat)^{2} \, \Smat''_{oi} \right)^{\mathrm{T}} (\vect{b}_{ij} + \vect{n}_{ij})
   \label{eq:noise-sj}
 \end{equation}
 為 $6 \times 1$ 向量，則加入雜訊後之成本函數為
@@ -1460,12 +1460,12 @@ $\Wmat''_o = \sum_{i=1}^{N_c} [ (\Smat''_{o,i})^{\mathrm{T}} \Smat_{o,i} + 2 (\S
 為分離式~\eqref{eq:noise-sj} 中不含雜訊與含雜訊之部分，定義
 \begin{equation}
   \begin{aligned}
-    \vect{s}_{oj} &= \sum_{i=1}^{N_c} \Smat_{o,i}^{\mathrm{T}} \vect{b}_{ij}, &
-    \vect{s}'_{oj} &= \sum_{i=1}^{N_c} (\Smat'_{o,i})^{\mathrm{T}} \vect{b}_{ij}, &
-    \vect{s}''_{oj} &= \sum_{i=1}^{N_c} (\Smat''_{o,i})^{\mathrm{T}} \vect{b}_{ij} \\
-    \vect{s}_{nj} &= \sum_{i=1}^{N_c} \Smat_{o,i}^{\mathrm{T}} \vect{n}_{ij}, &
-    \vect{s}'_{nj} &= \sum_{i=1}^{N_c} (\Smat'_{o,i})^{\mathrm{T}} \vect{n}_{ij}, &
-    \vect{s}''_{nj} &= \sum_{i=1}^{N_c} (\Smat''_{o,i})^{\mathrm{T}} \vect{n}_{ij}
+    \vect{s}_{oj} &= \sum_{i=1}^{N_c} \Smat_{oi}^{\mathrm{T}} \vect{b}_{ij}, &
+    \vect{s}'_{oj} &= \sum_{i=1}^{N_c} (\Smat'_{oi})^{\mathrm{T}} \vect{b}_{ij}, &
+    \vect{s}''_{oj} &= \sum_{i=1}^{N_c} (\Smat''_{oi})^{\mathrm{T}} \vect{b}_{ij} \\
+    \vect{s}_{nj} &= \sum_{i=1}^{N_c} \Smat_{oi}^{\mathrm{T}} \vect{n}_{ij}, &
+    \vect{s}'_{nj} &= \sum_{i=1}^{N_c} (\Smat'_{oi})^{\mathrm{T}} \vect{n}_{ij}, &
+    \vect{s}''_{nj} &= \sum_{i=1}^{N_c} (\Smat''_{oi})^{\mathrm{T}} \vect{n}_{ij}
   \end{aligned}
   \label{eq:noise-s-split}
 \end{equation}
@@ -1535,10 +1535,10 @@ $\sigma_{\ellhat}$ 表示同一組校正點下，校正資料之雜訊使 $\ellh
 %   E[(Σ gᵀn)²] = σ_n² Σ‖g‖²；展開即參考文件之五項式（V_o = Σ SᵀS'、U_o = Σ S'ᵀS'），兩者完全等價
 其中，靈敏度常數 $k_{\ell}$ 為
 \begin{equation}
-  k_{\ell} = \frac{1}{|A|} \left( \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \left\| \Smat_{o,i} \left( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} \right) - \Smat'_{o,i} \Wmat_o^{-1} \vect{s}_{oj} \right\|^{2} \right)^{1/2}
+  k_{\ell} = \frac{1}{|A|} \left( \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} \left\| \Smat_{oi} \left( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} \right) - \Smat'_{oi} \Wmat_o^{-1} \vect{s}_{oj} \right\|^{2} \right)^{1/2}
   \label{eq:noise-kl}
 \end{equation}
-式~\eqref{eq:noise-kl} 係由 $N_1/(2A) = (1/A) \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} [ \Smat_{o,i} ( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} ) - \Smat'_{o,i} \Wmat_o^{-1} \vect{s}_{oj} ]^{\mathrm{T}} \vect{n}_{ij}$ 取期望值而得，
+式~\eqref{eq:noise-kl} 係由 $N_1/(2A) = (1/A) \sum_{j=1}^{N_I} \sum_{i=1}^{N_c} [ \Smat_{oi} ( \vect{D}_o \vect{s}_{oj} - \Wmat_o^{-1} \vect{s}'_{oj} ) - \Smat'_{oi} \Wmat_o^{-1} \vect{s}_{oj} ]^{\mathrm{T}} \vect{n}_{ij}$ 取期望值而得，
 其中各項皆僅含不含雜訊之量；故 $k_{\ell}$ 僅由校正點之位置與磁場、$\ellhat_o$ 及校正點數決定，表示單位雜訊標準差所造成之特徵長度標準差。
 
 % [2026-12-14 使用者確認] 驗證：高斯雜訊；σ_n = 0.0128 mT 依霍爾感測器規格（輸出雜訊電壓 10 mVp-p → σ_v = 10/6 = 1.667 mV → /130 mV/mT；report/406/10.14/10.14.pptx 第 4 頁）；
@@ -1661,18 +1661,18 @@ $N_c$ 再由 43 增至 295，即增加 252 個校正點，為前者之 7 倍時�
   \BGI(\pvec) = \vect{U}_G \, \gvect{\Sigma} \, \vect{V}_G^{\mathrm{T}}
   \label{eq:BGI-svd}
 \end{equation}
-其中，$\vect{U}_G$ 為 $3 \times 3$ 之正交矩陣，其第 $k$ 行 $\vect{u}_{G,k}$ 為磁場空間中之單位向量，代表磁場之方向；
-$\vect{V}_G$ 為 $6 \times 6$ 之正交矩陣，其第 $k$ 行 $\vect{v}_{G,k}$ 為線圈電流空間中之單位向量，代表六個線圈間之電流分配；
+其中，$\vect{U}_G$ 為 $3 \times 3$ 之正交矩陣，其第 $k$ 行 $\vect{u}_{Gk}$ 為磁場空間中之單位向量，代表磁場之方向；
+$\vect{V}_G$ 為 $6 \times 6$ 之正交矩陣，其第 $k$ 行 $\vect{v}_{Gk}$ 為線圈電流空間中之單位向量，代表六個線圈間之電流分配；
 $\gvect{\Sigma}$ 為 $3 \times 6$ 之矩陣，其左側 $3 \times 3$ 部分為對角矩陣，對角元素為奇異值 $\sigma_1(\pvec) \ge \sigma_2(\pvec) \ge \sigma_3(\pvec) \ge 0$，其餘元素為零。
 由於 $\gvect{\Sigma}$ 僅前三個對角元素不為零，式~\eqref{eq:BGI-svd} 可展開為
 \begin{equation}
-  \BGI(\pvec) = \sum_{k=1}^{3} \sigma_k \, \vect{u}_{G,k} \, \vect{v}_{G,k}^{\mathrm{T}}
+  \BGI(\pvec) = \sum_{k=1}^{3} \sigma_k \, \vect{u}_{Gk} \, \vect{v}_{Gk}^{\mathrm{T}}
   \label{eq:BGI-svd-sum}
 \end{equation}
-又因 $\vect{V}_G$ 之各行彼此正交且長度為 1，將式~\eqref{eq:BGI-svd-sum} 右乘 $\vect{v}_{G,k}$，即得 $\BGI(\pvec) \, \vect{v}_{G,k} = \sigma_k \, \vect{u}_{G,k}$。
-即線圈電流向量之大小為 \SI{1}{\ampere}，且各線圈電流依 $\vect{v}_{G,k}$ 分配時，於位置 $\pvec$ 產生沿 $\vect{u}_{G,k}$ 方向、大小為 $\sigma_k$ 之磁場。
-故 $\sigma_k$ 為致動器於 $\vect{u}_{G,k}$ 方向上之增益：$\sigma_1$ 為各方向中最大之增益，$\sigma_3$ 為最小之增益。
-由於 $\vect{u}_{G,1}$、$\vect{u}_{G,2}$、$\vect{u}_{G,3}$ 互相垂直，當線圈電流向量之大小固定為 \SI{1}{\ampere} 時，
+又因 $\vect{V}_G$ 之各行彼此正交且長度為 1，將式~\eqref{eq:BGI-svd-sum} 右乘 $\vect{v}_{Gk}$，即得 $\BGI(\pvec) \, \vect{v}_{Gk} = \sigma_k \, \vect{u}_{Gk}$。
+即線圈電流向量之大小為 \SI{1}{\ampere}，且各線圈電流依 $\vect{v}_{Gk}$ 分配時，於位置 $\pvec$ 產生沿 $\vect{u}_{Gk}$ 方向、大小為 $\sigma_k$ 之磁場。
+故 $\sigma_k$ 為致動器於 $\vect{u}_{Gk}$ 方向上之增益：$\sigma_1$ 為各方向中最大之增益，$\sigma_3$ 為最小之增益。
+由於 $\vect{u}_{G1}$、$\vect{u}_{G2}$、$\vect{u}_{G3}$ 互相垂直，當線圈電流向量之大小固定為 \SI{1}{\ampere} 時，
 其所能產生之磁場構成以 $\sigma_1$、$\sigma_2$、$\sigma_3$ 為半軸長之橢球。
 據此，以下由三個奇異值定義效率指標與等向性指標。
 

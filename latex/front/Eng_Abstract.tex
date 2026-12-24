@@ -1,22 +1,15 @@
-	The abstract is a concise summary of the dissertation, encapsulating its core content in a clear, logically coherent manner to engage readers. It should be limited to one page, approximately 300–500 words, and avoid including figures or tables.
-    
-\textbf{Content Elements:}
-\begin{itemize}
-    \item Research Motivation and Objectives: Describe the background, core research question, and primary goals.
-    \item Research Scope: Clearly define the topics and boundaries of the study.
-    \item Methodology: Summarize the methods, techniques, or tools used and briefly justify their selection.
-    \item Key Results: Highlight the most significant findings or data.
-    \item Comparison and Significance: Compare results with the initial objectives and existing literature, emphasizing contributions.
-    \item Impact and Future Directions: Discuss the study’s benefits to academic or practical fields and suggest future research or applications.
-\end{itemize}
-
-
-\textbf{Writing Tips:}
-\begin{itemize}
-    \item Use precise, accessible language to ensure clarity for non-experts.
-    \item Draft the abstract after completing other sections to ensure it fully reflects the dissertation’s content.
-    \item Format in plain text (no HTML or special formatting) to comply with library archiving and online search requirements.
-\end{itemize}
+% [2026-12-24 使用者確認] English abstract (structure of Menq's abstracts; no numbers). \docKindEN = proposal / thesis (main.tex)
+This \docKindEN{} presents a quantitative framework for the modeling, calibration, and performance evaluation of hexapole electromagnetic actuators, enabling their performance to be assessed during the design stage.
+Since finite-element-method (FEM) simulations yield field values at numerous nodes under specific excitations, which are difficult to use directly for performance quantification, design comparison, and control,
+FEM data are used to calibrate a lumped-parameter model that analytically describes the magnetic field and force with a few physically meaningful parameters.
+Utilizing a multiple-charge representation with charge offsets, the framework supports both current-based and directly-measured-voltage-based models, from which the corresponding magnetic force models are derived.
+During the design stage, the coil currents applied in FEM simulations and the resulting magnetic fields serve as the excitation and measurement data for calibration, respectively.
+A calibration procedure combining nonlinear minimization and analytical calculations is proposed to determine the required calibration dataset, identify a complete lumped-parameter model, and predict the calibration uncertainty arising from measurement noise.
+Validation against FEM simulations of a hexapole actuator shows that the model incorporating charge offsets accurately describes the field in the workspace.
+Building on the calibrated model, position-dependent efficiency and isotropy indices are formulated to quantify flux-generation performance, enabling quantitative evaluation before fabrication and providing a basis for comparing and assessing alternative designs;
+a minimum-norm flux allocation problem is also formulated as the basis for real-time inverse modeling.
+Furthermore, the inverse model can be applied to the closed-loop control of a magnetic bead in the physical actuator, and the magnetic force obtained from the bead motion can be used to calibrate the force model;
+the initial inverse model can be built either from the FEM-calibrated parameters or from the ideal values of the model parameters.
 
 \medskip
-\textbf{Keywords:} database, HTML, library archiving, dissertation, methodology
+\noindent\textbf{Keywords:} hexapole electromagnetic actuator, lumped-parameter model, model calibration, performance index, flux allocation
